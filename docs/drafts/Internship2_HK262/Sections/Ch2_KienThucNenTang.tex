@@ -35,7 +35,7 @@ Chương này trình bày các khái niệm và công nghệ mà phần đề xu
 
 Mục này xác định đơn vị dữ liệu mà toàn bộ đề tài làm việc trên đó: ba loại tín hiệu quan sát, cách cắt chúng thành cửa sổ, và bộ dữ liệu có nhãn dùng để đánh giá.
 
-\subsubsection{Metric, log, trace và cửa sổ trượt}
+\subsubsection{Metric, log, trace và cửa sổ phân tích}
 \label{sec:ch2-tin-hieu}
 
 Một hệ microservice gồm nhiều service nhỏ, mỗi service chạy trên một hoặc nhiều pod và gọi nhau qua mạng. Khả năng quan sát (\emph{observability}) của hệ dựa trên ba loại tín hiệu, tóm tắt ở Bảng~\ref{tab:ch2-tin-hieu}. \textbf{Metric} là chuỗi thời gian số đo định kỳ cho từng pod, như mức dùng CPU, bộ nhớ, lưu lượng mạng hay độ trễ phân vị. Độ trễ phân vị P$k$ là mức độ trễ mà $k\%$ request trong chu kỳ đo không vượt quá: P99 bằng $500$~ms nghĩa là $99\%$ request hoàn tất trong $500$~ms, nên P95 và P99 phản ánh phần đuôi chậm mà độ trễ trung bình che mất. Khái niệm phân vị này cũng là cơ sở của ngưỡng nền $p_{90}$ mà cơ chế neo bằng chứng \comp{C3} dùng (Mục~\ref{sec:ch4-policy}). \textbf{Log} là các dòng văn bản do service ghi ra, thường kèm mức nghiêm trọng (\code{INFO}, \code{WARN}, \code{ERROR}). \textbf{Trace} ghi lại đường đi của một request qua nhiều service. Mỗi bước trên đường đi là một \textbf{span}, có định danh \code{SpanID}, định danh span cha \code{ParentID}, tên thao tác và thời lượng. Quan hệ cha--con giữa các span cho biết service nào gọi service nào.
@@ -57,22 +57,22 @@ Một hệ microservice gồm nhiều service nhỏ, mỗi service chạy trên 
     \hline
     Log & CSV theo phút & thời điểm, pod, \code{TraceID}, \code{SpanID}, nội dung (kèm mức nghiêm trọng) & Bằng chứng văn bản cho judge \\
     \hline
-    Trace & CSV theo phút & \code{TraceID}, \code{SpanID}, \code{ParentID}, pod, tên thao tác, thời điểm bắt đầu/kết thúc, thời lượng & Bằng chứng về độ trễ; nguồn dựng đồ thị phụ thuộc service \\
+    Trace & CSV theo phút & \code{TraceID}, \code{SpanID}, \code{ParentID}, pod, tên thao tác, thời điểm bắt đầu/kết thúc (ns), thời lượng (ms, tính từ hiệu hai mốc) & Bằng chứng về độ trễ; nguồn dựng đồ thị phụ thuộc service \\
     \hline
   \end{tabularx}
 \end{table}
 
 
-Đề tài dùng metric để \emph{phát hiện} và dùng log, trace làm \emph{bằng chứng}. Cách chia vai này bám theo cách dữ liệu được ghi: metric có ở mọi thời điểm, còn log và trace dày đặc và cần được chọn lọc trước khi đưa cho một mô hình đọc.
+Đề tài dùng metric để \emph{phát hiện} và dùng log, trace làm \emph{bằng chứng}. Cách chia vai này bám theo cách dữ liệu được ghi: metric có ở mọi thời điểm, còn log và trace dày đặc và cần được chọn lọc trước khi đưa cho một mô hình đọc. Lưu ý riêng với nhóm metric: trong $19$ chỉ số gốc của Nezha, chỉ số tỉ lệ thành công \code{PodSuccessRate(\%)} luôn nhận giá trị hằng $0$ do cách ghi đo của bộ dữ liệu; để tránh bộ thẩm định diễn giải nhầm thành lỗi hàng loạt, trường này được loại khỏi ngữ cảnh đưa vào judge qua cấu hình \code{drop\_metrics} (Mục~\ref{sec:ch4-judge}, Bảng~\ref{tab:ch4-pipeline-params}).
 
-\textbf{Cửa sổ. (Window)} Đơn vị phân tích của hệ là \textbf{cửa sổ}: một mẫu metric của một pod dài $60\,\text{s}$ (chu kỳ lấy mẫu của Nezha), có định danh tất định từ service, pod và thời điểm bắt đầu. Một cửa sổ được gán nhãn \textbf{có sự cố} nếu thuộc đúng pod bị tiêm lỗi và rơi vào khoảng $[t_{\mathrm{inject}} - 60\text{ s},\; t_{\mathrm{inject}} + 360\text{ s}]$ (khoảng bảy cửa sổ mỗi lần tiêm, bắt cả dấu hiệu sớm lẫn thời gian lỗi lan); các cửa sổ còn lại là bình thường. Bộ phát hiện không nhìn cửa sổ cô lập mà duy trì bộ đệm trượt ngắn trên cùng pod (Mục~\ref{sec:ch4-detector}), còn bằng chứng log/trace được tìm trong biên $\pm 8$~phút quanh cửa sổ. Định nghĩa cửa sổ và quy tắc nhãn này được dùng thống nhất cho bộ phát hiện ở Chương~\ref{ch:de-xuat} và mọi phép đo ở Chương~\ref{ch:thuc-nghiem}.
+\textbf{Cửa sổ phân tích và bộ đệm cuộn.} Cần phân biệt rõ hai khái niệm thời gian dùng trong pipeline: (a)~\textbf{cửa sổ phân tích không chồng lấn} (\emph{tumbling window}) là đơn vị gán nhãn và đánh giá cơ bản, tương ứng một mẫu metric của một pod dài $60\,\text{s}$ (chu kỳ lấy mẫu của Nezha) với định danh tất định từ service, pod và thời điểm bắt đầu; và (b)~\textbf{bộ đệm cuộn} (\emph{rolling buffer}, kích thước \code{buffer\_size = 2}, tương ứng khoảng $120\,\text{s}$ lịch sử gần nhất) mà bộ phát hiện Isolation Forest duy trì riêng cho từng pod để tính các đặc trưng thống kê động (Mục~\ref{sec:ch4-detector}). Một cửa sổ phân tích được gán nhãn \textbf{có sự cố} nếu thuộc đúng pod bị tiêm lỗi và rơi vào khoảng $[t_{\mathrm{inject}} - 60\,\text{s},\; t_{\mathrm{inject}} + 360\,\text{s}]$ (khoảng bảy cửa sổ mỗi lần tiêm, bắt cả dấu hiệu sớm lẫn thời gian lỗi lan); các cửa sổ còn lại là bình thường, còn bằng chứng log/trace được tìm trong biên $\pm 8$~phút quanh cửa sổ. Định nghĩa cửa sổ và quy tắc nhãn này được dùng thống nhất cho bộ phát hiện ở Chương~\ref{ch:de-xuat} và mọi phép đo ở Chương~\ref{ch:thuc-nghiem}.
 
 \subsubsection{Nezha và nhãn nguyên nhân gốc}
 \label{sec:ch2-nezha}
 
 Nezha~\cite{nezha} là bộ dữ liệu quan sát đa phương thức (metric, log, trace) thu từ hai hệ microservice mẫu là \textbf{OnlineBoutique} và \textbf{TrainTicket}, với các lỗi được tiêm có chủ đích (độ trễ mạng, tranh chấp/tiêu thụ CPU, ngoại lệ, giá trị trả về sai). Đề tài dùng bốn ngày dữ liệu gồm $101$ lần tiêm lỗi trên $95.660$ cửa sổ thuộc $103$ pod ($56$ service), trong đó chỉ có $704$ cửa sổ có sự cố ($\approx 0{,}74\%$, tỷ lệ mất cân bằng xấp xỉ $1:135$). Mỗi lần tiêm lỗi ghi rõ pod bị tiêm và ánh xạ được về tên \textbf{service gốc} cho bài toán \term{RCA}{RCA} (Mục~\ref{sec:ch2-hitk}); đề tài sử dụng cột giờ hệ thống (\emph{wall-clock}) nhất quán trên cả bốn ngày.
 
-Để tránh rò rỉ dữ liệu theo sự kiện và thời gian, dữ liệu được chia thành ba tập \splitname{dev}, \splitname{val} và \splitname{test} theo đơn vị \textbf{lần tiêm lỗi} kèm \textbf{vùng đệm $600\,\text{s}$}, giữ nguyên tỷ lệ mất cân bằng tự nhiên. Do Nezha chỉ ghi log và trace quanh các khoảng tiêm lỗi (chỉ khoảng một phần tư cửa sổ bình thường có telemetry), chỉ số chính của nhánh thẩm định được tính trên tập con \textbf{\term{TelemetryWindow}{cửa sổ có telemetry}} (xác định chỉ từ danh sách tệp, không dùng nhãn) nhằm tránh việc bộ thẩm định bác bỏ đúng một cách tầm thường trên vùng trống dữ liệu. Chi tiết kích thước từng split, độ phủ telemetry và rủi ro tính hợp lệ liên quan được trình bày ở Mục~\ref{sec:ch5-data} và Mục~\ref{sec:ch7-hop-le}.
+Để tránh rò rỉ dữ liệu theo sự kiện và thời gian, dữ liệu được chia thành ba tập \splitname{dev} (tập phát triển dùng để huấn luyện bộ phát hiện và ước lượng ngưỡng nền), \splitname{val} (tập thẩm định dùng để chọn cấu hình) và \splitname{test} (tập kiểm định niêm phong chạy một lần) theo đơn vị \textbf{lần tiêm lỗi} kèm \textbf{vùng đệm $600\,\text{s}$}, giữ nguyên tỷ lệ mất cân bằng tự nhiên. Do Nezha chỉ ghi log và trace quanh các khoảng thời gian tiêm lỗi, $100\%$ cửa sổ có sự cố đều có dữ liệu log hoặc trace đi kèm, trong khi chỉ khoảng $25\%$ cửa sổ bình thường có telemetry. Vì vậy, chỉ số chính của nhánh thẩm định được tính trên tập con \textbf{\term{TelemetryWindow}{cửa sổ có telemetry}} (xác định chỉ từ danh sách tệp, không dùng nhãn) nhằm tránh việc bộ thẩm định bác bỏ đúng một cách tầm thường trên vùng trống dữ liệu. Chi tiết kích thước từng split, độ phủ telemetry và rủi ro tính hợp lệ liên quan được trình bày ở Mục~\ref{sec:ch5-data} và Mục~\ref{sec:ch7-hop-le}.
 
 % -----------------------------------------------------------------------------
 \subsection{Phát hiện bất thường và quá tải cảnh báo}
@@ -85,7 +85,7 @@ Mục này giải thích vì sao một bộ phát hiện bất thường trên m
 
 \textbf{Bất thường} (\emph{anomaly}) là điểm dữ liệu lệch khỏi hành vi thường gặp của hệ. Một bộ phát hiện bất thường gán cho mỗi cửa sổ một \textbf{điểm bất thường} và so với một ngưỡng; cửa sổ vượt ngưỡng trở thành \textbf{candidate} cảnh báo. Điểm này chỉ nói rằng số đo khác thường. Nó không nói số đo khác thường \emph{vì sao}, cũng không nói có sự cố hay không. Một đợt tải tăng hợp lệ, một tác vụ định kỳ hay một pod vừa khởi động lại đều có thể làm metric lệch. Khoảng cách giữa ``số đo lệch'' và ``có sự cố cần người xử lý'' được gọi là \textbf{khoảng trống ngữ nghĩa}. Để lấp khoảng trống này, cần ngữ cảnh vận hành mà metric không có, chẳng hạn log lỗi hay trace chậm.
 
-Khi khoảng trống không được lấp, người vận hành nhận rất nhiều cảnh báo, phần lớn là báo động giả. Hiện tượng này gọi là \textbf{quá tải cảnh báo} (\emph{alert fatigue}): người vận hành dần bỏ qua cảnh báo, kể cả cảnh báo thật~\cite{zhao2020alertstorm}. Trên Nezha, mất cân bằng $1:135$ cho thấy vấn đề rõ ràng. Giả sử một bộ phát hiện chỉ báo nhầm 1\% cửa sổ bình thường của \splitname{val} (28.689 cửa sổ). Nó đã sinh khoảng 287 báo động giả, nhiều hơn cả tổng số cửa sổ có sự cố của split này (209). Precision khi đó không thể vượt $209 / (209 + 287) \approx 0{,}42$, kể cả khi bộ phát hiện bắt trọn mọi sự cố.
+Khi khoảng trống không được lấp, người vận hành nhận rất nhiều cảnh báo, phần lớn là báo động giả. Hiện tượng này gọi là \textbf{quá tải cảnh báo} (\emph{alert fatigue}): người vận hành dần bỏ qua cảnh báo, kể cả cảnh báo thật~\cite{zhao2020alertstorm}. Trên Nezha, mất cân bằng $1:135$ cho thấy vấn đề rõ ràng. Giả sử một bộ phát hiện chỉ báo nhầm 1\% cửa sổ bình thường của \splitname{val} (28.689 cửa sổ). Nó đã sinh khoảng 287 báo động giả, nhiều hơn cả tổng số cửa sổ có sự cố của split này (209). Precision khi đó không thể vượt $209 / (209 + 287) \approx 0{,}42$, kể cả khi bộ phát hiện bắt trọn mọi sự cố. Lưu ý rằng ví dụ này tính trên toàn bộ split \splitname{val}; quy ước đánh giá chính ở Chương~\ref{ch:thuc-nghiem} chấm trên tập con gồm $7.636$ \term{TelemetryWindow}{cửa sổ có telemetry} của \splitname{val} ($209$ lỗi và $7.427$ bình thường, tỷ lệ mất cân bằng xấp xỉ $1:35{,}5$, Mục~\ref{sec:ch5-data}), nơi mà chỉ vài phần trăm \term{FPR}{FPR} vẫn kéo sụt mạnh Precision.
 
 Đề tài không thay bộ phát hiện. Đề tài thêm một khâu \textbf{thẩm định cảnh báo} đứng sau nó: mỗi candidate được đối chiếu với bằng chứng từ log và trace trước khi chuyển cho người vận hành. Khâu này là \CTAV{} (thẩm định cảnh báo hiệu chỉnh theo bằng chứng đa phương thức), trình bày ở Mục~\ref{sec:ch4-ctav}.
 
@@ -100,7 +100,7 @@ Isolation Forest~\cite{isof} phát hiện bất thường bằng cách \emph{cô
 \end{align}
 trong đó $\mathbb{E}[h(x)]$ là độ dài đường đi trung bình qua các cây và $c(n)$ là độ dài đường đi trung bình của một tìm kiếm không thành công trên cây nhị phân, dùng để chuẩn hoá. Giá trị $s$ gần 1 nghĩa là rất bất thường; $s$ quanh 0,5 hoặc thấp hơn nghĩa là bình thường. Thuật toán không cần nhãn, chạy nhanh và ít tham số. Đó là lý do nó hợp với vai trò bộ lọc đầu tiên trên luồng metric lớn.
 
-Đề tài fit Isolation Forest trên \splitname{dev} không dùng nhãn, sử dụng các thống kê trên bộ đệm trượt của từng pod, rồi quy điểm $s(x, n)$ về \textbf{thứ hạng phân vị} trên tập huấn luyện để ngưỡng trở nên dễ diễn giải và độc lập thang đo thô (ví dụ ngưỡng $0{,}85$ nghĩa là bất thường hơn $85\%$ cửa sổ \splitname{dev}). Chi tiết bộ đệm, xử lý giá trị thiếu và cổng Rescue cho cửa sổ dưới ngưỡng được trình bày ở Mục~\ref{sec:ch4-detector}.
+Đề tài fit Isolation Forest trên \splitname{dev} không dùng nhãn, sử dụng các thống kê trên bộ đệm cuộn của từng pod, rồi quy điểm $s(x, n)$ về \textbf{thứ hạng phân vị} trên tập huấn luyện để ngưỡng trở nên dễ diễn giải và độc lập thang đo thô (ví dụ ngưỡng $0{,}85$ nghĩa là bất thường hơn $85\%$ cửa sổ \splitname{dev}). Chi tiết bộ đệm, xử lý giá trị thiếu và cổng Rescue cho cửa sổ dưới ngưỡng được trình bày ở Mục~\ref{sec:ch4-detector}.
 
 % -----------------------------------------------------------------------------
 \subsection{Truy xuất bằng chứng}
@@ -141,9 +141,9 @@ Ví dụ trên OnlineBoutique, khi \code{paymentservice} chậm, triệu chứng
 \label{sec:ch2-fusion}
 \label{sec:ch2-rag}
 
-\textbf{Retrieval-Augmented Generation} (\term{RAG}{RAG})~\cite{lewis2020rag} kết hợp bộ truy xuất với mô hình ngôn ngữ để đưa dữ liệu thời gian thực (log, span quanh cảnh báo) vào prompt thay vì để mô hình đoán từ tri thức tĩnh, giúp kết luận dẫn được về bằng chứng cụ thể. Tuy nhiên, truy xuất theo từ khóa đơn thuần (\term{BM25}{BM25}) dễ bỏ sót triệu chứng ở service lân cận không khớp từ khóa. \textbf{Truy xuất lai nhận biết topology} (\term{FusionScore}{Fusion Score}~\cite{icaetm2026}) giải quyết bằng cách gom ứng viên từ cả kênh \term{BM25}{BM25} lẫn các service trong bán kính $2$~hop, rồi xếp hạng theo tổ hợp tuyến tính của ba tín hiệu chuẩn hóa: mức khớp từ vựng ($\widehat{\text{BM25}}$), độ gần thời gian suy giảm theo hàm mũ quanh trung điểm cửa sổ $t_0$, và độ gần đồ thị $\text{GraphSim} = 1 / (1 + d_G)$.
+\textbf{Retrieval-Augmented Generation} (\term{RAG}{RAG})~\cite{lewis2020rag} kết hợp bộ truy xuất với mô hình ngôn ngữ để đưa dữ liệu quan sát quanh thời điểm cảnh báo (log, span liên quan) vào prompt thay vì để mô hình đoán từ tri thức tĩnh, giúp kết luận dẫn được về bằng chứng cụ thể. Tuy nhiên, truy xuất theo từ khóa đơn thuần (\term{BM25}{BM25}) dễ bỏ sót triệu chứng ở service lân cận không khớp từ khóa. \textbf{Truy xuất lai nhận biết topology} (\term{FusionScore}{Fusion Score}~\cite{icaetm2026}) giải quyết bằng cách gom ứng viên từ cả kênh \term{BM25}{BM25} lẫn các service trong bán kính $2$~hop, rồi xếp hạng theo tổ hợp tuyến tính của ba tín hiệu chuẩn hóa: mức khớp từ vựng ($\widehat{\text{BM25}}$), độ gần thời gian suy giảm theo hàm mũ quanh trung điểm cửa sổ $t_0$, và độ gần đồ thị $\text{GraphSim} = 1 / (1 + d_G)$.
 
-Mặt trái của cơ chế hợp nhất này là khi cửa sổ thực chất bình thường, những sự kiện nền vô hại nhưng nằm rất sát $t_0$ hoặc gần trên đồ thị vẫn đạt điểm cao và lọt vào ngữ cảnh của LLM, dễ kích hoạt \term{ConfirmationBias}{thiên lệch xác nhận} (Mục~\ref{sec:ch2-thien-lech}). Công thức \term{FusionScore}{Fusion Score} đầy đủ, trọng số $(\alpha, \beta, \gamma)$ và cài đặt thành phần \comp{C1} được trình bày tại Mục~\ref{sec:ch4-c1}; ý tưởng liên quan dùng bằng chứng log/topology để cứu cửa sổ dưới ngưỡng metric được khảo sát qua cổng Rescue (\comp{C5}, chỉ là ablation) ở Mục~\ref{sec:ch4-detector}.
+Mặt trái của cơ chế hợp nhất này là khi cửa sổ thực chất bình thường, những sự kiện nền vô hại nhưng nằm rất sát $t_0$ hoặc gần trên đồ thị vẫn đạt điểm cao và lọt vào ngữ cảnh của LLM, dễ kích hoạt \term{ConfirmationBias}{thiên lệch xác nhận} (Mục~\ref{sec:ch2-thien-lech}). Công thức \term{FusionScore}{Fusion Score} đầy đủ, trọng số $(\alpha, \beta, \gamma)$ và cài đặt thành phần truy xuất lai \comp{C1} được trình bày tại Mục~\ref{sec:ch4-c1}; hướng mở rộng dùng bằng chứng log và topology để cứu cửa sổ dưới ngưỡng metric (cổng cứu cảnh báo \term{RescueScore}{Rescue Score}, \comp{C5}) được trình bày ở Mục~\ref{sec:ch4-detector} và kiểm định ở Chương~\ref{ch:thuc-nghiem}.
 
 % -----------------------------------------------------------------------------
 \subsection{LLM làm bộ thẩm định (LLM-as-a-Judge)}
@@ -168,11 +168,11 @@ Kết luận thô của judge chưa phải quyết định cuối mà đi qua m�
   \centering
   \includegraphics[width=\linewidth]{Images/C1/figures/ch2/h2.7-confirmation-bias.png}
   \vspace{0.35cm}
-  \caption[Minh họa thiên lệch xác nhận của bộ thẩm định LLM]{\term{ConfirmationBias}{Thiên lệch xác nhận} của judge trên cùng một cửa sổ bình thường: (a)~ngữ cảnh xa thời điểm cảnh báo cho \code{false\_positive}; (b)~ngữ cảnh sát thời điểm hoặc từ lân cận dẫn tới \code{true\_alert} sai. \emph{(Nguồn: tác giả vẽ, có hỗ trợ AI.)}}
+  \caption[Minh họa thiên lệch xác nhận của bộ thẩm định LLM]{\term{ConfirmationBias}{Thiên lệch xác nhận} của judge trên cùng một cửa sổ bình thường: (a)~ngữ cảnh xa thời điểm cảnh báo cho \code{false\_positive}; (b)~ngữ cảnh sát thời điểm hoặc từ lân cận dẫn tới \code{true\_alert} sai. \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
   \label{fig:ch2-confirmation-bias}
 \end{figure}
 
-\textbf{Hiệu chỉnh và nguồn gốc bằng chứng.} Một bộ phân loại được hiệu chỉnh tốt khi xác suất dự đoán khớp tần suất đúng thực tế~\cite{guo2017calibration}, nhưng độ tin cậy tự khai bằng lời của LLM thường co cụm ở vài mốc tròn và tự tin thái quá~\cite{xiong2024uncertainty}, buộc ngưỡng $\theta$ phải được chọn trên \splitname{val} thay vì hiểu theo nghĩa đen. Bên cạnh đó, \textbf{nguồn gốc bằng chứng} (\emph{provenance}) phân biệt bằng chứng thuộc chính service phát cảnh báo $s_0$ với bằng chứng từ láng giềng đồ thị. Đây là cơ sở lý thuyết của hai hướng thiết kế trong \CTAV{}: đặt ngưỡng bất đối xứng theo nguồn bằng chứng (\comp{C2}, đã loại sau kiểm định) và \textbf{neo bằng chứng bất thường tại $s_0$} theo phân vị nền đo từ \splitname{dev} (\comp{C3}, đang dùng — Mục~\ref{sec:ch4-policy}; bằng chứng cơ chế ở Mục~\ref{sec:ch5-h1}).
+\textbf{Hiệu chỉnh và nguồn gốc bằng chứng.} Một bộ phân loại được hiệu chỉnh tốt khi xác suất dự đoán khớp tần suất đúng thực tế~\cite{guo2017calibration}, nhưng độ tin cậy tự khai bằng lời của LLM thường co cụm ở vài mốc tròn và tự tin thái quá~\cite{xiong2024uncertainty}, buộc ngưỡng $\theta$ phải được chọn trên \splitname{val} thay vì hiểu theo nghĩa đen. Bên cạnh đó, \textbf{nguồn gốc bằng chứng} (\emph{provenance}) phân biệt bằng chứng thuộc chính service phát cảnh báo $s_0$ với bằng chứng từ láng giềng đồ thị. Đây là cơ sở lý thuyết của hai hướng thiết kế trong không gian \CTAV{}: đặt ngưỡng tin cậy bất đối xứng theo nguồn bằng chứng (\comp{C2}) và \textbf{neo bằng chứng bất thường tại $s_0$} theo phân vị nền đo từ tập phát triển \splitname{dev} (\comp{C3}); thiết kế cụ thể cùng kết quả kiểm định loại trừ của từng thành phần được trình bày ở Chương~\ref{ch:de-xuat} (Mục~\ref{sec:ch4-policy}) và Chương~\ref{ch:thuc-nghiem} (Mục~\ref{sec:ch5-h1}, Mục~\ref{sec:ch5-val}).
 
 % -----------------------------------------------------------------------------
 \subsection{Phân tích nguyên nhân gốc (\term{RCA}{RCA}) trên microservice}
@@ -181,7 +181,9 @@ Kết luận thô của judge chưa phải quyết định cuối mà đi qua m�
 \label{sec:ch2-lan-truyen}
 \label{sec:ch2-bao-cao}
 
-\textbf{Phân tích nguyên nhân gốc} (\emph{root cause analysis}, \term{RCA}{RCA}) nhằm xác định \textbf{service gốc} gây ra sự cố, tách biệt với các service chỉ chịu ảnh hưởng dây chuyền (\emph{cascade}). Khi một service lỗi, các service gọi nó (ngược chiều cạnh $u \to v$) thường chậm hoặc phát lỗi theo, tạo ra nhiều cảnh báo liên tiếp. Chuỗi xử lý \term{RCA}{RCA} tiêu chuẩn sau tầng thẩm định gồm ba bước: (1)~\textbf{gom cảnh báo thành sự cố (\emph{incident})} theo độ gần thời gian và tính liên thông trên đồ thị phụ thuộc; (2)~\textbf{lần ngược đồ thị gọi} để xếp hạng các service nghi vấn gốc (cần lưu ý giới hạn khi quan hệ gọi không đồng nghĩa nhân quả hoặc cảnh báo đầu vào bị thiếu); và (3)~\textbf{sinh báo cáo chẩn đoán có cấu trúc} (JSON) trích dẫn bằng chứng hợp lệ cho kỹ sư trực. Thuật toán gom nhóm, công thức bỏ phiếu lan truyền ngược 1 bước và bộ kiểm duyệt báo cáo cụ thể của tác tử \term{RCA}{RCA} được trình bày tại Mục~\ref{sec:ch4-rca}.
+\textbf{Phân tích nguyên nhân gốc} (\emph{root cause analysis}, \term{RCA}{RCA}) nhằm xác định \textbf{service gốc} gây ra sự cố, tách biệt với các service chỉ chịu ảnh hưởng dây chuyền (\emph{cascade}). Chuỗi xử lý \term{RCA}{RCA} tiêu chuẩn sau tầng thẩm định gồm ba bước: (1)~\textbf{gom cảnh báo thành sự cố (\emph{incident})} theo độ gần thời gian và tính liên thông trên đồ thị phụ thuộc; (2)~\textbf{lần ngược đồ thị gọi} để xếp hạng các service nghi vấn gốc (cần lưu ý giới hạn khi quan hệ gọi không đồng nghĩa nhân quả hoặc cảnh báo đầu vào bị thiếu); và (3)~\textbf{sinh báo cáo chẩn đoán có cấu trúc} (JSON) trích dẫn bằng chứng hợp lệ cho kỹ sư trực.
+
+Về cơ chế lan truyền, chiều lan của triệu chứng thường đi \emph{ngược chiều} cạnh gọi $u \to v$ trên đồ thị phụ thuộc $G = (V, A)$: khi service đích $v$ bị lỗi hoặc tăng trễ, các service gọi tới nó như $u$ phải chờ phản hồi hoặc nhận mã lỗi, nên triệu chứng và cảnh báo thường xuất hiện đồng thời hoặc sớm hơn ở tầng gọi phía trước. Tiếp nối ví dụ ở Mục~\ref{sec:ch2-do-thi} trên OnlineBoutique, khi lỗi gốc xảy ra tại \code{paymentservice}, hai service gọi ngược lên là \code{checkoutservice} ($1$~hop) và \code{frontend} ($2$~hop) có thể đồng loạt phát cảnh báo; nếu chỉ xếp hạng theo điểm bất thường cực đại, service tầng trên dễ bị nhầm là nguyên nhân gốc. Do đó, kết quả định vị và mức nén cảnh báo của tác tử \term{RCA}{RCA} phụ thuộc trực tiếp vào độ phủ của tập cảnh báo đi qua tầng thẩm định, đặc biệt ở việc service gốc có mặt trong cụm cảnh báo liên thông hay không. Thuật toán gom nhóm, công thức bỏ phiếu lan truyền ngược 1 bước và bộ kiểm duyệt báo cáo cụ thể của tác tử \term{RCA}{RCA} được trình bày tại Mục~\ref{sec:ch4-rca}.
 
 % -----------------------------------------------------------------------------
 \subsection{Tiêu chí và phương pháp đánh giá}
@@ -193,27 +195,41 @@ Mục này xác lập các thước đo hiệu năng và công cụ kiểm đị
 \label{sec:ch2-chi-so}
 \label{sec:ch2-hitk}
 
-Với bài toán thẩm định cảnh báo, mỗi cửa sổ được phân vào một trong bốn ô TP, FP, FN, TN và đánh giá bằng bốn chỉ số chuẩn: \textbf{Precision}, \textbf{Recall}, \textbf{F1} và \textbf{\term{FPR}{FPR}} ($\mathrm{FP}/(\mathrm{FP}+\mathrm{TN})$). Hai quy ước quan trọng được áp dụng xuyên suốt: (i)~Recall luôn tính trên \emph{toàn bộ} cửa sổ lỗi của split (kể cả cửa sổ bị detector bỏ sót) để tránh thổi phồng; và (ii)~vì dữ liệu mất cân bằng $1:135$, Precision và F1 rất nhạy với \term{FPR}{FPR} (như ví dụ Mục~\ref{sec:ch2-khoang-trong}), nên \term{FPR}{FPR} luôn được báo cáo tường minh bên cạnh số lần gọi LLM và chi phí token.
+Với bài toán thẩm định cảnh báo, mỗi cửa sổ phân tích được xếp vào một trong bốn ô của ma trận nhầm lẫn ($\mathrm{TP}, \mathrm{FP}, \mathrm{FN}, \mathrm{TN}$) và đánh giá bằng bốn chỉ số chuẩn:
+\begin{align}
+  \mathrm{Precision} &= \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}, &
+  \mathrm{Recall} &= \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \nonumber \\
+  \mathrm{F1} &= \frac{2 \cdot \mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}, &
+  \mathrm{FPR} &= \frac{\mathrm{FP}}{\mathrm{FP} + \mathrm{TN}}.
+  \label{eq:ch2-cls-metrics}
+\end{align}
+Ba quy ước đánh giá được áp dụng xuyên suốt: (i)~chỉ những cửa sổ được pipeline phát cảnh báo (phán quyết cuối \code{TRUE\_ALERT}) mới tính là dự đoán dương, còn cả \code{FALSE\_POSITIVE} lẫn trạng thái không chắc chắn (\code{UNCERTAIN} / \code{manual\_review}) đều \emph{không} tính là cảnh báo phát ra — nghĩa là cửa sổ bình thường bị hạ về \code{UNCERTAIN} được tính vào $\mathrm{TN}$, còn cửa sổ lỗi bị hạ về \code{UNCERTAIN} được tính vào $\mathrm{FN}$; (ii)~Recall luôn tính trên \emph{toàn bộ} cửa sổ lỗi của split (kể cả cửa sổ bị bộ phát hiện bỏ sót) để tránh thổi phồng; và (iii)~vì dữ liệu mất cân bằng mạnh (xấp xỉ $1:135$ trên toàn bộ split và $1:35{,}5$ trên tập chấm chính \term{TelemetryWindow}{cửa sổ có telemetry} của \splitname{val}), Precision và F1 rất nhạy với \term{FPR}{FPR} (Mục~\ref{sec:ch2-khoang-trong}), nên \term{FPR}{FPR} luôn được báo cáo tường minh bên cạnh số lần gọi LLM và chi phí token.
 
-Với tác tử \term{RCA}{RCA}, mỗi sự cố có danh sách xếp hạng service; \textbf{\term{HitK}{Hit@k}} (dùng \term{HitK}{Hit@1} và \term{HitK}{Hit@3} ở mức service) đo tỷ lệ sự cố đơn lỗi mà service gốc nằm trong $k$ vị trí đầu (sự cố đa lỗi nhập nhằng bị loại khỏi \term{HitK}{Hit@k} và báo riêng). Mức nén cảnh báo được đo bằng \textbf{Alert Reduction Ratio} (\term{ARR}{ARR}):
+Với tác tử \term{RCA}{RCA}, mỗi sự cố có một danh sách xếp hạng service nghi vấn gốc. Gọi $\mathcal{I}_{\text{single}}$ là tập các sự cố có nhãn đơn lỗi (sự cố đa lỗi nhập nhằng \code{ambiguous} và sự cố không trùng lần tiêm lỗi bị loại khỏi mẫu số và báo riêng), $r^*(I)$ là service gốc thực tế và $\hat{r}_{1:k}(I)$ là $k$ service đứng đầu của sự cố $I$; chỉ số \textbf{\term{HitK}{Hit@k}} (với $k \in \{1, 3\}$ ở mức service) được định nghĩa:
 \begin{equation}
-  \mathrm{ARR} = 1 - \frac{\text{số incident}}{\text{số cảnh báo}}.
+  \mathrm{Hit@}k = \frac{1}{|\mathcal{I}_{\text{single}}|} \sum_{I \in \mathcal{I}_{\text{single}}} \mathbb{I}\!\left[r^*(I) \in \hat{r}_{1:k}(I)\right].
+  \label{eq:ch2-hitk}
+\end{equation}
+Mức nén cảnh báo trên một tập cảnh báo $S$ (với $\mathcal{I}(S)$ là tập các sự cố phủ $S$) được đo bằng \textbf{Alert Reduction Ratio} (\term{ARR}{ARR}):
+\begin{equation}
+  \mathrm{ARR}(S) = 1 - \frac{|\mathcal{I}(S)|}{|S|}.
   \label{eq:ch2-arr}
 \end{equation}
-Baseline định vị là xếp hạng theo điểm bất thường cực đại trong sự cố; ngoài ra tỷ lệ báo cáo JSON hợp lệ cũng được theo dõi (Mục~\ref{sec:ch5-rca}).
+Đề tài phân biệt rõ hai phạm vi mẫu số: \textbf{\term{ARR}{ARR} trên mọi cảnh báo} ($S$ gồm toàn bộ cảnh báo phát ra) dùng để tham chiếu mức nén tổng thể, và \textbf{\term{ARR}{ARR} trên sự cố cascade} ($S$ chỉ gồm cảnh báo thuộc các lần tiêm lỗi mà cảnh báo chạm tối thiểu $2$ service) dùng làm tiêu chí kiểm định \hyp{H5}; khi không có lần tiêm cascade nào ($|S| = 0$), $\mathrm{ARR}_{\text{cascade}}$ được ghi nhận là \emph{không tính được} và vế tương ứng của \hyp{H5} không đạt. Baseline định vị là xếp hạng theo điểm bất thường cực đại trong sự cố; ngoài ra tỷ lệ báo cáo JSON hợp lệ cũng được theo dõi (Mục~\ref{sec:ch5-rca}).
 
 \subsubsection{Bootstrap CI và kiểm định McNemar}
 \label{sec:ch2-thong-ke}
 
-Do số cửa sổ lỗi mỗi split chỉ ở mức vài trăm, đề tài dùng hai công cụ phi tham số (mức ý nghĩa $\alpha = 0{,}05$, hai phía) để tách tín hiệu khỏi nhiễu:
+Do số cửa sổ lỗi mỗi split chỉ ở mức vài trăm, đề tài dùng hai công cụ phi tham số (mức ý nghĩa $0{,}05$, hai phía) để tách tín hiệu khỏi nhiễu:
 \begin{itemize}[label=--]
-  \item \textbf{Bootstrap ghép cặp (CI95)}~\cite{efron1993bootstrap}: lấy mẫu lại có hoàn lại $N$ cửa sổ $1.000$ lần (\code{seed = 42}) đồng thời cho hai phương pháp $A$ và $B$ để tính khoảng tin cậy 95\% phân vị của hiệu $\Delta = \text{chỉ số}(A) - \text{chỉ số}(B)$; nếu CI95 chứa $0$ thì chưa đủ bằng chứng kết luận khác biệt.
-  \item \textbf{Kiểm định McNemar chính xác}~\cite{mcnemar1947note}: so sánh hai bộ phân loại trên cùng tập cửa sổ dựa trên số ca bất đồng ($b$: $A$ đúng, $B$ sai; $c$: $A$ sai, $B$ đúng), với giá trị $p$ hai phía:
+  \item \textbf{Bootstrap ghép cặp (CI95)}~\cite{efron1993bootstrap}: lấy mẫu lại có hoàn lại $|\mathcal{W}|$ cửa sổ $1.000$ lần (\code{seed = 42}) đồng thời cho hai phương pháp $A$ và $B$ để tính khoảng tin cậy 95\% phân vị của hiệu $\Delta = \text{chỉ số}(A) - \text{chỉ số}(B)$ (với nhánh \term{RCA}{RCA}, đơn vị lấy mẫu lại là từng sự cố cho \term{HitK}{Hit@k} và từng cụm thời gian cho \term{ARR}{ARR}); nếu CI95 chứa $0$ thì chưa đủ bằng chứng kết luận khác biệt.
+  \item \textbf{Kiểm định McNemar chính xác}~\cite{mcnemar1947note}: so sánh hai bộ phân loại trên cùng một tập cửa sổ dựa trên số ca bất đồng ($b$: $A$ đúng, $B$ sai; $c$: $A$ sai, $B$ đúng), với tổng số ca bất đồng $n_{\text{disc}} = b + c$ và giá trị $p$ hai phía:
   \begin{equation}
-    n = b + c, \qquad
-    p = \min\!\left(1,\; 2 \sum_{i=0}^{\min(b, c)} \binom{n}{i} 0{,}5^n\right).
+    n_{\text{disc}} = b + c, \qquad
+    p = \min\!\left(1,\; 2 \sum_{i=0}^{\min(b, c)} \binom{n_{\text{disc}}}{i} 0{,}5^{n_{\text{disc}}}\right).
     \label{eq:ch2-mcnemar}
   \end{equation}
+  Do dữ liệu mất cân bằng mạnh, kiểm định McNemar được áp dụng ở ba phạm vi: chạy \emph{tách riêng trên tập cửa sổ lỗi} để kiểm định khác biệt về Recall, chạy \emph{tách riêng trên tập cửa sổ bình thường} để kiểm định khác biệt về \term{FPR}{FPR} (dùng cho \hyp{H0} và phân tích chi tiết), và chạy \emph{gộp trên toàn tập cửa sổ} (so sánh độ đúng/sai từng cửa sổ, báo đi kèm $\Delta\mathrm{F1}$ ở vế chính của \hyp{H2}).
 \end{itemize}
 \hyp{H2} là giả thuyết chính; với các giả thuyết phụ, $p$ được báo thô không hiệu chỉnh đa so sánh (Mục~\ref{sec:ch7-hop-le}). Độ dao động lặp lại của judge được đo riêng bằng \code{repeat} $\in \{0, 1, 2\}$ trên mẫu 200 cửa sổ (Mục~\ref{sec:ch5-repeat}).
 
@@ -227,7 +243,7 @@ Do số cửa sổ lỗi mỗi split chỉ ở mức vài trăm, đề tài dùn
 \subsection{Công nghệ nền tảng}
 \label{sec:ch2-cong-nghe}
 
-Bảng~\ref{tab:ch2-cong-nghe} tóm tắt các công nghệ hiện thực hệ thống cùng vai trò và lý do lựa chọn (cách lắp ráp thành hệ thống hoàn chỉnh trình bày tại Mục~\ref{sec:ch4-impl}). Đề tài cố định một mô hình API duy nhất (\code{gemini-2.5-flash}, $\text{temperature} = 0$, qua cache) cho mọi phương pháp để loại trừ nhiễu đổi mô hình, đồng thời tách vai trò lưu trữ giữa ClickHouse (dữ liệu sự kiện cột phục vụ truy vấn tổng hợp) và PostgreSQL (dữ liệu quan hệ cho sự cố và báo cáo chẩn đoán).
+Bảng~\ref{tab:ch2-cong-nghe} tóm tắt các công nghệ hiện thực hệ thống cùng vai trò và lý do lựa chọn (cách lắp ráp thành hệ thống hoàn chỉnh trình bày tại Mục~\ref{sec:ch4-impl}). Đề tài cố định một mô hình API duy nhất (\code{gemini-2.5-flash}, $\text{temperature} = 0$, qua cache) cho mọi phương pháp để loại trừ nhiễu đổi mô hình, đồng thời tách vai trò lưu trữ giữa ClickHouse (kho phân tích cột ghi nối tiếp theo \code{run\_id} cho phán quyết và vết truy xuất) và PostgreSQL (dữ liệu quan hệ cần toàn vẹn giao dịch cho sự cố và báo cáo chẩn đoán).
 
 \begin{table}[H]
   \centering
@@ -246,15 +262,15 @@ Bảng~\ref{tab:ch2-cong-nghe} tóm tắt các công nghệ hiện thực hệ t
     \hline
     Gemini API~\cite{google2026gemini} (\code{gemini-2.5-flash}) & REST \code{v1beta} & Judge của \CTAV{} và bộ tóm tắt của tác tử \term{RCA}{RCA} & Một model API cố định cho mọi phương pháp; trả JSON; chi phí thấp cho hàng chục nghìn lần gọi \\
     \hline
-    ClickHouse~\cite{clickhouse2026docs} & 24.3 & Lưu mọi kết luận của judge cùng bằng chứng, phục vụ truy vấn phân tích & Cơ sở dữ liệu cột, truy vấn tổng hợp nhanh trên hàng chục nghìn candidate \\
+    ClickHouse~\cite{clickhouse2026docs} & 24.3 & Lưu kết luận của judge và vết truy xuất theo \code{run\_id}, phục vụ truy vấn phân tích & Tách tải phân tích OLAP dạng chỉ ghi nối tiếp (\emph{append-only}, không ghi đè giữa các lượt chạy) khỏi tải giao dịch OLTP; lưu trữ cột thuận lợi cho tổng hợp theo \code{run\_id} và phương pháp \\
     \hline
-    PostgreSQL~\cite{postgresql2026docs} & 16 & Lưu incident và báo cáo chẩn đoán & Dữ liệu quan hệ, có ràng buộc, cần tính toàn vẹn \\
+    PostgreSQL~\cite{postgresql2026docs} & 16 & Lưu incident và báo cáo chẩn đoán & Dữ liệu quan hệ, có ràng buộc toàn vẹn giao dịch (OLTP) \\
     \hline
     FastAPI~\cite{fastapi2026docs} & $\ge 0.110$ & API chỉ đọc cho dashboard & Kiểu dữ liệu tường minh qua Pydantic, tài liệu API tự sinh \\
     \hline
-    React~\cite{react2026docs} và Vite~\cite{vite2026docs} & React 19, Vite 8 & Dashboard năm màn hình & Giao diện thành phần; tách gói theo màn hình, hỗ trợ chạy tĩnh ngoại tuyến \\
+    React~\cite{react2026docs} và Vite~\cite{vite2026docs} & React 19, Vite 8 & Dashboard bảy màn hình & Giao diện thành phần; tách gói theo màn hình, hỗ trợ chạy tĩnh ngoại tuyến \\
     \hline
-    Docker Compose~\cite{docker2026compose} & --- & Triển khai toàn hệ bằng một lệnh, hai profile \code{dev} và \code{full} & Tái lập môi trường trên máy khác, kể cả lúc demo \\
+    Docker Compose~\cite{docker2026compose} & Compose v2 & Triển khai toàn hệ bằng một lệnh, hai profile \code{dev} và \code{full} & Tái lập môi trường trên máy khác, kể cả lúc demo \\
     \hline
   \end{tabularx}
 \end{table}

@@ -44,7 +44,7 @@ Mục này gom kết quả của Chương~\ref{ch:thuc-nghiem} thành năm khẳ
 \end{table}
 % src: ctav_final_test_v1, h0_test_*, m8_finding11_test_v1, rca_final_test_v1, pipeline_test_v2 (graph evidence share)
 
-Khẳng định (1) và (3) là hai kết quả vững nhất của luận văn. Cả hai lặp lại cùng chiều trên hai split độc lập, và khoảng tin cậy không chứa $0$. Chúng cho thấy một đánh đổi rõ ràng: ngữ cảnh rộng hơn giúp judge thấy nhiều sự cố hơn, nhưng cũng khiến judge xác nhận nhiều cửa sổ bình thường hơn; và một chính sách quyết định có kiểm chứng bằng chứng gỡ được phần lớn báo động giả này. Khẳng định (4) là kết quả âm nhưng cũng là kết quả có giá trị. Nó đảo chiều kết luận \hyp{H2} từ ``đạt một phần'' trên \splitname{val} thành ``không được chấp nhận'' trên \splitname{test}, và Chương~\ref{ch:thuc-nghiem} đã định lượng được nguyên nhân: $32/42$ service của \splitname{test} không có ngưỡng nền \splitname{dev}. % src: m8_finding11_test_v1
+Khẳng định (1) và (3) là hai kết quả vững nhất của đề tài. Cả hai lặp lại cùng chiều trên hai split độc lập, và khoảng tin cậy không chứa $0$. Chúng cho thấy một đánh đổi rõ ràng: ngữ cảnh rộng hơn giúp judge thấy nhiều sự cố hơn, nhưng cũng khiến judge xác nhận nhiều cửa sổ bình thường hơn; và một chính sách quyết định có kiểm chứng bằng chứng gỡ được phần lớn báo động giả này. Khẳng định (4) là kết quả âm nhưng cũng là kết quả có giá trị. Nó đảo chiều kết luận \hyp{H2} từ ``đạt một phần'' trên \splitname{val} thành ``không được chấp nhận'' trên \splitname{test}, và Chương~\ref{ch:thuc-nghiem} đã định lượng được nguyên nhân: $32/42$ service của \splitname{test} không có ngưỡng nền \splitname{dev}. % src: m8_finding11_test_v1
 Khẳng định (5) có độ tin cậy thấp nhất vì cỡ mẫu nhỏ, nên chỉ nên đọc như một quan sát về giới hạn của kiến trúc, không như một ước lượng chính xác về khả năng định vị.
 
 % -----------------------------------------------------------------------------
@@ -57,7 +57,7 @@ Mục này giải thích cơ chế đứng sau kết quả ablation \hyp{H3}, th
 \label{sec:ch7-c3}
 
 \comp{C3} có tác dụng vì nó kiểm đúng chỗ mà judge yếu. Thí nghiệm \hyp{H1} trên \splitname{val} cho thấy judge rất nhạy với trace của chính service đang xét khi trace nằm sát thời điểm cảnh báo: chỉ đưa loại bằng chứng này vào ngữ cảnh làm tỷ lệ \code{TRUE\_ALERT} trên cửa sổ bình thường lên $60{,}8\%$, so với $18{,}1\%$ khi chỉ đưa log cục bộ. % src: h1_val (Mục ch5-h1)
-Judge không phân biệt ``có một span chậm'' với ``span đó chậm bất thường''. \comp{C3} bổ sung đúng phép so sánh còn thiếu: mỗi span được judge trích dẫn phải vượt ngưỡng $p_{90}$ của cùng thao tác trên \splitname{dev}, nếu không thì phán quyết bị hạ xuống \code{UNCERTAIN}. Nói cách khác, \comp{C3} không thay judge ra quyết định; nó buộc lý do của judge phải có cơ sở định lượng.
+Judge không phân biệt ``có một span chậm'' với ``span đó chậm bất thường''. \comp{C3} bổ sung đúng phép so sánh còn thiếu: ít nhất một span cục bộ được judge trích dẫn phải vượt ngưỡng $p_{90}$ của cùng thao tác trên \splitname{dev} (hoặc có log cục bộ mức \code{ERROR}/\code{WARN}), nếu không thì phán quyết bị hạ xuống \code{UNCERTAIN}. Nói cách khác, \comp{C3} không thay judge ra quyết định; nó buộc lý do của judge phải có cơ sở định lượng.
 
 Hai quan sát khác giải thích vì sao không thể thay \comp{C3} bằng một ngưỡng tin cậy chặt hơn. Thứ nhất, khi thiếu ngữ cảnh, độ tin cậy mà judge tự báo gần như chép lại \code{anomaly\_score} của detector (Phát hiện 2), và trên \splitname{val} nó chỉ nhận vài giá trị rời rạc như $0{,}80$, $0{,}85$, $0{,}90$. Trên \splitname{test}, cả $64/64$ báo động giả còn lại đều có độ tin cậy $0{,}9$, nên không ngưỡng $\theta$ nào tách được chúng khỏi cảnh báo thật. % src: m11_error_analysis_test_v1
 Thứ hai, trên Nezha, việc \emph{có} bằng chứng đã gần như trùng với việc ở gần sự cố: mọi cửa sổ lỗi đều có telemetry, trong khi chỉ khoảng $25\%$ cửa sổ bình thường có (Phát hiện 1). Một chính sách chỉ đòi ``có bằng chứng'' vì thế sẽ học nhầm quy luật thu thập dữ liệu thay vì học dấu hiệu lỗi; \comp{C3} đòi bằng chứng \emph{bất thường}, một điều kiện không phụ thuộc quy luật đó.
@@ -69,7 +69,7 @@ Kết quả này là bằng chứng mạnh nhất cho thấy ý tưởng neo b�
 \label{sec:ch7-c2-c4}
 
 \comp{C2} được thiết kế dựa trên giả thuyết ban đầu: báo động giả của \comp{C1} đến từ bằng chứng của service lân cận, nên cần ngưỡng tin cậy chặt hơn cho bằng chứng loại này. Thí nghiệm \hyp{H1} bác bỏ giả thuyết đó (Phát hiện 7): báo động giả đến từ trace cục bộ, và trace lân cận còn ít gây xác nhận hơn ($27{,}7\%$ so với $60{,}8\%$ trên cửa sổ bình thường của \splitname{val}). Vì \comp{C2} nhắm vào một nguyên nhân không tồn tại, tác động của nó gần như bằng $0$. Trên \splitname{val}, \comp{C2} chỉ bớt $2$ FP với CI của $\Delta\text{FPR}$ chạm $0$; trên \splitname{test}, cả $54$ cảnh báo mà \comp{C2} hạ đều đã bị \comp{C3} chặn từ trước, nên không phán quyết cuối nào thay đổi. % src: h3_val, h3_test
-Đây là một ví dụ của nguyên tắc ``đổi hướng có ghi lại'': thành phần bị loại vì giả thuyết thiết kế của nó sai, và luận văn giữ lại bằng chứng của việc loại đó.
+Đây là một ví dụ của nguyên tắc ``đổi hướng có ghi lại'': thành phần bị loại vì giả thuyết thiết kế của nó sai, và báo cáo giữ lại bằng chứng của việc loại đó.
 
 \comp{C4} bị loại vì một lý do khác: chi phí. Thiết kế định tuyến hai tầng dựa trên giả định rằng tầng \term{BM25}{BM25} rẻ sẽ xử lý xong phần lớn \code{candidate} và chỉ chuyển lên \comp{C1} các ca khó. Giả định này không đúng trên Nezha, vì chính tầng \term{BM25}{BM25} sinh nhiều báo động giả và tỷ lệ leo thang lên tầng 2 cao (Phát hiện 9). Trên \splitname{test}, thêm \comp{C4} làm tăng $3.286$ lượt gọi LLM ($13{,}56$ so với $8{,}16$ USD quy đổi) và thêm $4$ FP mà không thêm TP nào. % src: h3_test add_c4
 Kết quả này nhất quán giữa \splitname{val} và \splitname{test}, nên quyết định loại \comp{C4} có độ tin cậy cao.
@@ -88,7 +88,7 @@ Mục này rà soát các yếu tố có thể làm kết luận của Chương~
 
 \begin{table}[H]
   \centering
-  \caption[Mối đe doạ tính hợp lệ nội tại, biện pháp và rủi ro còn lại]{Mối đe doạ tính hợp lệ nội tại (phần 1), biện pháp kiểm soát đã áp dụng và rủi ro còn lại đối với kết luận.}
+  \caption[Mối đe doạ tính hợp lệ nội tại, biện pháp và rủi ro còn lại]{Mối đe doạ tính hợp lệ nội tại, biện pháp kiểm soát đã áp dụng và rủi ro còn lại đối với kết luận.}
   \label{tab:ch7-hop-le-noitai}
   \tblfont
   \tblsetup
@@ -109,7 +109,7 @@ Mục này rà soát các yếu tố có thể làm kết luận của Chương~
 
 \begin{table}[H]
   \centering
-  \caption[Mối đe doạ tính hợp lệ bên ngoài, phép đo và thống kê]{Mối đe doạ tính hợp lệ bên ngoài, cấu trúc phép đo và kết luận thống kê (phần 2), biện pháp kiểm soát và rủi ro còn lại.}
+  \caption[Mối đe doạ tính hợp lệ bên ngoài, phép đo và thống kê]{Mối đe doạ tính hợp lệ bên ngoài, cấu trúc phép đo và kết luận thống kê, biện pháp kiểm soát và rủi ro còn lại.}
   \label{tab:ch7-hop-le-khac}
   \tblfont
   \tblsetup
@@ -121,7 +121,7 @@ Mục này rà soát các yếu tố có thể làm kết luận của Chương~
     \hline
     Bên ngoài & Một bộ dữ liệu (Nezha, hai hệ), một judge, chạy phát lại từ cache & Ghi rõ phạm vi ở mọi kết luận; báo kết quả tách theo hệ và theo năm loại lỗi & Chưa kiểm chứng ngưỡng $\theta = 0{,}80$, ngưỡng $p_{90}$ hay hành vi của judge trên dữ liệu, lưu lượng hoặc họ LLM khác \\
     \hline
-    Cấu trúc phép đo & Nhãn cửa sổ theo khoảng quanh thời điểm tiêm; Hit@$k$ chấm mức service trên nhãn gốc mức pod; ngưỡng $\delta = 0{,}05$ của \hyp{H2} chọn sau khi xem \splitname{val}; nhãn chất lượng ngữ cảnh do quy tắc ngưỡng gán, nhãn chất lượng báo cáo do LLM chấm nháp & Chia split theo lần tiêm lỗi với vùng đệm $600$~s; công bố rõ việc chấm mức service dễ hơn mức pod; bảng chấm mù, tách khoá nhãn; báo kết quả nhạy theo ngưỡng; tác giả rà soát trước khi mở khoá & Cửa sổ bình thường sát sự cố có thể chịu lan truyền thật trên trace ($31/64$ FP còn lại của \CTAV{}); quy tắc ngưỡng thiên về \comp{C1}; không có người chấm độc lập thứ hai, mẫu $30$ báo cáo cho CI rộng \\
+    Cấu trúc phép đo & Nhãn cửa sổ theo khoảng quanh thời điểm tiêm; Hit@$k$ chấm mức service trên nhãn gốc mức pod; ngưỡng $\delta = 0{,}05$ của \hyp{H2} chọn sau khi xem \splitname{val} (được khóa trước khi chạy \splitname{test} và chặt hơn mức thực đo $-0{,}124$ trên \splitname{val}, nên không làm nới lỏng tiêu chí đạt); nhãn chất lượng ngữ cảnh do quy tắc ngưỡng gán, nhãn chất lượng báo cáo do LLM chấm nháp & Chia split theo lần tiêm lỗi với vùng đệm $600$~s; công bố rõ việc chấm mức service dễ hơn mức pod; bảng chấm mù, tách khoá nhãn; báo kết quả nhạy theo ngưỡng; tác giả rà soát trước khi mở khoá & Cửa sổ bình thường sát sự cố có thể chịu lan truyền thật trên trace ($31/64$ FP còn lại của \CTAV{}); quy tắc ngưỡng thiên về \comp{C1}; không có người chấm độc lập thứ hai, mẫu $30$ báo cáo cho CI rộng \\
     \hline
     Kết luận thống kê & Không hiệu chỉnh đa so sánh cho \hyp{H0}, \hyp{H1}, \hyp{H3}, \hyp{H4}; phương sai judge chỉ đo trên $200$ cửa sổ; \hyp{H5} chỉ có $17$ sự cố có nhãn & Bootstrap ghép cặp $1.000$ mẫu (\code{seed = 42}), McNemar chính xác trên cùng tập cửa sổ; không kết luận khác biệt khi CI chứa $0$ & Suy diễn cho các giả thuyết phụ và \hyp{H5} có độ bất định lớn ($\text{Hit@1}$ CI95 $[0{,}235;\, 0{,}706]$) \\
     \hline
@@ -137,7 +137,7 @@ Chất lượng báo cáo chẩn đoán (Mục~\ref{sec:ch7-human}) do một LLM
 \subsection{Phân tích ca sai}
 \label{sec:ch7-ca-sai}
 
-Mục này phân loại toàn bộ ca sai còn lại trên \splitname{test} của \CTAV{} (cấu hình đóng băng: \comp{C1}, $\theta = 0{,}80$ và \comp{C3} với ngưỡng $p_{90}$ của \splitname{dev}) và của tác tử \term{RCA}{RCA}, không chỉnh tham số nào sau khi xem kết quả. Bảng~\ref{tab:ch7-ca-sai-ctav} tổng hợp $64$ báo động giả và $332$ sự cố bị bỏ sót của \CTAV{} trên $11.985$ \term{TelemetryWindow}{cửa sổ có telemetry}, còn Bảng~\ref{tab:ch7-ca-sai-rca} phân loại các ca định vị sai của tác tử \term{RCA}{RCA} ở cả lượt chạy đăng ký lẫn dòng độ nhạy. Người đọc nên chú ý cột cuối: mỗi nhóm ca sai gắn với một đặc điểm định lượng, và các đặc điểm này là cơ sở cho hạn chế cùng hướng phát triển ở Chương~\ref{ch:tong-ket}.
+Mục này phân loại toàn bộ ca sai còn lại trên \splitname{test} của \CTAV{} (cấu hình đóng băng: \comp{C1}, $\theta = 0{,}80$ và \comp{C3} với ngưỡng $p_{90}$ của \splitname{dev}) và của tác tử \term{RCA}{RCA}, không chỉnh tham số nào sau khi xem kết quả. Bảng~\ref{tab:ch7-ca-sai-ctav} tổng hợp $64$ báo động giả và $332$ sự cố bị bỏ sót của \CTAV{} trên $11.985$ \term{TelemetryWindow}{cửa sổ có telemetry}, còn các ca định vị sai của tác tử \term{RCA}{RCA} ở cả lượt chạy đăng ký lẫn dòng độ nhạy được tổng hợp tại Bảng~\ref{tab:ch7-ca-sai-rca} (Mục~\ref{sec:ch7-rca-sai}). Người đọc nên chú ý cột cuối: mỗi nhóm ca sai gắn với một đặc điểm định lượng, và các đặc điểm này là cơ sở cho hạn chế cùng hướng phát triển ở Chương~\ref{ch:tong-ket}.
 
 \begin{table}[H]
   \centering
@@ -159,11 +159,11 @@ Mục này phân loại toàn bộ ca sai còn lại trên \splitname{test} củ
     \hline
     \multicolumn{5}{|l|}{\textbf{\CTAV{} --- $332$ sự cố bị bỏ sót} ($346 - 14$ TP; recall $0{,}040$)} \\
     \hline
-    FN-1 & Detector không đưa lên \code{candidate} (điểm $< 0{,}85$) & 122 & 36,7\% & \code{network\_delay} $62$, \code{return} $27$, \code{exception} $23$, \code{cpu\_contention} $10$ \\
+    FN-1 & Detector không đưa lên \code{candidate} (điểm $< 0{,}85$) & 122 & 36,7\% & \code{network\_delay} $62$, \code{return} $27$, \code{exception} $23$, \code{cpu\_contention} $10$, \code{cpu\_consumed} $0$ \\
     \hline
     FN-2 & Judge trên ngữ cảnh \comp{C1} trả \code{FALSE\_POSITIVE} & 128 & 38,6\% & Cả $128$ ca đủ $6$ sự kiện ngữ cảnh; $64$ có / $64$ không có ngưỡng \splitname{dev} \\
     \hline
-    FN-3a & \comp{C3} hạ: service không có ngưỡng \splitname{dev} & 67 & 20,2\% & Rơi vào $8$ service, nhiều nhất \code{checkoutservice} ($17$) \\
+    FN-3a & \comp{C3} hạ: service không có ngưỡng \splitname{dev} & 67 & 20,2\% & Rơi vào $8/11$ service có lỗi thuộc nhóm $32$ service thiếu ngưỡng \splitname{dev}, nhiều nhất \code{checkoutservice} ($17$) \\
     \hline
     FN-3b & \comp{C3} hạ: thao tác không có ngưỡng \splitname{dev} & 3 & 0,9\% & Đều ở \code{ts-travel-service}; có $2$ span mức \code{WARN} trên $1.000$~ms \\
     \hline
@@ -171,6 +171,30 @@ Mục này phân loại toàn bộ ca sai còn lại trên \splitname{test} củ
     \hline
   \end{tabularx}
 \end{table}
+% src: eval/results/m11_error_analysis_test_v1/error_analysis.json
+
+\subsubsection{Báo động giả còn lại của \CTAV{}}
+\label{sec:ch7-fp}
+
+Trên \splitname{test}, \comp{C1} sinh $1.235$ báo động giả và \comp{C3} loại được $1.171$, để lọt $64$. Cả $64$ ca có chung một kiểu kích hoạt: judge trả \code{TRUE\_ALERT} với độ tin cậy $0{,}9$, và ít nhất một span cục bộ được trích vượt $p_{90}$ của \splitname{dev}, nên \comp{C3} không có lý do để hạ. Không ca nào được neo bằng log \code{ERROR} hay \code{WARN}, và $63/64$ ca chỉ dùng bằng chứng của chính service. % src: m11_error_analysis_test_v1
+Các báo động giả cũng chỉ rơi vào hai service cửa ngõ có ngưỡng \splitname{dev}: \code{frontend} và \code{ts-travel-service}. Điều này gắn trực tiếp với độ lệch của detector: trên \splitname{test}, detector đánh dấu \code{candidate} cho $100\%$ cửa sổ của \code{frontend} ($1.221/1.221$), một service không xuất hiện trong \splitname{val} (do giao thức chia split theo lần tiêm lỗi và khối ngày--pod, Mục~\ref{sec:ch5-test-shift}). % src: m8_detector_shift_test_v1
+Khi hàng trăm cửa sổ bình thường của service cửa ngõ liên tục đi qua \comp{C1}, chỉ cần một span gọi ra ngoài có đuôi dài là đủ để cả judge lẫn \comp{C3} coi đó là dấu hiệu sự cố.
+
+Đối chiếu thời điểm với $50$ lần tiêm lỗi chia $64$ ca thành hai nhóm gần bằng nhau nhưng khác nguyên nhân. Nhóm FP-1 ($31$ ca) xảy ra trong lúc lỗi đang được tiêm ở một service phía sau, chủ yếu \code{network\_delay} ($20/31$). Ở đây span của service cửa ngõ thật sự chậm vì phải chờ phản hồi. Ví dụ, cửa sổ \code{f07889584e1176e6} của \code{frontend} có span \code{CartService/GetCart} $23{,}932$~ms so với $p_{90} = 7{,}689$~ms, trong lúc \code{checkoutservice} đang bị tiêm \code{network\_delay}. Theo quy ước nhãn chỉ gắn cho pod bị tiêm, các ca này là báo động giả; về nghiệp vụ, chúng là ảnh hưởng thật của sự cố và một người vận hành vẫn muốn biết. Nhóm FP-2 ($33$ ca) nằm ngoài mọi lần tiêm và có độ vượt ngưỡng thấp hơn hẳn (trung vị $1{,}95\times$). Đây là nhược điểm cấu trúc của ngưỡng phân vị đơn lẻ: theo định nghĩa, khoảng $10\%$ span bình thường đã vượt $p_{90}$, nên một luật chỉ đòi một span vượt ngưỡng sẽ luôn để lọt một phần dao động thường ngày.
+
+\subsubsection{Sự cố bị bỏ sót của \CTAV{}}
+\label{sec:ch7-fn}
+
+$332$ cửa sổ lỗi bị bỏ sót phân bố khá đều qua ba tầng nối tiếp: detector ($122$), judge ($128$) và \comp{C3} ($82$). Không ca nào bị loại bởi luật bắt buộc có bằng chứng hay ngưỡng tin cậy $\theta$. Phân bố này cho thấy không có một sửa đổi đơn lẻ nào nâng được recall đáng kể; mỗi tầng chặn khoảng một phần ba.
+
+Ở tầng detector (FN-1), một nửa số ca bỏ sót là \code{network\_delay} ($62/122$). Lỗi độ trễ mạng và lỗi tầng ứng dụng (\code{return}, \code{exception}) ít để lại dấu vết trên các chỉ số tài nguyên mà Isolation Forest dùng; một số service như \code{ts-verification-code-service} bị bỏ sót toàn bộ $21/21$ cửa sổ lỗi. Ở tầng judge (FN-2), cả $128$ cửa sổ đều có đủ sáu sự kiện ngữ cảnh, nhưng judge vẫn kết luận metric bị nhiễu, thường vì các span \code{INFO} trong top-6 có độ dài bình thường. Ví dụ, cửa sổ \code{0731855dab245bad} của \code{frontend} có \code{anomaly\_score} $0{,}984$ khi đang bị tiêm \code{cpu\_contention}, nhưng judge trả \code{FALSE\_POSITIVE} với độ tin cậy $0{,}9$. Nguyên nhân có khả năng là \term{FusionScore}{Fusion Score} xếp các span nhẹ của request khác lên đầu, và lỗi \code{return}, \code{exception} không phải lúc nào cũng ghi log \code{ERROR} trong sáu sự kiện đó.
+
+Ở tầng \comp{C3}, ba nguyên nhân con có quy mô rất khác nhau. Lớn nhất là FN-3a ($67$ ca): service không có ngưỡng \splitname{dev}, nên mọi phán quyết đúng của judge trên $8$ service này đều bị hạ; đây chính là Phát hiện 11. FN-3b chỉ có $3$ ca nhưng lộ ra một lỗ hổng của luật neo: hai span \code{WARN} của \code{ts-travel-service} dài $1.469{,}73$~ms và $2.037{,}95$~ms vẫn bị hạ, vì luật \comp{C3} chỉ xét cờ \code{WARN} trên log, còn với trace thì đòi cặp (service, thao tác) phải có mặt trong \splitname{dev}. FN-3c ($12$ ca) cho thấy một giới hạn khác: \comp{C3} chỉ kiểm span mà judge chọn trích, nên khi judge đúng hướng nhưng chọn span đại diện nằm dưới $p_{90}$, cảnh báo vẫn bị hạ dù cửa sổ có span khác bất thường hơn.
+
+\subsubsection{Ca sai của tác tử \term{RCA}{RCA}}
+\label{sec:ch7-rca-sai}
+
+Bảng~\ref{tab:ch7-ca-sai-rca} phân loại toàn bộ các ca trượt \term{HitK}{Hit@1} của tác tử \term{RCA}{RCA} trên tập \splitname{test} ở cả lượt chạy đăng ký lẫn dòng độ nhạy ngoài đăng ký.
 
 \begin{table}[H]
   \centering
@@ -200,27 +224,6 @@ Mục này phân loại toàn bộ ca sai còn lại trên \splitname{test} củ
 \end{table}
 % src: eval/results/m11_error_analysis_test_v1/error_analysis.json
 
-\subsubsection{Báo động giả còn lại của \CTAV{}}
-\label{sec:ch7-fp}
-
-Trên \splitname{test}, \comp{C1} sinh $1.235$ báo động giả và \comp{C3} loại được $1.171$, để lọt $64$. Cả $64$ ca có chung một kiểu kích hoạt: judge trả \code{TRUE\_ALERT} với độ tin cậy $0{,}9$, và ít nhất một span cục bộ được trích vượt $p_{90}$ của \splitname{dev}, nên \comp{C3} không có lý do để hạ. Không ca nào được neo bằng log \code{ERROR} hay \code{WARN}, và $63/64$ ca chỉ dùng bằng chứng của chính service. % src: m11_error_analysis_test_v1
-Các báo động giả cũng chỉ rơi vào hai service cửa ngõ có ngưỡng \splitname{dev}: \code{frontend} và \code{ts-travel-service}. Điều này gắn trực tiếp với độ lệch của detector: trên \splitname{test}, detector đánh dấu \code{candidate} cho $100\%$ cửa sổ của \code{frontend} ($1.221/1.221$), một service không xuất hiện trong \splitname{val}. % src: m8_detector_shift_test_v1
-Khi hàng trăm cửa sổ bình thường của service cửa ngõ liên tục đi qua \comp{C1}, chỉ cần một span gọi ra ngoài có đuôi dài là đủ để cả judge lẫn \comp{C3} coi đó là dấu hiệu sự cố.
-
-Đối chiếu thời điểm với $50$ lần tiêm lỗi chia $64$ ca thành hai nhóm gần bằng nhau nhưng khác nguyên nhân. Nhóm FP-1 ($31$ ca) xảy ra trong lúc lỗi đang được tiêm ở một service phía sau, chủ yếu \code{network\_delay} ($20/31$). Ở đây span của service cửa ngõ thật sự chậm vì phải chờ phản hồi. Ví dụ, cửa sổ \code{f07889584e1176e6} của \code{frontend} có span \code{CartService/GetCart} $23{,}932$~ms so với $p_{90} = 7{,}689$~ms, trong lúc \code{checkoutservice} đang bị tiêm \code{network\_delay}. Theo quy ước nhãn chỉ gắn cho pod bị tiêm, các ca này là báo động giả; về nghiệp vụ, chúng là ảnh hưởng thật của sự cố và một người vận hành vẫn muốn biết. Nhóm FP-2 ($33$ ca) nằm ngoài mọi lần tiêm và có độ vượt ngưỡng thấp hơn hẳn (trung vị $1{,}95\times$). Đây là nhược điểm cấu trúc của ngưỡng phân vị đơn lẻ: theo định nghĩa, khoảng $10\%$ span bình thường đã vượt $p_{90}$, nên một luật chỉ đòi một span vượt ngưỡng sẽ luôn để lọt một phần dao động thường ngày.
-
-\subsubsection{Sự cố bị bỏ sót của \CTAV{}}
-\label{sec:ch7-fn}
-
-$332$ cửa sổ lỗi bị bỏ sót phân bố khá đều qua ba tầng nối tiếp: detector ($122$), judge ($128$) và \comp{C3} ($82$). Không ca nào bị loại bởi luật bắt buộc có bằng chứng hay ngưỡng tin cậy $\theta$. Phân bố này cho thấy không có một sửa đổi đơn lẻ nào nâng được recall đáng kể; mỗi tầng chặn khoảng một phần ba.
-
-Ở tầng detector (FN-1), một nửa số ca bỏ sót là \code{network\_delay} ($62/122$). Lỗi độ trễ mạng và lỗi tầng ứng dụng (\code{return}, \code{exception}) ít để lại dấu vết trên các chỉ số tài nguyên mà Isolation Forest dùng; một số service như \code{ts-verification-code-service} bị bỏ sót toàn bộ $21/21$ cửa sổ lỗi. Ở tầng judge (FN-2), cả $128$ cửa sổ đều có đủ sáu sự kiện ngữ cảnh, nhưng judge vẫn kết luận metric bị nhiễu, thường vì các span \code{INFO} trong top-6 có độ dài bình thường. Ví dụ, cửa sổ \code{0731855dab245bad} của \code{frontend} có \code{anomaly\_score} $0{,}984$ khi đang bị tiêm \code{cpu\_contention}, nhưng judge trả \code{FALSE\_POSITIVE} với độ tin cậy $0{,}9$. Nguyên nhân có khả năng là \term{FusionScore}{Fusion Score} xếp các span nhẹ của request khác lên đầu, và lỗi \code{return}, \code{exception} không phải lúc nào cũng ghi log \code{ERROR} trong sáu sự kiện đó.
-
-Ở tầng \comp{C3}, ba nguyên nhân con có quy mô rất khác nhau. Lớn nhất là FN-3a ($67$ ca): service không có ngưỡng \splitname{dev}, nên mọi phán quyết đúng của judge trên $8$ service này đều bị hạ; đây chính là Phát hiện 11. FN-3b chỉ có $3$ ca nhưng lộ ra một lỗ hổng của luật neo: hai span \code{WARN} của \code{ts-travel-service} dài $1.469{,}73$~ms và $2.037{,}95$~ms vẫn bị hạ, vì luật \comp{C3} chỉ xét cờ \code{WARN} trên log, còn với trace thì đòi cặp (service, thao tác) phải có mặt trong \splitname{dev}. FN-3c ($12$ ca) cho thấy một giới hạn khác: \comp{C3} chỉ kiểm span mà judge chọn trích, nên khi judge đúng hướng nhưng chọn span đại diện nằm dưới $p_{90}$, cảnh báo vẫn bị hạ dù cửa sổ có span khác bất thường hơn.
-
-\subsubsection{Ca sai của tác tử \term{RCA}{RCA}}
-\label{sec:ch7-rca-sai}
-
 Trên lượt chạy đăng ký, $78$ cảnh báo của \CTAV{} chỉ nằm trên $5$ service và tạo $38$ sự cố, tất cả đều chỉ có một service. Khi sự cố chỉ có một service, bước lan truyền ngược một bước không có cạnh nào để đi, nên luôn trả về chính service phát cảnh báo; vì vậy $\text{Hit@1} = \text{Hit@3}$ và bằng đúng baseline. Cả $9/17$ sự cố định vị sai đều cùng một dạng: service gốc không có cảnh báo. Trong $7$ ca (R1), lỗi nằm ở service bị gọi trực tiếp, còn cảnh báo chỉ bật ở service gọi phía trước do phải chờ phản hồi; đây chính là mặt bên kia của nhóm FP-1 ở Mục~\ref{sec:ch7-fp}. Hai ca còn lại (R2) có service gốc cách xa từ hai bước hoặc không có cạnh gọi trong đồ thị. Ngoài ra, $29/50$ lần tiêm lỗi hoàn toàn không có cảnh báo nào để định vị. % src: rca_final_test_v1, m11_error_analysis_test_v1
 
 Dòng độ nhạy ngoài đăng ký giúp tách ảnh hưởng của đầu vào khỏi thuật toán. Với $438$ cảnh báo trên $22$ service, số lần tiêm không có cảnh báo giảm từ $29$ xuống $1$, nhưng $38/48$ sự cố có nhãn vẫn trượt \term{HitK}{Hit@1}. Trong đó $33$ ca (S1) vẫn do service gốc không nằm trong tập service có cảnh báo của sự cố; điều này đặt trần $15/48 = 0{,}313$ cho bất kỳ thuật toán nào chỉ xếp hạng trên tập đó. Chỉ $5$ ca (S2) là lỗi thật của thuật toán bỏ phiếu, và cả $5$ đều trúng \term{HitK}{Hit@3}. Ba trong số đó lộ ra giả định một chiều của lan truyền ngược: khi lỗi ở service gọi làm cả service bị gọi cũng bật cảnh báo, phiếu dồn về service bị gọi. Ví dụ, trong sự cố \code{inc-bd062ac615eaf3d7}, \code{frontend} bị tiêm \code{cpu\_contention} nhưng nhận $0$ phiếu vì không service nào gọi tới nó. % src: rca_sens_test_c3rolling_v1
@@ -230,9 +233,9 @@ Về tầng sinh báo cáo, mọi báo cáo đều hợp lệ về lược đồ
 \subsubsection{Đánh giá chất lượng nội dung báo cáo chẩn đoán}
 \label{sec:ch7-human}
 
-Tỷ lệ JSON hợp lệ $1{,}000$ chỉ đo cấu trúc, không đo nội dung chẩn đoán có đúng và dùng được hay không. Để đo phần này, $30$ trong $38$ sự cố của lượt chạy đăng ký được lấy mẫu ngẫu nhiên (\code{seed = 42}). Bảng chấm chỉ giữ tóm tắt cảnh báo, lập luận của judge, service và loại lỗi dự đoán, bằng chứng trích dẫn và gợi ý xử lý; mọi nhãn gốc được tách sang một tệp khoá riêng. Mỗi báo cáo được chấm theo ba tiêu chí, thang $0$--$2$: đúng nguyên nhân gốc, bằng chứng hợp lệ và gợi ý xử lý dùng được. Mức $1$ của tiêu chí nguyên nhân gốc chỉ dành cho trường hợp bất thường nằm ở service gọi hoặc bị gọi trực tiếp; bằng chứng cách cửa sổ quá $180$~s không được tính là chứng minh cho cửa sổ.
+Tỷ lệ JSON hợp lệ $1{,}000$ chỉ đo cấu trúc, không đo nội dung chẩn đoán có đúng và dùng được hay không. Để đo phần này, $30$ trong $38$ sự cố của lượt chạy đăng ký được lấy mẫu ngẫu nhiên (\code{seed = 42}), gồm $15$ sự cố có nhãn đơn lỗi, $2$ sự cố mơ hồ (\code{ambiguous}) và $13$ sự cố không ứng với lỗi nào. Bảng chấm chỉ giữ tóm tắt cảnh báo, lập luận của judge, service và loại lỗi dự đoán, bằng chứng trích dẫn và gợi ý xử lý; mọi nhãn gốc được tách sang một tệp khoá riêng. Mỗi báo cáo được chấm theo ba tiêu chí, thang $0$--$2$: đúng nguyên nhân gốc, bằng chứng hợp lệ và gợi ý xử lý dùng được. Mức $1$ của tiêu chí nguyên nhân gốc chỉ dành cho trường hợp bất thường nằm ở service gọi hoặc bị gọi trực tiếp; bằng chứng cách cửa sổ quá $180$~s không được tính là chứng minh cho cửa sổ.
 
-Quy trình chấm cần được nói rõ vì nó không phải đánh giá độc lập của con người. Một LLM khác họ với judge (\code{deepseek-flash}) chấm nháp cả $30$ dòng trên bảng mù. Tác giả rà soát toàn bộ bảng nháp, xem lại $10$ dòng có cách hiểu thang chấm chưa nhất quán và sửa điểm ở $9$ dòng, rồi mới mở tệp khoá để đối chiếu. Vì chỉ có một chuỗi chấm, luận văn không báo hệ số đồng thuận Cohen's $\kappa$. Bảng~\ref{tab:ch7-human} trình bày kết quả; người đọc nên so cột phân bố của tiêu chí gợi ý xử lý với hai tiêu chí còn lại.
+Quy trình chấm cần được nói rõ vì nó không phải đánh giá độc lập của con người. Một LLM khác họ với judge (thuộc họ DeepSeek) chấm nháp cả $30$ dòng trên bảng mù. Tác giả rà soát toàn bộ bảng nháp, xem lại $10$ dòng có cách hiểu thang chấm chưa nhất quán và sửa điểm ở $9$ dòng, rồi mới mở tệp khoá để đối chiếu. Vì chỉ có một chuỗi chấm, báo cáo không đưa ra hệ số đồng thuận Cohen's $\kappa$. Bảng~\ref{tab:ch7-human} trình bày kết quả; người đọc nên so cột phân bố của tiêu chí gợi ý xử lý với hai tiêu chí còn lại.
 
 \begin{table}[H]
   \centering
@@ -256,9 +259,9 @@ Quy trình chấm cần được nói rõ vì nó không phải đánh giá đ�
 \end{table}
 % src: eval/results/m11_diagnostic_quality_v1/summary.json
 
-Gợi ý xử lý là tiêu chí ổn định nhất nhưng ở mức trung bình: không gợi ý nào sai ngữ cảnh hay nguy hiểm, nhưng $25/30$ gợi ý là mẫu chung kiểu ``kiểm tra CPU và giới hạn tài nguyên của service X'', khớp với việc loại lỗi bị lệch về \code{cpu\_contention} ở trên. Hai tiêu chí còn lại phân cực: $12/30$ báo cáo có bằng chứng không chứng minh được sự cố tại service kết luận, trong khi $9/30$ báo cáo có bằng chứng cục bộ rõ ràng.
+Gợi ý xử lý là tiêu chí ổn định nhất nhưng ở mức trung bình: không gợi ý nào sai ngữ cảnh hay nguy hiểm, nhưng $25/30$ gợi ý là mẫu chung kiểu ``kiểm tra CPU và giới hạn tài nguyên của service X'', khớp với việc loại lỗi bị lệch về \code{cpu\_contention} ở trên. Hai tiêu chí còn lại phân cực rõ: ở tiêu chí đúng nguyên nhân gốc, $12/30$ báo cáo nhận điểm $0$ và $9/30$ nhận điểm $2$; ở tiêu chí bằng chứng hợp lệ, $11/30$ báo cáo có bằng chứng không chứng minh được sự cố tại service kết luận (điểm $0$) và $15/30$ có bằng chứng cục bộ phù hợp (điểm $2$).
 
-Đối chiếu với tệp khoá cho thấy một báo cáo \emph{trông thuyết phục} chưa chắc đã \emph{đúng}. Trên $15$ sự cố có nhãn, điểm chấm khớp thang khách quan theo đồ thị ở $8/15$ ca, và điểm chấm trung bình ($1{,}000$) thấp hơn thang khách quan ($1{,}333$). Trong $9$ báo cáo được chấm $2$ về nguyên nhân gốc, chỉ $3$ chỉ đúng service gốc; $3$ báo cáo thuộc sự cố không ứng với lỗi nào, $2$ báo cáo chỉ vào service gọi trong khi lỗi nằm ở service bị gọi, và $1$ thuộc sự cố mơ hồ. Ngược lại, $2$ báo cáo chỉ đúng service gốc lại bị chấm $0$ vì bằng chứng trích dẫn không cho thấy bất thường. % src: m11_diagnostic_quality_v1 + diagnostic_quality.key.csv
+Đối chiếu với tệp khoá cho thấy một báo cáo \emph{trông thuyết phục} chưa chắc đã \emph{đúng}. Trên $15$ sự cố có nhãn, điểm chấm khớp thang khách quan theo đồ thị ($2$ điểm nếu khớp đúng service gốc, $1$ điểm nếu cách đúng $1$ cạnh gọi trực tiếp theo một trong hai chiều gọi/bị gọi, $0$ điểm nếu xa hơn hoặc không có cạnh gọi trực tiếp) ở $8/15$ ca, và điểm chấm trung bình ($1{,}000$) thấp hơn thang khách quan ($1{,}333$). Trong $9$ báo cáo được chấm $2$ về nguyên nhân gốc, chỉ $3$ chỉ đúng service gốc; $3$ báo cáo thuộc sự cố không ứng với lỗi nào, $2$ báo cáo chỉ vào service gọi trong khi lỗi nằm ở service bị gọi, và $1$ thuộc sự cố mơ hồ. Ngược lại, $2$ báo cáo chỉ đúng service gốc lại bị chấm $0$ vì bằng chứng trích dẫn không cho thấy bất thường. % src: m11_diagnostic_quality_v1 + diagnostic_quality.key.csv
 Kết quả này nhất quán với Mục~\ref{sec:ch7-rca-sai}: khi service gốc không phát cảnh báo, bằng chứng trong báo cáo chỉ mô tả triệu chứng ở service gọi, và người đọc chỉ dựa vào báo cáo sẽ bị dẫn sai. Trên $13$ sự cố không ứng với lỗi nào, $7$ báo cáo được chấm $0$, tức phần lớn các báo động giả lọt tới tác tử \term{RCA}{RCA} có thể nhận ra từ chính bằng chứng của báo cáo.
 
 % -----------------------------------------------------------------------------
