@@ -28,7 +28,7 @@
 \section{Đề xuất: \CTAV{} và tác tử \term{RCA}{RCA}}
 \label{ch:de-xuat}
 
-Chương này trình bày thiết kế chi tiết của phương pháp thẩm định cảnh báo hiệu chỉnh có nhận biết topology (\CTAV{} — \emph{Calibrated Topology-Aware Alert Validation}), tác tử phân tích nguyên nhân gốc (\term{RCA}{RCA}) và kiến trúc nền tảng hiện thực hóa hai thành phần này nhằm giải quyết bốn khoảng trống nghiên cứu từ Mục~\ref{sec:ch3-khoang-trong}. Mục~\ref{sec:ch4-mo-ta} mô tả kiến trúc tổng thể bốn khâu, phát biểu hình thức bài toán và phân tích năm thách thức thiết kế chính. Mục~\ref{sec:ch4-detector} trình bày bộ phát hiện bất thường Isolation Forest cùng cổng cứu cảnh báo \textbf{\comp{C5}} (\code{Rescue Score}, chỉ đánh giá ở vai trò ablation). Mục~\ref{sec:ch4-ctav} đi sâu vào không gian thiết kế của \CTAV{}, phân biệt rành mạch hai thành phần lõi giữ lại trong cấu hình cuối là truy xuất lai \term{BM25}{BM25}--topology (\textbf{\comp{C1}}) và neo bằng chứng bất thường (\textbf{\comp{C3}}) với hai thành phần đã kiểm chứng rồi loại trên tập \splitname{val} là ngưỡng bất đối xứng theo nguồn bằng chứng (\textbf{\comp{C2}}) và định tuyến hai tầng thích nghi (\textbf{\comp{C4}}). Mục~\ref{sec:ch4-rca} mô tả ba bước khép kín của tác tử \term{RCA}{RCA} từ gom nhóm cảnh báo, lan truyền ngược 1 bước theo chiều gọi đến sinh báo cáo JSON có kiểm duyệt. Mục~\ref{sec:ch4-impl} trình bày cách lắp ráp mã nguồn, kho lưu trữ, API và harness thực nghiệm tái lập; cuối cùng, Mục~\ref{sec:ch4-ket-chuong} tổng kết cấu hình chốt trước khi chuyển sang kiểm định ở Chương~\ref{ch:thuc-nghiem}.
+Chương này trình bày thiết kế chi tiết của phương pháp thẩm định cảnh báo hiệu chỉnh có nhận biết topology (\CTAV{} — \emph{Calibrated Topology-Aware Alert Validation}), khâu chẩn đoán sự cố thông qua tác tử phân tích nguyên nhân gốc (\term{RCA}{RCA}) và kiến trúc nền tảng hiện thực hóa hai thành phần này nhằm giải quyết bốn khoảng trống nghiên cứu từ Mục~\ref{sec:ch3-khoang-trong}. Mục~\ref{sec:ch4-mo-ta} mô tả kiến trúc tổng thể bốn khâu, phát biểu hình thức bài toán và phân tích năm thách thức thiết kế chính. Mục~\ref{sec:ch4-detector} trình bày bộ phát hiện bất thường Isolation Forest cùng cổng cứu cảnh báo \textbf{\comp{C5}} (\code{Rescue Score}, chỉ đánh giá ở vai trò ablation). Mục~\ref{sec:ch4-ctav} đi sâu vào không gian thiết kế của \CTAV{}, phân biệt rành mạch hai thành phần lõi giữ lại trong cấu hình cuối là truy xuất lai \term{BM25}{BM25}--topology (\textbf{\comp{C1}}) và neo bằng chứng bất thường (\textbf{\comp{C3}}) với hai thành phần đã kiểm chứng rồi loại trên tập \splitname{val} là ngưỡng bất đối xứng theo nguồn bằng chứng (\textbf{\comp{C2}}) và định tuyến hai tầng thích nghi (\textbf{\comp{C4}}). Mục~\ref{sec:ch4-rca} mô tả ba bước khép kín của tác tử \term{RCA}{RCA} từ gom nhóm cảnh báo, lan truyền ngược 1 bước theo chiều gọi đến sinh báo cáo JSON có kiểm duyệt. Mục~\ref{sec:ch4-impl} trình bày cách lắp ráp mã nguồn, kho lưu trữ, API và harness thực nghiệm tái lập; cuối cùng, Mục~\ref{sec:ch4-ket-chuong} tổng kết cấu hình chốt trước khi chuyển sang kiểm định ở Chương~\ref{ch:thuc-nghiem}. Để thuận tiện theo dõi, chương trình bày song song không gian thiết kế cùng cấu hình chốt sau bước lựa chọn trên tập \splitname{val}, còn toàn bộ bằng chứng định lượng đầy đủ đặt tại Chương~\ref{ch:thuc-nghiem}.
 
 % -----------------------------------------------------------------------------
 \subsection{Mô tả đề xuất}
@@ -39,13 +39,13 @@ Mục này xác lập khung tổng thể của hệ thống đề xuất, địn
 \subsubsection{Tổng quan về đề xuất}
 \label{sec:ch4-tong-quan}
 
-Đề tài thiết kế một nền tảng AIOps khép kín gồm bốn khâu nối tiếp nhau: (1) phát hiện bất thường chuỗi thời gian trên metric, (2) thẩm định cảnh báo bằng \CTAV{} dựa trên bằng chứng đa phương thức (metric, log, trace), (3) tác tử phân tích nguyên nhân gốc trên các cảnh báo đã xác nhận, và (4) tầng lưu trữ, API cùng bảng điều khiển phục vụ trực quan hóa. Như minh họa ở Hình~\ref{fig:ch4-arch}, toàn bộ luồng thực nghiệm và luồng trình diễn đều chạy trên cùng một pipeline thống nhất; trong đó, đường xử lý chính đi từ phát lại cửa sổ telemetry 60~s qua bộ phát hiện đến \CTAV{} và tác tử \term{RCA}{RCA}, còn việc ghi bảng phân tích vào ClickHouse, bảng sự cố vào PostgreSQL và hiển thị trên dashboard được tách sang nhánh phi đường găng để không cản trở phép đo độ trễ của khâu suy luận.
+Đề tài thiết kế một nền tảng AIOps khép kín gồm bốn khâu nối tiếp nhau: (1) phát hiện bất thường chuỗi thời gian trên metric, (2) thẩm định cảnh báo bằng \CTAV{} dựa trên bằng chứng đa phương thức (metric, log, trace), (3) khâu chẩn đoán sự cố bằng tác tử phân tích nguyên nhân gốc trên các cảnh báo đã xác nhận, và (4) tầng lưu trữ, API cùng bảng điều khiển phục vụ trực quan hóa. Như minh họa ở Hình~\ref{fig:ch4-arch}, toàn bộ luồng thực nghiệm và luồng trình diễn đều chạy trên cùng một pipeline thống nhất; trong đó, đường xử lý chính đi từ phát lại cửa sổ telemetry 60~s qua bộ phát hiện đến \CTAV{} và tác tử \term{RCA}{RCA}, còn việc ghi bảng phân tích vào ClickHouse, bảng sự cố vào PostgreSQL và hiển thị trên dashboard được tách sang nhánh phi đường găng để không cản trở phép đo độ trễ của khâu suy luận.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{Images/C1/figures/ch4/h4.1-architecture.png}
   \vspace{0.35cm}
-  \caption[Kiến trúc tổng thể bốn khâu của nền tảng ở cấu hình chốt]{Kiến trúc tổng thể bốn khâu ở cấu hình chốt: phát hiện bất thường, \CTAV{}, tác tử \term{RCA}{RCA} và platform (khối nét đứt \comp{C5} chỉ dùng cho ablation). \emph{(Nguồn: tác giả vẽ, có hỗ trợ AI.)}}
+  \caption[Kiến trúc tổng thể bốn khâu của nền tảng ở cấu hình chốt]{Kiến trúc tổng thể bốn khâu ở cấu hình chốt: phát hiện bất thường, \CTAV{}, tác tử \term{RCA}{RCA} và platform (khối nét đứt \comp{C5} chỉ dùng cho ablation). \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
   \label{fig:ch4-arch}
 \end{figure}
 
@@ -77,7 +77,7 @@ Mục này xác lập khung tổng thể của hệ thống đề xuất, địn
 \subsubsection{Các vấn đề nghiên cứu}
 \label{sec:ch4-van-de}
 
-Xét một hệ microservice được biểu diễn bởi đồ thị phụ thuộc có hướng $G = (V, E)$, trong đó tập đỉnh $V$ là các service và cạnh có hướng $(u, v) \in E$ biểu thị service $u$ gọi service $v$ quan sát được từ cặp \code{SpanID}--\code{ParentID} trong trace. Dữ liệu quan sát đa phương thức được cắt thành các cửa sổ không chồng lấn $w$ có độ dài $60\,\text{s}$, mỗi cửa sổ gắn với một service $s_0 \in V$, pod tương ứng và mốc trung điểm $t_0$. Nhãn thực tế $y(w) \in \{\text{fault}, \text{normal}\}$ được gán theo thời gian thực (\emph{wall-clock}) quanh thời điểm tiêm lỗi như định nghĩa ở Mục~\ref{sec:ch2-du-lieu}.
+Xét một hệ microservice được biểu diễn bởi đồ thị phụ thuộc có hướng $G = (V, A)$, trong đó tập đỉnh $V$ là các service và cạnh có hướng $(u, v) \in A$ biểu thị service $u$ gọi service $v$ quan sát được từ cặp \code{SpanID}--\code{ParentID} trong trace. Dữ liệu quan sát đa phương thức được cắt thành các cửa sổ không chồng lấn $w$ có độ dài $60\,\text{s}$, mỗi cửa sổ gắn với một service $s_0 \in V$, pod tương ứng và mốc trung điểm $t_0$. Nhãn thực tế $y(w) \in \{\text{fault}, \text{normal}\}$ được gán theo thời gian thực (\emph{wall-clock}) quanh thời điểm tiêm lỗi như định nghĩa ở Mục~\ref{sec:ch2-du-lieu}.
 
 \textbf{Bài toán nhánh A (Thẩm định cảnh báo dưới ngân sách LLM).} Từ luồng cửa sổ telemetry, bộ phát hiện sinh tập cảnh báo ứng viên $c = (w, s_0, t_0, \text{score}_{\text{det}}, \text{source})$ với $\text{source} \in \{\text{metric}, \text{rescue}\}$. Với mỗi ứng viên $c$, chiến lược truy xuất chọn tập bằng chứng $E(w)$ gồm tối đa $k$ sự kiện log/trace trong ngân sách token định trước, rồi bộ thẩm định kết hợp chính sách quyết định ánh xạ $(w, E(w))$ sang nhãn phán quyết cuối:
 \begin{equation}
@@ -93,7 +93,7 @@ kèm điểm tin cậy $p(w) \in [0, 1]$ và tập định danh bằng chứng t
 \end{equation}
 với biên chấp nhận giảm thu hồi $\delta = 0{,}05$ đã đăng ký trước cho giả thuyết chính \hyp{H2} (Mục~\ref{sec:ch5-hypotheses}).
 
-\textbf{Bài toán nhánh B (Phân tích nguyên nhân gốc).} Cho tập các cảnh báo đã được \CTAV{} xác nhận $A_{\text{conf}} = \{c \mid \hat{y}(w_c) = \code{TRUE\_ALERT}\}$ và đồ thị phụ thuộc $G$, tác tử \term{RCA}{RCA} cần thực hiện hai ánh xạ nối tiếp: (i) phân hoạch $A_{\text{conf}}$ thành các sự cố $I_1, I_2, \dots, I_m$ theo độ gần thời gian và tính liên thông topology để giảm tải cảnh báo (đo bằng \emph{Alert Reduction Ratio}, \term{ARR}{ARR}); và (ii) với mỗi sự cố $I$, xếp hạng danh sách service nghi vấn gốc $\hat{r}(I) = (v_1, v_2, \dots)$ (đo bằng $\text{Hit}@1$, $\text{Hit}@3$) rồi sinh báo cáo chẩn đoán JSON hợp lệ kèm bằng chứng trích dẫn. Hai bài toán này gắn trực tiếp với năm câu hỏi nghiên cứu ở Chương~\ref{ch:mo-dau}: \rqref{RQ1} kiểm chứng hiện tượng đánh đổi của truy xuất topology và cơ chế \term{ConfirmationBias}{thiên lệch xác nhận}; \rqref{RQ2} và \rqref{RQ3} đánh giá hiệu quả tổng thể và đóng góp riêng lẻ của từng thành phần \comp{C1}--\comp{C5} trong \CTAV{}; \rqref{RQ4} khảo sát độ bền của \CTAV{} theo ngân sách lời gọi $B$; và \rqref{RQ5} đánh giá khả năng định vị gốc cùng chất lượng báo cáo của tác tử \term{RCA}{RCA}. Các ký hiệu chính dùng trong toàn bộ Chương~\ref{ch:de-xuat} được hệ thống hóa trong Bảng~\ref{tab:ch4-ky-hieu}.
+\textbf{Bài toán nhánh B (Phân tích nguyên nhân gốc).} Cho tập các cảnh báo đã được \CTAV{} xác nhận $A_{\text{conf}} = \{c \mid \hat{y}(w_c) = \code{TRUE\_ALERT}\}$ và đồ thị phụ thuộc $G$, tác tử \term{RCA}{RCA} cần thực hiện hai ánh xạ nối tiếp: (i) phân hoạch $A_{\text{conf}}$ thành các sự cố $I_1, I_2, \dots, I_m$ theo độ gần thời gian và tính liên thông topology để giảm tải cảnh báo (đo bằng \emph{Alert Reduction Ratio}, \term{ARR}{ARR}); và (ii) với mỗi sự cố $I$, xếp hạng danh sách service nghi vấn gốc $\hat{r}(I) = (v_1, v_2, \dots)$ (đo bằng $\text{Hit}@1$, $\text{Hit}@3$) rồi sinh báo cáo chẩn đoán JSON hợp lệ kèm bằng chứng trích dẫn. Hai bài toán này gắn trực tiếp với năm câu hỏi nghiên cứu ở Chương~\ref{ch:mo-dau} (Bảng~\ref{tab:ch1-rq}): \rqref{RQ1} kiểm chứng hiện tượng đánh đổi Recall--\term{FPR}{FPR} của truy xuất topology (giả thuyết \hyp{H0}); \rqref{RQ2} làm rõ cơ chế \term{ConfirmationBias}{thiên lệch xác nhận} trên ngữ cảnh truy xuất (giả thuyết \hyp{H1}); \rqref{RQ3} đánh giá hiệu quả tổng thể của \CTAV{} (giả thuyết chính \hyp{H2}); \rqref{RQ4} kiểm định đóng góp của từng thành phần \comp{C1}--\comp{C5} và độ bền theo ngân sách lời gọi $B$ (giả thuyết \hyp{H3}, \hyp{H4}); và \rqref{RQ5} đánh giá hiệu quả gom giảm cảnh báo, định vị service gốc cùng chất lượng báo cáo của tác tử \term{RCA}{RCA} (giả thuyết \hyp{H5}). Các ký hiệu chính dùng trong toàn bộ Chương~\ref{ch:de-xuat} được hệ thống hóa trong Bảng~\ref{tab:ch4-ky-hieu}.
 
 \begin{table}[H]
   \centering
@@ -108,7 +108,7 @@ với biên chấp nhận giảm thu hồi $\delta = 0{,}05$ đã đăng ký tr�
     \hline
     $w,\; s_0,\; t_0$ & Cửa sổ telemetry 60~s, service phát cảnh báo và mốc trung điểm của cửa sổ & $s_0 \in V$ \\
     \hline
-    $G = (V, E),\; d_G(u, v)$ & Đồ thị phụ thuộc service từ trace và khoảng cách bước nhảy vô hướng & $56$ nút, $68$ cạnh \\
+    $G = (V, A),\; d_G(u, v)$ & Đồ thị phụ thuộc service từ trace và khoảng cách bước nhảy vô hướng & $56$ nút, $68$ cạnh \\
     \hline
     $E(w),\; C(w)$ & Tập bằng chứng truy xuất (tối đa $k = 6$) và tập bằng chứng judge trích dẫn & $C(w) \subseteq E(w)$ \\
     \hline
@@ -116,7 +116,11 @@ với biên chấp nhận giảm thu hồi $\delta = 0{,}05$ đã đăng ký tr�
     \hline
     $\theta_{\text{local}},\; \theta_{\text{topo}}$ & Ngưỡng tin cậy của chính sách quyết định (\comp{C2} dùng $\theta_{\text{topo}}$, đã loại) & $0{,}80$ ($0{,}85$ cho \comp{C2}) \\
     \hline
-    $\eta_1, \eta_2, \eta_3,\; \tau$ & Trọng số ba thành phần và ngưỡng kích hoạt của \term{RescueScore}{Rescue Score} (\comp{C5}) & $(0;\, 0{,}4;\, 0{,}6)$;\; $\tau = 0{,}8$ \\
+    $\eta_1, \eta_2, \eta_3,\; \tau_R$ & Trọng số ba thành phần và ngưỡng kích hoạt của \term{RescueScore}{Rescue Score} (\comp{C5}) & $(0;\, 0{,}4;\, 0{,}6)$;\; $\tau_R = 0{,}8$ \\
+    \hline
+    $A_{\text{act}}$ & Tập cảnh báo đã xác nhận trong cửa sổ nhân quả $T_{\text{active}}$ của \comp{C5} & $A_{\text{act}} \subseteq A_{\text{conf}}$ \\
+    \hline
+    $V_I,\; U,\; \mathcal{N}^+(s)$ & Tập service có cảnh báo, tập service bất thường trong sự cố $I$ và tập đích gọi trực tiếp của $s$ & $V_I \subseteq U \subseteq V$ \\
     \hline
     $T_{\text{group}}$ & Cửa sổ cắt cụm thời gian liên kết đơn khi gom cảnh báo thành sự cố & $180\,\text{s}$ \\
     \hline
@@ -154,18 +158,18 @@ Ngoài điểm số, bộ phát hiện xuất ba đặc trưng có độ lệch 
 
 \textbf{\xtarget{def:C5}Thiết kế cổng cứu cảnh báo \comp{C5} (\code{Rescue Score}).} Với các cửa sổ không vượt ngưỡng~\eqref{eq:ch4-if-rule} ($y_{\text{IF}}(w) = 0$), bộ tính điểm cứu cảnh báo tính tổng trọng số dựa trên ba thành phần chuẩn hóa trong $[0, 1]$:
 \begin{equation}
-  \text{RescueScore}(w \mid A) = \eta_1 \Lambda_{\text{log}}(w) + \eta_2 \Phi_{\text{topo}}(w, A) + \eta_3 \Delta_{\text{time}}(w, A),
+  \text{RescueScore}(w \mid A_{\text{act}}) = \eta_1 \Lambda_{\text{log}}(w) + \eta_2 \Phi_{\text{topo}}(w, A_{\text{act}}) + \eta_3 \Delta_{\text{time}}(w, A_{\text{act}}),
   \label{eq:ch4-rescue}
 \end{equation}
 với $\eta_1, \eta_2, \eta_3 \ge 0$ và $\eta_1 + \eta_2 + \eta_3 = 1$, trong đó:
 \begin{align}
   \Lambda_{\text{log}}(w) &= 1 - \exp\!\left(-\frac{N_{\text{err}}(w)}{k_{\text{log}}}\right), \label{eq:ch4-rescue-log} \\
-  \Phi_{\text{topo}}(w, A) &= \max_{a \in A} \frac{1}{1 + d_G(s_w, s_a)}, \label{eq:ch4-rescue-topo} \\
-  \Delta_{\text{time}}(w, A) &= \max_{a \in A} \exp\!\left(-\frac{|t_w - t_a|}{\sigma}\right). \label{eq:ch4-rescue-time}
+  \Phi_{\text{topo}}(w, A_{\text{act}}) &= \max_{a \in A_{\text{act}}} \frac{1}{1 + d_G(s_w, s_a)}, \label{eq:ch4-rescue-topo} \\
+  \Delta_{\text{time}}(w, A_{\text{act}}) &= \max_{a \in A_{\text{act}}} \exp\!\left(-\frac{|t_w - t_a|}{\sigma}\right). \label{eq:ch4-rescue-time}
 \end{align}
-Ở đây, $N_{\text{err}}(w)$ là số dòng log lỗi của pod trong cửa sổ $w$ khớp mức \code{ERROR}/\code{FATAL}/\code{CRITICAL} hoặc mẫu HTTP 5xx, \code{exception}, \code{panic}, \code{traceback}. Tập $A$ là tập các cảnh báo đã được \CTAV{} xác nhận (không bao giờ dùng nhãn thực tế) thỏa điều kiện nhân quả $t_w - T_{\text{active}} \le t_a \le t_w$, nghĩa là không sử dụng cảnh báo từ tương lai. Nếu $\text{RescueScore}(w \mid A) \ge \tau$, cửa sổ được đẩy vào hàng đợi thẩm định với nhãn \code{source="rescue"}.
+Ở đây, $N_{\text{err}}(w)$ là số dòng log lỗi của pod trong cửa sổ $w$ khớp mức \code{ERROR}/\code{FATAL}/\code{CRITICAL} hoặc mẫu HTTP 5xx, \code{exception}, \code{panic}, \code{traceback}. Tập $A_{\text{act}}$ là tập các cảnh báo đã được \CTAV{} xác nhận (không bao giờ dùng nhãn thực tế) thỏa điều kiện nhân quả $t_w - T_{\text{active}} \le t_a \le t_w$, nghĩa là không sử dụng cảnh báo từ tương lai. Nếu $\text{RescueScore}(w \mid A_{\text{act}}) \ge \tau_R$, cửa sổ được đẩy vào hàng đợi thẩm định với nhãn \code{source="rescue"}.
 
-\textbf{Tham số, cách chọn và vai trò hiện tại.} Tham số của Isolation Forest và \comp{C5} được tổng hợp chung trong Bảng~\ref{tab:ch4-pipeline-params}. Với \comp{C5}, quét ngoại tuyến $147$ cấu hình trên \splitname{val} chọn $\eta = (0;\, 0{,}4;\, 0{,}6)$ và $\tau = 0{,}8$ (thành phần $\Lambda_{\text{log}}$ bằng $0$ trên hầu hết cửa sổ bị bỏ sót), nhưng khi chạy qua \CTAV{} cổng này không cải thiện F1 có ý nghĩa thống kê. Do đó, \textbf{Isolation Forest là bộ phát hiện chính đang dùng}, còn \textbf{\comp{C5} chỉ giữ vai trò một điểm ablation độc lập}, không bật trong cấu hình cuối (bằng chứng ở Mục~\ref{sec:ch5-c5} và Mục~\ref{sec:ch5-test-c5}).
+\textbf{Tham số, cách chọn và vai trò hiện tại.} Tham số của Isolation Forest và \comp{C5} được tổng hợp chung trong Bảng~\ref{tab:ch4-pipeline-params}. Với \comp{C5}, quét ngoại tuyến $147$ cấu hình trên \splitname{val} chọn $\eta = (0;\, 0{,}4;\, 0{,}6)$ và $\tau_R = 0{,}8$ (thành phần $\Lambda_{\text{log}}$ bằng $0$ trên hầu hết cửa sổ bị bỏ sót), nhưng khi chạy qua \CTAV{} cổng này không cải thiện F1 có ý nghĩa thống kê. Do đó, \textbf{Isolation Forest là bộ phát hiện chính đang dùng}, còn \textbf{\comp{C5} chỉ giữ vai trò một điểm ablation độc lập}, không bật trong cấu hình cuối (bằng chứng ở Mục~\ref{sec:ch5-c5} và Mục~\ref{sec:ch5-test-c5}).
 
 % -----------------------------------------------------------------------------
 \subsection{\CTAV{} — Thẩm định cảnh báo có nhận biết topology và hiệu chỉnh}
@@ -182,7 +186,7 @@ Thiết kế ban đầu của \CTAV{} gồm bốn cơ chế phối hợp: tầng
   \centering
   \includegraphics[width=\linewidth]{Images/C1/figures/ch4/h4.4-ctav-design-vs-final.png}
   \vspace{0.35cm}
-  \caption[So sánh kiến trúc CTAV ban đầu và cấu hình chốt]{So sánh kiến trúc \CTAV{} giữa thiết kế ban đầu (a) và cấu hình chốt (b) chỉ giữ \comp{C1}, ngưỡng $\theta_{\text{local}} = 0{,}80$ và neo bằng chứng \comp{C3} (\comp{C2}, \comp{C4} đã loại). \emph{(Nguồn: tác giả vẽ, có hỗ trợ AI.)}}
+  \caption[So sánh kiến trúc CTAV ban đầu và cấu hình chốt]{So sánh kiến trúc \CTAV{} giữa thiết kế ban đầu (a) và cấu hình chốt (b) chỉ giữ \comp{C1}, ngưỡng $\theta_{\text{local}} = 0{,}80$ và neo bằng chứng \comp{C3} (\comp{C2}, \comp{C4} đã loại). \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
   \label{fig:ch4-ctav-compare}
 \end{figure}
 
@@ -240,7 +244,7 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
   \centering
   \includegraphics[width=\linewidth]{Images/C1/figures/ch4/h4.5-c1-2hop-fusion.png}
   \vspace{0.35cm}
-  \caption[Cơ chế truy xuất nhận biết topology C1 và Fusion Score]{Cơ chế truy xuất nhận biết topology \comp{C1}: mở rộng 2~hop quanh $s_0$, hợp nhất bể \term{BM25}{BM25} và đồ thị ($\pm 8$~phút), xếp hạng \term{FusionScore}{Fusion Score} chọn top-6. \emph{(Nguồn: tác giả vẽ, có hỗ trợ AI.)}}
+  \caption[Cơ chế truy xuất nhận biết topology C1 và Fusion Score]{Cơ chế truy xuất nhận biết topology \comp{C1}: mở rộng 2~hop quanh $s_0$, hợp nhất bể \term{BM25}{BM25} và đồ thị ($\pm 8$~phút), xếp hạng \term{FusionScore}{Fusion Score} chọn top-6. \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
   \label{fig:ch4-c1}
 \end{figure}
 
@@ -254,7 +258,7 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
 \textbf{Thiết kế chính sách quyết định.} Như minh họa trên Hình~\ref{fig:ch4-policy}, chính sách là một \emph{hàm thuần} nhận phán quyết thô \code{raw\_verdict}, độ tin cậy \code{confidence} và tập thông tin bằng chứng đã trích dẫn \code{cited} của từng ứng viên đã lưu cache. Mọi phán quyết thô khác \code{TRUE\_ALERT} (tức \code{FALSE\_POSITIVE}, \code{UNCERTAIN} hoặc lỗi \code{manual\_review}) đi thẳng không đổi; riêng \code{TRUE\_ALERT} phải vượt qua tuần tự ba cổng:
 \begin{enumerate}
   \item \emph{Cổng kiểm tra trích dẫn (\code{require\_evidence}):} Tập \code{cited} (sau khi đã lọc bỏ mọi \code{event\_id} không tồn tại trong ngữ cảnh) phải khác rỗng; nếu rỗng thì hạ xuống \code{UNCERTAIN} với cờ \code{downgraded\_by\_evidence\_rule}.
-  \item \xtarget{def:C2}\emph{Cổng ngưỡng tin cậy (và nhánh \comp{C2} đã loại):} Nếu $\text{confidence} < \theta_{\text{local}}$ ($\theta_{\text{local}} = 0{,}80$), hạ xuống \code{UNCERTAIN} (\code{downgraded\_by\_threshold}). Trong thiết kế ban đầu có bật \textbf{\comp{C2}}, các phán quyết xuất phát từ tầng topology ($tier = 2$) phải vượt ngưỡng cao hơn $\theta_{\text{topo}} = 0{,}85$; nếu $\theta_{\text{local}} \le \text{confidence} < \theta_{\text{topo}}$ thì hạ với cờ \code{downgraded\_by\_gating}.
+  \item \xtarget{def:C2}\emph{Cổng ngưỡng tin cậy (và nhánh \comp{C2} đã loại):} Nếu $\text{confidence} < \theta_{\text{local}}$ ($\theta_{\text{local}} = 0{,}80$), hạ xuống \code{UNCERTAIN} (\code{downgraded\_by\_threshold}). Trong thiết kế ban đầu có bật \textbf{\comp{C2}}, các phán quyết xuất phát từ tầng topology (\code{tier = 2}) phải vượt ngưỡng cao hơn $\theta_{\text{topo}} = 0{,}85$; nếu $\theta_{\text{local}} \le \text{confidence} < \theta_{\text{topo}}$ thì hạ với cờ \code{downgraded\_by\_gating}.
   \item \xtarget{def:C3}\emph{Cổng neo bằng chứng bất thường (\textbf{\comp{C3}}):} Phán quyết \code{TRUE\_ALERT} chỉ được giữ khi tồn tại ít nhất một sự kiện $e \in C(w)$ thỏa vị từ bất thường của chính service phát cảnh báo $s_0$:
   \begin{equation}
     \begin{aligned}
@@ -265,18 +269,18 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
     \end{aligned}
     \label{eq:ch4-c3-anchor}
   \end{equation}
-  trong đó $q_{90}(s_0, \text{op}_e)$ là phân vị thứ 90 của thời lượng \code{duration\_ms} cho cặp $(s_0, \text{op}_e)$ ước lượng từ bộ tính ngưỡng nền span. Nếu không có sự kiện nào thỏa~\eqref{eq:ch4-c3-anchor}, cảnh báo bị hạ xuống \code{UNCERTAIN} với cờ \code{downgraded\_by\_anchoring}.
+  trong đó $q_{90}(s_0, \text{op}_e)$ là phân vị thứ 90 của thời lượng \code{duration\_ms} cho cặp $(s_0, \text{op}_e)$ ước lượng từ bộ tính ngưỡng nền span (chỉ tồn tại khi cặp có tối thiểu $30$ span sạch trên tập phát triển \splitname{dev}; cặp thiếu ngưỡng không thỏa điều kiện neo). Nếu không có sự kiện nào thỏa~\eqref{eq:ch4-c3-anchor}, cảnh báo bị hạ xuống \code{UNCERTAIN} với cờ \code{downgraded\_by\_anchoring}.
 \end{enumerate}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{Images/C1/figures/ch4/h4.6-decision-policy.png}
   \vspace{0.35cm}
-  \caption[Sơ đồ luồng chính sách quyết định CTAV]{Sơ đồ luồng chính sách quyết định \CTAV{} trên phán quyết đã lưu cache: kiểm trích dẫn, ngưỡng $\theta_{\text{local}} = 0{,}80$ (\comp{C2} nét đứt đã loại) và neo \comp{C3} tại $s_0$. \emph{(Nguồn: tác giả vẽ, có hỗ trợ AI.)}}
+  \caption[Sơ đồ luồng chính sách quyết định CTAV]{Sơ đồ luồng chính sách quyết định \CTAV{} trên phán quyết đã lưu cache: kiểm trích dẫn, ngưỡng $\theta_{\text{local}} = 0{,}80$ (\comp{C2} nét đứt đã loại) và neo \comp{C3} tại $s_0$. \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
   \label{fig:ch4-policy}
 \end{figure}
 
-\textbf{Xây dựng ngưỡng nền và lựa chọn thiết kế.} Để ngưỡng nền $q_{90}(s_0, \text{op}_e)$ không bị nhiễm độ trễ lỗi lan truyền, bộ chọn \code{SpanSelector} chỉ giữ các trace span thuộc cửa sổ bình thường sạch trên \splitname{dev} (ngoài mọi khoảng tiêm lỗi của cùng hệ thống) với tối thiểu $\code{MIN\_SPANS} = 30$ span mỗi cặp $(s_0, \text{op}_e)$; cặp thiếu ngưỡng không thể dùng làm bằng chứng neo. Bảng~\ref{tab:ch4-policy-rules} đối chiếu các điều kiện hạ bậc cùng hai nguồn ngưỡng nền khảo sát trên \splitname{val}: theo quy tắc lựa chọn đã khóa, \CTAV{} chốt ngưỡng nền \splitname{dev} $p_{90}$ và giữ biến thể ngưỡng trượt 60 phút không cần nhãn (\code{RollingSpanBaseline}) làm đối chứng độ nhạy bắt buộc ở Chương~\ref{ch:thuc-nghiem}.
+\textbf{Xây dựng ngưỡng nền và lựa chọn thiết kế.} Để ngưỡng nền $q_{90}(s_0, \text{op}_e)$ không bị nhiễm độ trễ lỗi lan truyền, bộ chọn \code{SpanSelector} chỉ giữ các trace span thuộc cửa sổ bình thường sạch trên tập phát triển \splitname{dev} (ngoài mọi khoảng tiêm lỗi của cùng hệ thống) với tối thiểu $\code{MIN\_SPANS} = 30$ span mỗi cặp $(s_0, \text{op}_e)$; cặp thiếu ngưỡng không thể dùng làm bằng chứng neo. Bảng~\ref{tab:ch4-policy-rules} đối chiếu các điều kiện hạ bậc cùng hai nguồn ngưỡng nền khảo sát trên \splitname{val}: theo quy tắc lựa chọn đã khóa, \CTAV{} chốt ngưỡng nền \splitname{dev} $p_{90}$ và giữ biến thể ngưỡng trượt 60 phút không cần nhãn (\code{RollingSpanBaseline}) làm đối chứng độ nhạy bắt buộc ở Chương~\ref{ch:thuc-nghiem}.
 
 \begin{table}[H]
   \centering
@@ -284,7 +288,7 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
   \label{tab:ch4-policy-rules}
   \tblfont
   \tblsetup
-  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.0cm}|Y|Y|>{\raggedright\arraybackslash}p{2.2cm}|}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.3cm}|Y|Y|>{\raggedright\arraybackslash}p{2.2cm}|}
     \hline
     \rowcolor{gray!15}
     \textbf{Quy tắc / Biến thể} & \textbf{Điều kiện áp dụng} & \textbf{Hành động \& ghi nhận} & \textbf{Trạng thái} \\
@@ -293,11 +297,11 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
     \hline
     Ngưỡng $\theta_{\text{local}}$ & $\text{confidence} < 0{,}80$ & Hạ \code{UNCERTAIN} (\code{downgraded\_by\_\allowbreak threshold}) & Đang dùng \\
     \hline
-    Gating \textbf{\comp{C2}} & Tầng topology ($tier = 2$) có $0{,}80 \le \text{confidence} < 0{,}85$ & Hạ \code{UNCERTAIN} (\code{downgraded\_by\_\allowbreak gating}) & \textbf{Đã loại} \\
+    Gating \textbf{\comp{C2}} & Tầng topology (\code{tier = 2}) có $0{,}80 \le \text{confidence} < 0{,}85$ & Hạ \code{UNCERTAIN} (\code{downgraded\_by\_\allowbreak gating}) & \textbf{Đã loại} \\
     \hline
     Neo \textbf{\comp{C3}} (\splitname{dev} $p_{90}$) & Không có log \code{ERROR}/\code{WARN} hay span của $s_0$ vượt $q_{90}$ tính từ \splitname{dev} sạch ($\ge 30$ span) & Hạ \code{UNCERTAIN} (\code{downgraded\_by\_\allowbreak anchoring}); giữ ID neo nếu đạt & \textbf{Đang dùng} (chính) \\
     \hline
-    Neo \textbf{\comp{C3}} (trượt 60 phút) & Như trên nhưng tính $q_{90}$ trên cửa sổ trượt $[t_{\text{start}} - g - 60\text{m},\; t_{\text{start}} - g)$ không cần nhãn & Phủ $\approx 93\%$ span nhưng cho F1 thấp hơn trên \splitname{val} & Ablation / độ nhạy \\
+    Neo \textbf{\comp{C3}} (trượt 60 phút) & Như trên nhưng tính $q_{90}$ trên cửa sổ trượt $[t_{\text{start}} - g - 60\text{m},\; t_{\text{start}} - g)$ (khoảng đệm an toàn $g = 60\,\text{s}$) không cần nhãn & Phủ $\approx 93\%$ span nhưng cho F1 thấp hơn trên \splitname{val} & Ablation / độ nhạy \\
     \hline
   \end{tabularx}
 \end{table}
@@ -320,10 +324,10 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
 
 \textbf{Cơ chế cache bất biến.} Mọi lời gọi đều đi qua lớp cache JSONL chỉ ghi nối tiếp với khóa băm:
 \begin{equation}
-  \text{key} = \text{sha256}\big(\text{provider} \mid \text{model} \mid \text{prompt} \mid \text{"max="}\langle M \rangle\text{"|t=0"}[\text{"|repeat="}r]\big),
+  \text{key} = \text{sha256}\!\left(\text{provider} \mid \text{model} \mid \text{prompt} \mid \code{max=}\langle M \rangle\code{|t=0}\big[\code{|repeat=}r\big]\right),
   \label{eq:ch4-cache-key}
 \end{equation}
-trong đó hậu tố \code{|repeat=r} chỉ gắn khi $r > 0$ để đo độ ổn định lặp lại của mô hình (còn $r = 0$ tương thích tuyệt đối với tệp cache bài báo tiền đề~\cite{icaetm2026}). Bảng~\ref{tab:ch4-pipeline-params} tổng hợp toàn bộ tham số chốt của bộ phát hiện, truy xuất \comp{C1}, bộ thẩm định và nhánh ablation \comp{C5}; bằng chứng độ ổn định lặp lại và chi phí nằm ở Mục~\ref{sec:ch5-gpaper} và Mục~\ref{sec:ch5-repeat}.
+trong đó $\langle M \rangle$ là giới hạn \code{max\_output\_tokens}, còn hậu tố \code{|repeat=r} chỉ gắn khi $r > 0$ để đo độ ổn định lặp lại của mô hình (khi $r = 0$, khóa tương thích tuyệt đối với tệp cache bài báo tiền đề~\cite{icaetm2026}). Bảng~\ref{tab:ch4-pipeline-params} tổng hợp toàn bộ tham số chốt của bộ phát hiện, truy xuất \comp{C1}, bộ thẩm định và nhánh ablation \comp{C5}; bằng chứng độ ổn định lặp lại và chi phí nằm ở Mục~\ref{sec:ch5-gpaper} và Mục~\ref{sec:ch5-repeat}.
 
 \begin{table}[H]
   \centering
@@ -343,9 +347,9 @@ trong đó hậu tố \code{|repeat=r} chỉ gắn khi $r > 0$ để đo độ �
     \hline
     Truy xuất \comp{C1} & \code{max\_dist}, \code{margin}, \code{top\_k}, $k_{\text{graph}}$ & $2$ hop;\; $\pm 8$m;\; $6$;\; $0$ & Bể \code{bm25\_k = 60}, $20$ sự kiện/service, giới hạn $4.000$ token; $k_{\text{graph}} = 0$ trên \splitname{val} \\
     \hline
-    Judge \& Cache & Mô hình, nhiệt độ, lỗi & \code{gemini-2.5-flash}, $T = 0$ & \code{thinkingBudget = 0}, kiểm \code{modelVersion}, \code{drop\_metrics = ["PodSuccessRate(\%)"]}, retry $5$, $200$ gọi/phút, cache \code{sha256}~\eqref{eq:ch4-cache-key} \\
+    Judge \& Cache & Mô hình, nhiệt độ, lỗi & \code{gemini-2.5-flash}, $\text{temperature} = 0$ & \code{thinkingBudget = 0}, kiểm \code{modelVersion}, \code{drop\_metrics = ["PodSuccessRate(\%)"]}, retry $5$, $200$ gọi/phút, cache \code{sha256}~\eqref{eq:ch4-cache-key} \\
     \hline
-    \comp{C5} (ablation) & $(\eta_1, \eta_2, \eta_3)$, $\tau$, $k_{\text{log}}$, $\sigma$, $T_{\text{active}}$ & $(0;\, 0{,}4;\, 0{,}6)$;\; $0{,}8$;\; $10$;\; $300\,\text{s}$;\; $300\,\text{s}$ & Chọn từ lưới $147$ điểm trên \splitname{val}; chỉ giữ ablation độc lập \\
+    \comp{C5} (ablation) & $(\eta_1, \eta_2, \eta_3)$, $\tau_R$, $k_{\text{log}}$, $\sigma$, $T_{\text{active}}$ & $(0;\, 0{,}4;\, 0{,}6)$;\; $0{,}8$;\; $10$;\; $300\,\text{s}$;\; $300\,\text{s}$ & Chọn từ lưới $147$ điểm trên \splitname{val}; chỉ giữ ablation độc lập \\
     \hline
   \end{tabularx}
 \end{table}
@@ -360,7 +364,7 @@ Mục này trình bày nhánh thứ hai của nền tảng: tác tử \term{RCA}
   \centering
   \includegraphics[width=\linewidth]{Images/C1/figures/ch4/h4.10-rca-agent.png}
   \vspace{0.35cm}
-  \caption[Quy trình ba bước của tác tử RCA]{Quy trình ba bước của tác tử \term{RCA}{RCA}: gom cảnh báo ($T_{\text{group}} = 180\,\text{s}$), lan truyền ngược 1~hop và sinh báo cáo JSON qua bộ kiểm duyệt năm quy tắc. \emph{(Nguồn: tác giả vẽ, có hỗ trợ AI.)}}
+  \caption[Quy trình ba bước của tác tử RCA]{Quy trình ba bước của tác tử \term{RCA}{RCA}: gom cảnh báo ($T_{\text{group}} = 180\,\text{s}$), lan truyền ngược 1~hop và sinh báo cáo JSON qua bộ kiểm duyệt năm quy tắc. \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
   \label{fig:ch4-rca}
 \end{figure}
 
@@ -375,16 +379,16 @@ Mục này trình bày nhánh thứ hai của nền tảng: tác tử \term{RCA}
   \item \emph{Tách thành phần liên thông theo topology:} Trong mỗi cụm thời gian, trích đồ thị con vô hướng của đồ thị phụ thuộc $G$ cảm sinh bởi tập service có cảnh báo trong cụm (cạnh gọi theo bất kỳ chiều nào đều liên kết hai service). Mỗi thành phần liên thông tạo thành một đối tượng \code{Incident} với mã định danh tất định \code{inc-<sha256[:16]>} tính từ \code{run\_id} và danh sách \code{alert\_ids}, lưu kèm lý do gom (\code{temporal\_window\_sec} và danh sách cạnh đồ thị đã dùng). Các cảnh báo của cùng một service trong cùng cụm thời gian luôn gộp chung một sự cố.
 \end{enumerate}
 
-\textbf{Tham số, cách chọn và dẫn chiếu.} Trên tập \splitname{val}, hệ thống quét ba mức $T_{\text{group}} \in \{180, 300, 600\}\,\text{s}$ theo quy tắc lựa chọn định trước (tối thiểu số sự cố đa lỗi nhập nhằng \code{ambiguous} rồi đến \term{ARR}{ARR}). Mức $T_{\text{group}} = 180\,\text{s}$ được chốt trong cấu hình cuối của tác tử \term{RCA}{RCA} vì chỉ tạo $1$ sự cố nhập nhằng so với $2$ sự cố ở $300\,\text{s}$ và $600\,\text{s}$ (trong khi chênh lệch \term{ARR}{ARR} trên cảnh báo trong lỗi giữa $300\,\text{s}$ và $180\,\text{s}$ có CI chứa $0$). Bước gom nhóm đang dùng trong pipeline cuối và được đo bằng chỉ số \term{ARR}{ARR} ở Mục~\ref{sec:ch5-rca}.
+\textbf{Tham số, cách chọn và dẫn chiếu.} Trên tập \splitname{val}, hệ thống quét ba mức $T_{\text{group}} \in \{180, 300, 600\}\,\text{s}$ theo quy tắc lựa chọn định trước (ưu tiên tối thiểu hóa số sự cố đa lỗi nhập nhằng \code{ambiguous} rồi đến \term{ARR}{ARR}). Mức $T_{\text{group}} = 180\,\text{s}$ được chốt trong cấu hình cuối của tác tử \term{RCA}{RCA} vì tạo ít sự cố nhập nhằng nhất mà không làm giảm mức nén cảnh báo một cách có ý nghĩa thống kê. Bước gom nhóm đang dùng trong pipeline cuối và số liệu chi tiết được trình bày ở Mục~\ref{sec:ch5-rca}.
 
 \subsubsection{Lan truyền ngược và xếp hạng service gốc}
 \label{sec:ch4-propagation}
 
-\textbf{Vấn đề giải quyết.} Khi một sự cố gồm nhiều service có cảnh báo liên thông nhau, service chịu ảnh hưởng ở tầng trước (như cổng giao tiếp hoặc dịch vụ tổng hợp) thường có điểm bất thường cao dù lỗi gốc nằm ở dịch vụ phía sau mà nó gọi tới. Cần một thuật toán xếp hạng service gốc tận dụng chiều gọi trong đồ thị phụ thuộc để vượt qua cách xếp hạng chỉ theo điểm bất thường cực đại.
+\textbf{Vấn đề giải quyết.} Khi một sự cố gồm nhiều service có cảnh báo liên thông nhau, service chịu ảnh hưởng ở tầng trước (như cổng giao tiếp hoặc service tổng hợp) thường có điểm bất thường cao dù lỗi gốc nằm ở service phía sau mà nó gọi tới. Cần một thuật toán xếp hạng service gốc tận dụng chiều gọi trong đồ thị phụ thuộc để vượt qua cách xếp hạng chỉ theo điểm bất thường cực đại.
 
-\textbf{Thiết kế.} Do phạm vi nghiên cứu ưu tiên kiểm chứng rõ ràng phương pháp tất định, đề tài hiện thực mức 1 (lan truyền ngược 1~hop \code{backward\_one\_hop}) và chủ động cắt nhánh mức 2 (dùng LLM suy luận toàn chuỗi gọi). Thuật toán khai thác quy luật lỗi lan ngược chiều gọi: khi cạnh có hướng $a \to b \in E$ tồn tại và $b$ gặp sự cố, $a$ sẽ chậm hoặc báo lỗi theo. Gọi $A$ là tập các service có cảnh báo trong sự cố và $U \supseteq A$ là tập các service có dấu hiệu bất thường trong khoảng thời gian sự cố (với cấu hình dấu hiệu \code{sign = alert} thì $U = A$; biến thể \code{sign = candidate} mở rộng thêm các service có ứng viên detector). Mỗi service $s \in A$ xác định tập đích gọi trực tiếp bất thường $\mathcal{N}^+(s) \cap U$: nếu tập này khác rỗng, $s$ chia đều $1$ phiếu bầu cho từng service trong tập đó; nếu rỗng, $s$ tự bầu $1$ phiếu cho chính mình. Điểm nghi vấn gốc của mỗi service $v$ là:
+\textbf{Thiết kế.} Do phạm vi nghiên cứu ưu tiên kiểm chứng rõ ràng phương pháp tất định, đề tài hiện thực mức 1 (lan truyền ngược 1~hop \code{backward\_one\_hop}) và chủ động cắt nhánh mức 2 (dùng LLM suy luận toàn chuỗi gọi). Thuật toán khai thác quy luật lỗi lan ngược chiều gọi: khi cạnh có hướng $(a, b) \in A$ tồn tại ($a$ gọi $b$) và $b$ gặp sự cố, $a$ sẽ chậm hoặc báo lỗi theo. Gọi $V_I \subseteq V$ là tập các service có cảnh báo trong sự cố và $U \supseteq V_I$ là tập các service có dấu hiệu bất thường trong khoảng thời gian sự cố (với cấu hình dấu hiệu \code{sign = alert} thì $U = V_I$; biến thể \code{sign = candidate} mở rộng thêm các service có ứng viên detector). Mỗi service $s \in V_I$ xác định tập đích gọi trực tiếp bất thường $\mathcal{N}^+(s) \cap U$: nếu tập này khác rỗng, $s$ chia đều $1$ phiếu bầu cho từng service trong tập đó; nếu rỗng, $s$ tự bầu $1$ phiếu cho chính mình. Điểm nghi vấn gốc của mỗi service $v$ là:
 \begin{equation}
-  \text{score}_{\text{RCA}}(v) = \frac{1}{|A|} \sum_{s \in A} \frac{\mathbb{I}[v \in T(s)]}{|T(s)|},
+  \text{score}_{\text{RCA}}(v) = \frac{1}{|V_I|} \sum_{s \in V_I} \frac{\mathbb{I}[v \in T(s)]}{|T(s)|},
   \qquad
   T(s) =
   \begin{cases}
@@ -393,9 +397,9 @@ Mục này trình bày nhánh thứ hai của nền tảng: tác tử \term{RCA}
   \end{cases}
   \label{eq:ch4-rca-vote}
 \end{equation}
-Tính phiếu theo \emph{mỗi service có cảnh báo} thay vì theo từng cảnh báo giúp thứ hạng không bị lệch nếu một service phát nhiều cảnh báo hơn các service khác. Danh sách kết quả được sắp giảm dần theo $\text{score}_{\text{RCA}}(v)$, phá hòa theo điểm bất thường cực đại của service trong khoảng sự cố rồi đến thứ tự tên service; các service trong $A$ chưa nhận phiếu vẫn được nối vào cuối danh sách để phép đo $\text{Hit}@3$ có thể đánh giá đầy đủ. Từ nút hạng 1, hàm \code{propagation\_path} dựng đường lan truyền gợi ý đi từ service gốc ra các service gọi đã bầu cho nó.
+Tính phiếu theo \emph{mỗi service có cảnh báo} thay vì theo từng cảnh báo giúp thứ hạng không bị lệch nếu một service phát nhiều cảnh báo hơn các service khác. Danh sách kết quả được sắp giảm dần theo $\text{score}_{\text{RCA}}(v)$, phá hòa theo điểm bất thường cực đại của service trong khoảng sự cố rồi đến thứ tự tên service; các service trong $V_I$ chưa nhận phiếu vẫn được nối vào cuối danh sách để phép đo $\text{Hit}@3$ có thể đánh giá đầy đủ. Từ nút hạng 1, hàm \code{propagation\_path} dựng đường lan truyền gợi ý đi từ service gốc ra các service gọi đã bầu cho nó.
 
-\textbf{Tham số, cách chọn và dẫn chiếu.} Trên tập \splitname{val}, mở rộng dấu hiệu bất thường sang \code{sign = candidate} chỉ tăng $+0{,}091$ $\text{Hit}@1$ với CI chạm $0$, nên cấu hình chốt giữ \code{sign = alert}. Thuật toán đang dùng trong pipeline cuối và được kiểm định đối chứng với baseline \code{rank\_by\_anomaly\_score} (xếp hạng theo điểm bất thường cao nhất trong sự cố) theo giả thuyết \hyp{H5} tại Mục~\ref{sec:ch5-rca}.
+\textbf{Tham số, cách chọn và dẫn chiếu.} Trên tập \splitname{val}, mở rộng dấu hiệu bất thường sang \code{sign = candidate} không cải thiện \term{HitK}{Hit@1} có ý nghĩa thống kê, nên cấu hình chốt giữ \code{sign = alert}. Thuật toán đang dùng trong pipeline cuối và được kiểm định đối chứng với baseline \code{rank\_by\_anomaly\_score} (xếp hạng theo điểm bất thường cao nhất trong sự cố) theo giả thuyết \hyp{H5} tại Mục~\ref{sec:ch5-rca}.
 
 \subsubsection{Báo cáo chẩn đoán có cấu trúc JSON}
 \label{sec:ch4-report}
@@ -406,29 +410,29 @@ Tính phiếu theo \emph{mỗi service có cảnh báo} thay vì theo từng c�
 
 \begin{table}[H]
   \centering
-  \caption{Lược đồ đầu ra \code{DiagnosticReport} và năm quy tắc kiểm duyệt tự động.}
+  \caption{Lược đồ đầu ra \code{DiagnosticReport} và năm quy tắc kiểm duyệt tuần tự.}
   \label{tab:ch4-report-schema}
   \tblfont
   \tblsetup
-  \begin{tabularx}{\linewidth}{|l|Y|Y|}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.6cm}|Y|Y|}
     \hline
     \rowcolor{gray!15}
-    \textbf{Trường / Quy tắc} & \textbf{Kiểu dữ liệu \& ràng buộc} & \textbf{Xử lý khi vi phạm} \\
+    \textbf{Quy tắc / Trường} & \textbf{Ràng buộc kiểm định (và chỉ dẫn prompt)} & \textbf{Xử lý của bộ kiểm duyệt} \\
     \hline
-    \code{fault\_type} & Một trong \code{network\_delay}, \code{cpu\_contention}, \code{exception}, \code{unknown} & Từ chối (\code{invalid\_json}) nếu ngoài danh mục \\
+    \textbf{(1)} Cú pháp JSON \& lược đồ $5$ trường & JSON hợp lệ, đủ $5$ trường đúng kiểu (\code{priority} $\in \{\code{high}, \code{medium}, \code{low}\}$); \code{fault\_type} được API ép qua \code{responseSchema} thuộc \{\code{network\_delay}, \code{cpu\_contention}, \code{exception}, \code{unknown}\} & Từ chối (\code{invalid\_json}) nếu lỗi cú pháp hoặc thiếu/sai kiểu; nếu \code{fault\_type} ngoài danh mục thì quy về \code{unknown} và vẫn xuất bản \\
     \hline
-    \code{confidence} & Số thực trong đoạn $[0, 1]$ & Từ chối (\code{confidence\_out\_of\_range}) \\
+    \textbf{(2)} \code{confidence} & Số thực trong đoạn $[0, 1]$ & Từ chối (\code{confidence\_out\_of\_range}) \\
     \hline
-    \code{evidence} & Danh sách 1--4 mã \code{event\_id} thuộc \code{allowed\_evidence\_ids} & Loại mã bịa đặt; nếu không còn mã hợp lệ $\to$ từ chối (\code{no\_evidence}) \\
+    \textbf{(3)} \code{suggested\_\allowbreak actions} & \emph{Prompt:} $1$--$3$ câu tiếng Anh ($\le 25$ từ). \emph{Kiểm thật:} không chứa lệnh thực thi hay cú pháp shell & Chặn từ lệnh (\code{kubectl}, \code{sudo}, \code{docker}, \code{rm}...), cú pháp shell (\code{\&\&}, \code{||}, \code{\$(}) và khối mã $\to$ từ chối (\code{executable\_action}) \\
     \hline
-    \code{propagation\_path} & Chuỗi tên service từ gốc ra ngoài & Giữ đúng lược đồ chuỗi tên service trong prompt \\
+    \textbf{(4)} \code{evidence} & \emph{Prompt:} $1$--$4$ mã \code{event\_id}. \emph{Kiểm thật:} tối thiểu $1$ mã tồn tại trong \code{allowed\_evidence\_ids} & Loại mọi mã bịa đặt; nếu không còn mã hợp lệ nào $\to$ từ chối (\code{no\_evidence}) \\
     \hline
-    \code{suggested\_actions} & 1--3 câu tiếng Anh ($\le 25$ từ) kèm mức ưu tiên \code{high}/\code{medium}/\code{low} & Chặn mọi từ lệnh (\code{kubectl}, \code{sudo}, \code{docker}, \code{rm}...) và cú pháp shell (\code{\&\&}, \code{||}, \code{\$(}) $\to$ từ chối (\code{executable\_action}) \\
-    \hline
-    Kiểm đồ thị dịch vụ & Kiểm \code{root\_cause\_service} $\in V$ & Vẫn xuất bản nhưng gắn cờ cảnh báo \code{suspicious = True} \\
+    \textbf{(5)} Kiểm đồ thị service & Kiểm \code{root\_cause\_service} $\in V$ & Vẫn xuất bản nhưng gắn cờ cảnh báo \code{suspicious = True} \\
     \hline
   \end{tabularx}
 \end{table}
+
+Lưu ý về phạm vi kiểm duyệt và danh mục lỗi: các giới hạn định lượng trong prompt (số câu và độ dài $\le 25$ từ của \code{suggested\_actions}, mức tối đa $4$ mã của \code{evidence}, cũng như yêu cầu \code{propagation\_path} chỉ dùng tên service nêu ở prompt) chỉ đóng vai trò chỉ dẫn cho LLM và không bị bộ kiểm duyệt chặn nếu vượt quá — riêng \code{propagation\_path} chỉ được kiểm đúng kiểu danh sách chuỗi ở quy tắc~(1). Ngoài ra, danh mục \code{fault\_type} gồm ba trong năm kịch bản tiêm của Nezha (\code{network\_delay}, \code{cpu\_contention}, \code{exception}) cộng \code{unknown} (không có hai nhãn \code{cpu\_consumed} và \code{return}); tiêu chí kiểm định chính của \hyp{H5} chấm trên định vị service gốc (\term{HitK}{Hit@k}), mức nén cảnh báo (\term{ARR}{ARR}) và tỷ lệ JSON hợp lệ chứ không chấm khớp $1$--$1$ tên kịch bản tiêm (phân bố nhãn \code{fault\_type} thực tế trên \splitname{test} được báo cáo ở Mục~\ref{sec:ch5-rca}).
 
 \textbf{Vai trò hiện tại và dẫn chiếu.} Bộ tóm tắt và kiểm duyệt JSON đang dùng trong toàn bộ luồng \term{RCA}{RCA} và dashboard sự cố; tỷ lệ JSON hợp lệ được báo cáo ở Mục~\ref{sec:ch5-rca} và chất lượng nội dung báo cáo được phân tích ở Chương~\ref{ch:thao-luan}.
 
@@ -438,7 +442,7 @@ Tính phiếu theo \emph{mỗi service có cảnh báo} thay vì theo từng c�
 
 Các công nghệ thành phần đã được giới thiệu lý do lựa chọn ở Mục~\ref{sec:ch2-cong-nghe}; mục này mô tả cách tổ chức mã nguồn, lắp ráp hạ tầng lưu trữ--giao diện và vận hành harness thực nghiệm để mọi kết quả ở Chương~\ref{ch:thuc-nghiem} và kịch bản trình diễn ở Chương~\ref{ch:platform} đều tái lập được.
 
-\textbf{Tổ chức kiến trúc mô-đun và lưu trữ hai nhánh.} Hệ thống được phân tách thành ba tầng rõ ràng: (i)~tầng thư viện lõi chứa mô hình dữ liệu Pydantic, bốn giao diện lõi, đồ thị \code{ServiceGraph} và lớp lưu trữ; (ii)~tầng dịch vụ chứa chuỗi xử lý luồng (phát lại dữ liệu, phát hiện bất thường, truy xuất ngữ cảnh, thẩm định LLM, tác tử \term{RCA}{RCA}), máy chủ API FastAPI chỉ đọc gồm tám endpoint và ứng dụng web React + TypeScript năm màn hình; (iii)~tầng thực nghiệm chứa cấu hình YAML, harness chạy thử nghiệm và kho kết quả bất biến. Toàn bộ hạ tầng đóng gói trong bốn container Docker Compose (\code{clickhouse}, \code{postgres}, \code{api}, \code{web}) hỗ trợ chạy ngoại tuyến từ cache (\code{DEMO\_OFFLINE=1}). Pipeline hợp nhất ghi đồng thời sang ClickHouse (bảng sự kiện \code{fact\_alert\_evaluation}, \code{fact\_retrieval\_trace}) và PostgreSQL (bảng quan hệ \code{run\_registry}, \code{incidents}, \code{diagnostic\_reports}, \code{diagnostic\_rejected}), kèm kiểm tra tự động \code{check\_parity} khớp $100\%$ với kết quả harness.
+\textbf{Tổ chức kiến trúc mô-đun và lưu trữ hai nhánh.} Hệ thống được phân tách thành ba tầng rõ ràng: (i)~tầng thư viện lõi chứa mô hình dữ liệu Pydantic, bốn giao diện lõi, đồ thị \code{ServiceGraph} và lớp lưu trữ; (ii)~tầng dịch vụ chứa chuỗi xử lý luồng (phát lại dữ liệu, phát hiện bất thường, truy xuất ngữ cảnh, thẩm định LLM, tác tử \term{RCA}{RCA}), máy chủ API FastAPI chỉ đọc gồm tám endpoint và ứng dụng web React + TypeScript bảy màn hình (năm nhóm chức năng); (iii)~tầng thực nghiệm chứa cấu hình YAML, harness chạy thử nghiệm và kho kết quả bất biến. Toàn bộ hạ tầng đóng gói trong bốn container Docker Compose (\code{clickhouse}, \code{postgres}, \code{api}, \code{web}) hỗ trợ chạy ngoại tuyến từ cache (\code{DEMO\_OFFLINE=1}). Pipeline hợp nhất ghi đồng thời sang ClickHouse (bảng sự kiện \code{fact\_alert\_evaluation}, \code{fact\_retrieval\_trace}) và PostgreSQL (bảng quan hệ \code{run\_registry}, \code{incidents}, \code{diagnostic\_reports}, \code{diagnostic\_rejected}), kèm kiểm tra tự động \code{check\_parity} khớp $100\%$ với kết quả harness.
 
 \textbf{Harness điều khiển bằng cấu hình và kỷ luật tái lập.} Toàn bộ thực nghiệm đều được điều khiển tập trung từ tệp cấu hình YAML thay vì gán cứng tham số trong mã nguồn; mỗi lượt chạy gắn \code{run\_id} bất biến và xuất đầy đủ tệp chứng cứ tái lập (chi tiết các lệnh vận hành và bộ kiểm thử tự động liệt kê tại Bảng~\ref{tab:ch4-harness}, Phụ lục~\ref{app:config}). Trước khi mở cổng kiểm định một lần duy nhất trên \splitname{test} (G-test), pipeline bắt buộc vượt qua hai cổng kỹ thuật G-port (Mục~\ref{sec:ch5-gport}) và G-paper (Mục~\ref{sec:ch5-gpaper}).
 

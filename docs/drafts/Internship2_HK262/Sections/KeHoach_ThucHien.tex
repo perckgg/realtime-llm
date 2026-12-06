@@ -1,44 +1,101 @@
 % =============================================================================
-% Ke hoach thuc hien phan con lai (khong danh so chuong, dat truoc Tai lieu tham khao)
-% Theo outline-bao-cao-gd2.md muc 4 va style-guide-luan-van.md §3.1:
-%   - Khong danh so chuong, dat ngay sau Chuong 9, truoc Tai lieu tham khao.
-%   - Viet theo moc, khong dung "Giai doan 1-4".
-%   - Chi gom viec chua xong luc nop tien do; viec ngoai pham vi ghi la huong mo rong.
+% Ke hoach thuc hien Do an tot nghiep (khong danh so chuong, dat sau Chuong 9
+% va truoc Tai lieu tham khao)
+% Thong nhat danh xung "Do an tot nghiep", tuan thu style-guide-luan-van.md.
 % =============================================================================
 
 \phantomsection
-\addcontentsline{toc}{section}{Kế hoạch thực hiện phần còn lại}
-\section*{Kế hoạch thực hiện phần còn lại}
+\addcontentsline{toc}{section}{Kế hoạch thực hiện Đồ án tốt nghiệp}
+\section*{Kế hoạch thực hiện Đồ án tốt nghiệp}
 \label{sec:ke-hoach}
 
-Tính đến thời điểm nộp báo cáo tiến độ, toàn bộ chuỗi thực nghiệm, kiểm định giả thuyết và xây dựng hệ thống của đề tài đã hoàn tất:
-\begin{itemize}[label=--]
-  \item \textbf{Pipeline phát hiện và thẩm định cảnh báo (\CTAV{}):} Đã vượt qua hai cổng kiểm chứng kỹ thuật G-port và G-paper ($100\%$ trúng cache), hoàn tất thí nghiệm cơ chế \hyp{H1}, tinh chỉnh cấu hình và khảo sát cổng cứu cảnh báo \comp{C5} trên tập \splitname{val}, đăng ký trước sáu giả thuyết \hyp{H0}--\hyp{H5} (commit \code{be2b985}) và hoàn tất kiểm định một lần duy nhất trên tập \splitname{test} niêm phong (Chương~\ref{ch:de-xuat}, Chương~\ref{ch:thuc-nghiem}).
-  \item \textbf{Tác tử \term{RCA}{RCA} và platform trình diễn ngoại tuyến:} Đã hoàn thành gom nhóm sự cố, lan truyền ngược một bước, bộ tóm tắt JSON có kiểm duyệt năm quy tắc, nạp đồng bộ ClickHouse/PostgreSQL khớp $100\%$ với harness kiểm định, xây dựng API chỉ đọc tám endpoint và dashboard điều hành năm màn hình chạy ở chế độ ngoại tuyến \code{DEMO\_OFFLINE=1} với $0$ lượt gọi API mới kèm bản kết xuất snapshot tĩnh dự phòng (Chương~\ref{ch:platform}).
-  \item \textbf{Phân tích ca sai và đánh giá chất lượng nội dung chẩn đoán:} Đã phân loại toàn bộ $64$ báo động giả, $332$ sự cố bị bỏ sót của \CTAV{}, toàn bộ ca sai định vị của tác tử \term{RCA}{RCA}, rà soát chất lượng $30$ báo cáo chẩn đoán lấy mẫu mù và hoàn thành tổng duyệt kịch bản demo lần thứ nhất (Chương~\ref{ch:thao-luan}).
-\end{itemize}
+% -----------------------------------------------------------------------------
+\subsection*{Cầu nối vấn đề từ Thực tập 2 sang Đồ án tốt nghiệp}
+\label{sec:ke-hoach-cau-noi}
 
-Phần công việc còn lại trước mốc bảo vệ chỉ gồm các hạng mục hoàn thiện trình diễn, cập nhật hình chụp giao diện sau tổng duyệt và chuẩn bị hồ sơ bảo vệ cuối cùng (mốc \textbf{M12}), tuyệt đối không phát sinh lượt gọi API \term{LLM}{LLM} mới và không thay đổi bất kỳ con số kiểm định nào trên tập \splitname{test}. Bảng~\ref{tab:ke-hoach-m12} trình bày chi tiết lộ trình, đầu ra và tiêu chí hoàn thành của từng hạng mục. Các hướng nghiên cứu cần dữ liệu hoặc mô hình mới ngoài phạm vi đã đóng băng (như ước lượng ngưỡng nền trực tuyến có đăng ký lại giả thuyết, kiểm chứng trên bộ dữ liệu microservice thứ hai hoặc họ mô hình \term{LLM}{LLM} thứ hai) đã được tách riêng thành hướng mở rộng ở Bảng~\ref{tab:ch8-huong} (Mục~\ref{sec:ch8-huong-phat-trien}).
+Trên tập \splitname{test} của Nezha ở Thực tập~2, các giả thuyết \hyp{H0}, \hyp{H3} và \hyp{H4} được chấp nhận, còn \hyp{H2} và \hyp{H5} chưa đạt do ba nút thắt định lượng ở Mục~\ref{sec:ch8-han-che-list}: ngưỡng nền tĩnh $p_{90}$ từ tập phát triển \splitname{dev} của \comp{C3} (neo bằng chứng) thiếu độ phủ trên $32/42$ service ($61{,}0\%$ cửa sổ lỗi), nút thắt xếp hạng ngữ cảnh khiến judge bác $128$ cửa sổ lỗi dù đủ sáu sự kiện ngữ cảnh, và tác tử \term{RCA}{RCA} chỉ lan truyền một bước trên tập service đã phát cảnh báo. Đối chứng \texttt{C3-trượt} (cửa sổ trượt $60$ phút không cần nhãn) nâng độ phủ span của \comp{C1} (truy xuất lai \term{BM25}{BM25}--topology) từ $16{,}1\%$ lên $91{,}2\%$ và nâng $\mathrm{F1}$ trên \splitname{test} từ $0{,}066$ lên $0{,}120$ ($\Delta\mathrm{F1} = +0{,}054$ $[+0{,}017;\, +0{,}091]$, $p < 0{,}001$), xác nhận nguyên lý neo bằng chứng đúng nhưng nguồn ngưỡng tĩnh mong manh trước lệch thành phần service. Bảo toàn kỷ luật chống rò rỉ, kết quả \hyp{H0}--\hyp{H5} trên Nezha \splitname{test} được giữ đóng băng làm tham chiếu thăm dò; mọi kiểm định chính thức của Đồ án tốt nghiệp sẽ chạy \textbf{duy nhất một lần} trên tập \splitname{test} mới niêm phong SHA-256 sau khi tiền đăng ký giả thuyết.
+
+% -----------------------------------------------------------------------------
+\subsection*{Mục tiêu, câu hỏi nghiên cứu và giả thuyết dự kiến}
+\label{sec:ke-hoach-rq}
+
+Bảng~\ref{tab:ke-hoach-datn-rq} trình bày bốn câu hỏi nghiên cứu (\textbf{RQ6--RQ9}) và giả thuyết dự kiến (\textbf{H6--H9}) nhằm giải quyết trực tiếp các nút thắt trên; các ngưỡng chấp nhận ($\delta_1$, $\delta_2$, $X\%$) được chốt cố định tại cổng \texttt{G-reg} trước khi mở tập \splitname{test} mới.
 
 \begin{table}[H]
   \centering
-  \caption[Kế hoạch thực hiện phần việc còn lại trước bảo vệ]{Lộ trình thực hiện các hạng mục hoàn thiện cuối cùng ở mốc M12 trước khi nộp quyển chính thức và bảo vệ.}
-  \label{tab:ke-hoach-m12}
+  \caption[Câu hỏi nghiên cứu và giả thuyết dự kiến cho Đồ án tốt nghiệp]{Các câu hỏi nghiên cứu (RQ6--RQ9), giả thuyết kiểm định dự kiến (H6--H9) và phân tầng phạm vi cho Đồ án tốt nghiệp.}
+  \label{tab:ke-hoach-datn-rq}
   \tblfont
-  \tblsetup
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.7cm}|Y|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{3.4cm}|}
+  \renewcommand{\arraystretch}{1.18}\setlength{\extrarowheight}{1.5pt}
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{1.65cm}|Y|>{\raggedright\arraybackslash}p{5.55cm}|>{\raggedright\arraybackslash}p{2.05cm}|}
     \hline
     \rowcolor{gray!15}
-    \textbf{Hạng mục (Mốc)} & \textbf{Nội dung công việc cụ thể} & \textbf{Đầu ra bàn giao} & \textbf{Tiêu chí hoàn thành (DoD)} \\
+    \textbf{Mã} & \textbf{Câu hỏi nghiên cứu (RQ)} & \textbf{Giả thuyết dự kiến (H)} & \textbf{Phạm vi} \\
     \hline
-    \textbf{M12-1.} Kiểm tra chéo bản kết xuất tĩnh dự phòng & Đối chiếu định kỳ ảnh chụp API tĩnh (\code{VITE\_DATA\_SOURCE=static}) với ba lượt chạy đã khóa trong kho dữ liệu để bảo đảm phương án dự phòng mức hai luôn khớp tuyệt đối với cơ sở dữ liệu Docker. & Bộ tệp snapshot JSON tĩnh và biên bản kiểm thử tự động. & Toàn bộ bộ kiểm thử tự động giao diện và kiểm thử xuất tĩnh đạt $100\%$. \\
+    \textbf{RQ6 / H6} (chính) & Ngưỡng nền trực tuyến chống nhiễm bẩn nền kết hợp xếp hạng lại ngữ cảnh theo ngưỡng có khôi phục độ phủ và Recall cho \CTAV{} mà vẫn giữ \term{FPR}{FPR} thấp không? & Trên \splitname{test} mới: \CTAV{} nâng cấp đạt $\Delta\mathrm{F1}(\mathrm{CTAV} - \mathrm{BM25}) > 0$ (\term{CI}{CI} 95\% không chứa $0$, McNemar $p < 0{,}05$), $\mathrm{FPR} \le \mathrm{FPR}(\mathrm{BM25})$ và $\mathrm{Recall} \ge \mathrm{Recall}(\mathrm{C1}) - \delta_1$. & \textbf{Lõi} \\
     \hline
-    \textbf{M12-2.} Tổng duyệt bấm giờ phòng bảo vệ & Chạy thử trọn vẹn kịch bản demo năm bước (Bảng~\ref{tab:ch6-kich-ban}) trên đúng máy tính xách tay mang đi bảo vệ trong điều kiện ngắt Wi-Fi vật lý (\code{DEMO\_OFFLINE=1}), bấm giờ từng bước chuyển màn hình. & Biên bản bấm giờ trình diễn thực tế trước ngày bảo vệ. & Tổng thời lượng trình diễn $\le 5$ phút; $0$ lỗi console, $0$ kết nối ra ngoài \code{localhost}. \\
+    \textbf{RQ7 / H7} & Đánh đổi Recall--\term{FPR}{FPR} của \hyp{H0} và \term{ConfirmationBias}{thiên lệch xác nhận} có lặp lại trên dữ liệu mới độc lập (và trên một họ \term{LLM}{LLM} khác) không? & Trên testbed mới: \comp{C1} tiếp tục tăng đồng thời $\mathrm{Recall}$ và $\mathrm{FPR}$ so với \term{BM25}{BM25}; kiểm chứng chéo trên \term{LLM}{LLM} thứ hai khác họ thực hiện khi đủ ngân sách. & \textbf{Lõi} (testbed) / \textbf{Mở rộng} (LLM~2) \\
     \hline
-    \textbf{M12-3.} Hoàn thiện phần đầu quyển báo cáo & Biên soạn và rà soát các trang phần đầu (Lời cam đoan kèm khai báo AI hỗ trợ, Lời cảm ơn, Tóm tắt tiếng Việt và Abstract tiếng Anh), kiểm tra định dạng in ấn theo quy định của Khoa. & Bản PDF quyển báo cáo hoàn chỉnh (bản đọc điện tử và bản in đen trắng). & Biên dịch LaTeX $0$ lỗi, $0$ tham chiếu đứt; khớp $100\%$ số liệu với kho kết quả đã đóng băng. \\
+    \textbf{RQ8 / H8} & Cổng tiền lọc bằng chứng trước \term{LLM}{LLM} hai tín hiệu (trace vượt ngưỡng hoặc log \texttt{ERROR}/\allowbreak\texttt{WARN}/ngoại lệ) đạt biên đánh đổi Chi phí -- Độ trễ -- Recall ra sao? & Cắt giảm ít nhất $X\%$ lượt gọi \term{API}{API} và giảm độ trễ trung vị, đồng thời giữ $\Delta\mathrm{Recall} \ge -\delta_2$ toàn tập và bảo toàn Recall trên nhóm lỗi log thuần. & \textbf{Lõi} \\
     \hline
-    \textbf{M12-4.} Chuẩn bị slide và câu hỏi hội đồng & Thiết kế slide bảo vệ bám sát năm câu hỏi nghiên cứu \rqref{RQ1}--\rqref{RQ5} và chuẩn bị phần giải trình thực nghiệm cho các kết quả âm (\hyp{H2}, \hyp{H5}, \comp{C2}, \comp{C4}, \comp{C5}). & Bộ slide thuyết trình và phụ lục tra cứu nhanh khi phản biện. & Đủ minh chứng định lượng kèm khoảng tin cậy CI95 cho từng câu hỏi dự kiến. \\
+    \textbf{RQ9 / H9} & Khi đầu vào cảnh báo khôi phục độ phủ và \term{RCA}{RCA} nâng cấp lan truyền đa bước trên đồ thị động, khả năng định vị và tóm tắt có vượt baseline trên luồng trực tuyến? & Trên sự cố testbed mới: $\Delta\mathrm{Hit@1}(\mathrm{RCA} - \mathrm{baseline}) > 0$ (\term{CI}{CI} 95\% không chứa $0$), cải thiện chất lượng phân loại qua chấm mù hai người độc lập (Cohen's $\kappa$), và đo được $p_{50}/p_{95}$ luồng trực tuyến. & \textbf{Lõi} \\
     \hline
   \end{tabularx}
 \end{table}
+
+% -----------------------------------------------------------------------------
+\subsection*{Các trục cải tiến kỹ thuật chính}
+\label{sec:ke-hoach-ky-thuat}
+
+Đồ án tốt nghiệp triển khai bốn trục cải tiến kỹ thuật sau để xử lý trực tiếp các hạn chế đã định lượng ở Chương~\ref{ch:tong-ket}.
+
+\subsubsection*{Nâng cấp \comp{C3} trực tuyến và xếp hạng ngữ cảnh theo ngưỡng}
+Thay ngưỡng tĩnh từ tập phát triển \splitname{dev} bằng ngưỡng nền trượt $60$ phút theo cặp \texttt{service--\allowbreak operation} tích hợp hai cơ chế chống nhiễm bẩn nền: (a)~cập nhật nền chọn lọc (chỉ nạp cửa sổ không gắn cờ hoặc dùng thống kê bền vững Median/MAD chặn ngoại lai khi tiêm lỗi kéo dài làm phình $p_{90}$), và (b)~dự phòng phân cấp \texttt{service--\allowbreak operation} $\to$ \texttt{service} khi khởi động lạnh. Luật neo mở rộng sang đa span và mức \texttt{WARN}, kết hợp \emph{anomaly-aware reranking} đẩy các span vượt ngưỡng lên top-6 trước judge để tháo gỡ nút thắt bác $128$ cửa sổ lỗi.
+
+\subsubsection*{Xây dựng testbed mới và đường ống luồng trực tuyến}
+Ưu tiên triển khai \textbf{OpenTelemetry Demo (Astronomy Shop)} độc lập hoàn toàn với Nezha, tận dụng sẵn OpenTelemetry Collector, bộ sinh tải và tiêm lỗi qua \emph{feature flag}/chaos có seed cố định. Dữ liệu mới chia \splitname{dev}/\splitname{val}/\splitname{test} (đệm $600$~s), tạo lệch thành phần service và biến thiên tải có chủ đích để kiểm chứng độ bền \comp{C3} trực tuyến, niêm phong \splitname{test} bằng SHA-256. Tích hợp luồng Redpanda (hàng đợi sự kiện tương thích Kafka) cắt cửa sổ theo \emph{watermark}, cập nhật đồ thị phụ thuộc động từ trace và đo độ trễ $p_{50}/p_{95}$ từng tầng.
+
+\subsubsection*{Tiền lọc bằng chứng trước \term{LLM}{LLM} (Pre-LLM Evidence Gate)}
+Đặt bộ tiền lọc tất định ngay trước judge kết hợp \textbf{hai tín hiệu song song}: ứng viên chỉ đi vào \term{LLM}{LLM} khi có span trace vượt ngưỡng nền trượt \textbf{hoặc} có bản ghi log mức \texttt{ERROR}/\texttt{WARN} hoặc ngoại lệ trong cửa sổ (đồng nhất với vị từ neo của \comp{C3}). Khác với ngắt mạch chỉ nhìn độ trễ trace (dễ đánh rơi lỗi tầng ứng dụng chỉ ghi nhận qua log), cơ chế hai tín hiệu cho phép đo biên đánh đổi Chi phí -- Độ trễ -- Recall và kiểm soát chặt tỷ lệ giữ lại lỗi log thuần.
+
+\subsubsection*{Nâng cấp tác tử \term{RCA}{RCA} và giao diện vận hành}
+Nâng cấp tác tử \term{RCA}{RCA} theo ba hướng: (a)~lan truyền ngược đa bước có hệ số suy giảm trên đồ thị phụ thuộc động từ tầng luồng trực tuyến, (b)~tích hợp điểm bất thường trace của các service lân cận chưa phát cảnh báo (đặc biệt phía service bị gọi) vào xếp hạng ứng viên gốc, và (c)~chuẩn hóa prompt cùng luật phân loại sự cố nhằm loại bỏ thiên lệch nhãn \texttt{cpu\_contention}. Dashboard bổ sung luồng \term{SSE}{SSE} trực tuyến chạy song song chế độ ngoại tuyến ($0$ lượt gọi \term{API}{API}).
+
+% -----------------------------------------------------------------------------
+\subsection*{Lộ trình triển khai (20 tuần) và phân tầng phạm vi}
+\label{sec:ke-hoach-lo-trinh}
+
+Kế hoạch thực hiện kéo dài $20$ tuần, tổ chức thành năm pha nối tiếp với năm cổng nghiệm thu bắt buộc (\texttt{G-parity}, \texttt{G-data}, \texttt{G-stream}, \texttt{G-reg}, \texttt{G-test2}) như trong Bảng~\ref{tab:ke-hoach-datn}.
+
+\begin{table}[H]
+  \centering
+  \caption[Lộ trình triển khai Đồ án tốt nghiệp theo 5 pha (20 tuần)]{Lộ trình triển khai Đồ án tốt nghiệp theo năm pha (T1--T20) kèm đầu ra và cổng nghiệm thu.}
+  \label{tab:ke-hoach-datn}
+  \tblfont
+  \renewcommand{\arraystretch}{1.10}\setlength{\extrarowheight}{1.1pt}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.25cm}|Y|>{\raggedright\arraybackslash}p{2.95cm}|>{\raggedright\arraybackslash}p{3.1cm}|}
+    \hline
+    \rowcolor{gray!15}
+    \textbf{Pha (Tuần)} & \textbf{Nội dung công việc chính} & \textbf{Đầu ra bàn giao} & \textbf{Cổng nghiệm thu (Gate)} \\
+    \hline
+    \textbf{Pha~1} (T1--T5) \newline \emph{Chuẩn hóa lõi \& Testbed} & Đóng gói pipeline lõi và đối chiếu kết quả Thực tập~2 (T1). Dựng OpenTelemetry Demo, tiêm lỗi có seed, kiểm nhãn, chia \splitname{dev}/\allowbreak\splitname{val}/\allowbreak\splitname{test} lệch service (đệm $600$~s) và niêm phong \splitname{test} (T2--T5). & Gói lõi chuẩn hóa; hạ tầng testbed dựng lại được và dự toán ngân sách \term{API}{API}. & \textbf{G-parity} (T1): khớp $100\%$ Thực tập~2. \newline \textbf{G-data} (T5): nhãn đạt kiểm định; \splitname{test} niêm phong SHA-256. \\
+    \hline
+    \textbf{Pha~2} (T6--T7) \newline \emph{Luồng trực tuyến} & Tích hợp luồng Redpanda; cắt cửa sổ theo \emph{watermark}; cập nhật đồ thị động từ trace; gắn đo độ trễ phân vị $p_{50}/p_{95}$ cho từng tầng. & Bộ xử lý luồng trực tuyến, đồ thị động và báo cáo độ trễ từng tầng. & \textbf{G-stream} (T7): replay và streaming khớp $100\%$ ứng viên, phán quyết trên cùng dòng sự kiện đã chốt \emph{watermark}; có số $p_{50}/p_{95}$. \\
+    \hline
+    \textbf{Pha~3} (T8--T11) \newline \emph{Cải tiến \& Ablation} & Hiện thực \comp{C3} trực tuyến + reranking, cổng tiền lọc hai tín hiệu và \term{RCA}{RCA} đa bước; chạy ablation trên \splitname{val} (\term{CI}{CI} 95\%); chốt tham số và tiền đăng ký H6--H9 \emph{(tùy chọn: \term{LLM}{LLM} thứ hai trên \splitname{val})}. & Mô-đun cải tiến, bảng ablation \splitname{val} và bản tiền đăng ký H6--H9 lưu cố định. & \textbf{G-reg} (T11): đóng băng cấu hình và ngưỡng ($\delta_1$, $\delta_2$, $X\%$) trước khi mở \splitname{test}. \\
+    \hline
+    \textbf{Pha~4} (T12--T16) \newline \emph{Kiểm định \& Chấm mù} & Kiểm định một lần trên \splitname{test} niêm phong cho H6--H9 (\term{CI}{CI} 95\%, McNemar, kiểm lặp); tích hợp \term{SSE}{SSE} song song ngoại tuyến lên Dashboard; chấm mù hai người (gối đầu T15--T16) và phân tích ca sai. & Kết quả H6--H9, giao diện hai chế độ, bảng chấm mù kèm Cohen's $\kappa$ và phân tích ca sai. & \textbf{G-test2} (T13): $0$ đổi tham số sau mở \splitname{test}; hoàn tất kết luận H6--H9 và Cohen's $\kappa$ vào T16. \\
+    \hline
+    \textbf{Pha~5} (T17--T20) \newline \emph{Hoàn thiện \& Tái lập} & Chốt số liệu H6--H9, độ trễ và chi phí; sinh bảng/biểu đồ tự động; hoàn thiện báo cáo Đồ án tốt nghiệp; kiểm chứng tái lập trên môi trường sạch; tổng duyệt demo. & Quyển báo cáo Đồ án tốt nghiệp, kho tái lập và bộ slide bảo vệ. & Khớp $100\%$ số liệu với kho kết quả; tái lập sạch trên môi trường độc lập. \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsubsection*{Phân tầng phạm vi và quản trị nguồn lực}
+Với ngân sách \term{API}{API} dự kiến $18$--$30$~USD (chốt sau cổng \texttt{G-data}), kế hoạch tách rõ hai tầng phạm vi thay vì cắt giảm hạng mục cốt lõi:
+\begin{itemize}[label=--,nosep,leftmargin=1.4em]
+  \item \textbf{Phạm vi cốt lõi (bắt buộc):} Thực hiện trọn vẹn Pha~1 đến Pha~5 cho đủ bốn giả thuyết H6--H9 trên testbed mới với một \term{LLM}{LLM} cố định qua \term{API}{API} và bộ phát hiện metric cố định (nhằm cô lập tác động của \CTAV{} và cổng tiền lọc), áp dụng trần ngân sách cứng từng pha và duy trì chế độ ngoại tuyến dự phòng.
+  \item \textbf{Phạm vi mở rộng (tùy chọn theo nguồn lực):} Kiểm chứng chéo RQ7/H7 trên \term{LLM}{LLM} thứ hai khác họ; bổ sung đặc trưng trace/log cho bộ phát hiện (Hạn chế~(3)); khảo sát mô hình chạy cục bộ (Hạn chế~(6) và (8) ở Mục~\ref{sec:ch8-han-che-list}, chủ động xếp vào nhánh mở rộng để tập trung phần cứng và ngân sách cho kiểm định lõi H6--H9); và mở rộng kịch bản tải phức hợp.
+\end{itemize}

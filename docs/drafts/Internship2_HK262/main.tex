@@ -61,7 +61,6 @@
 \usepackage{lastpage}
 \usepackage{color}
 \usepackage{graphicx}
-\usepackage{subcaption}
 \usepackage{tabularx, caption}
 \usepackage{multirow}
 \usepackage{hyperref}
@@ -139,18 +138,20 @@
 \def\thesislayout{	% A4: 210 × 297
 	\geometry{
 		a4paper,
-		total={160mm,240mm},  % fix over page
 		left=30mm,
-		top=30mm,
-            bottom=20mm,
+		right=20mm,
+		top=12mm,
+		bottom=16mm,
+		headheight=40pt,
+		headsep=15pt,
+		footskip=24pt,
+		includehead,
+		includefoot,
 	}
 }
 \thesislayout
 
-
-
 %\usepackage{fancyhdr}
-\setlength{\headheight}{40pt}
 \pagestyle{fancy}
 \fancyhead{} % clear all header fields
 \fancyhead[L]
@@ -189,6 +190,8 @@
                                      {\normalfont\normalsize\bfseries}}
 \newcommand*\l@subsubsubsection{\@dottedtocline{3}{10.0em}{4.1em}}
 \newcommand*{\subsubsubsectionmark}[1]{}
+\renewcommand{\@pnumwidth}{2.2em}
+\renewcommand{\@tocrmarg}{3.0em}
 \makeatother
 %\everymath{\color{blue}}%make in-line maths symbols blue to read/check easily
 
@@ -210,12 +213,20 @@
 %\renewcommand{\floatpagefraction}{0.8}
 %\renewcommand{\textfraction}{0.1}
 \renewcommand{\listfigurename}{Danh sách hình}
+\titlecontents{figure}[5.0em]
+  {}
+  {\contentslabel[Hình~\thecontentslabel]{5.0em}}
+  {\hspace*{-5.0em}}
+  {\titlerule*[0.75em]{.}\contentspage}
+\titlecontents{table}[5.2em]
+  {}
+  {\contentslabel[Bảng~\thecontentslabel]{5.2em}}
+  {\hspace*{-5.2em}}
+  {\titlerule*[0.75em]{.}\contentspage}
 
 \setlength{\floatsep}{10pt plus 3pt minus 2pt}
 \setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
 \setlength{\intextsep}{12pt plus 3pt minus 2pt}
-
-\thesislayout
 
 \input{macros_xref}
 \newcommand{\code}[1]{\texttt{#1}}
@@ -229,67 +240,70 @@
 
 \begin{document}
 
+\hypersetup{pageanchor=false}
 \input{Sections/title}
-% \includepdf[pages=-]{Images/Phieucham.pdf}
 \newpage
+\hypersetup{pageanchor=true}
 
 \fontsize{13pt}{20pt}\selectfont
 
 \setcounter{page}{1}
 
-% \textbf{\large Lời cam đoan}
+\phantomsection
+\addcontentsline{toc}{section}{Lời cam đoan}
+\section*{Lời cam đoan}
 
-% Nhóm sinh viên thực hiện đề tài cam đoan mọi điều được ghi trong báo cáo, cũng như mã nguồn là do nhóm tự thực hiện - trừ các kiến thức tham khảo có trích dẫn, hoàn toàn không sao chép từ bất cứ nguồn nào khác. Nếu lời cam đoan trái với sự thật, nhóm xin chịu mọi trách nhiệm trước Ban Chủ nhiệm Khoa và Ban Giám hiệu Nhà trường.
-% \vspace{0.5cm}
+Tôi xin cam đoan toàn bộ nội dung trình bày trong báo cáo Thực tập~2 với đề tài \emph{``Thẩm định cảnh báo và chẩn đoán sự cố trên hệ thống dịch vụ phân tán bằng mô hình ngôn ngữ lớn''}, cũng như mã nguồn hiện thực, cấu hình thực nghiệm và bộ kết quả kiểm định đi kèm là công trình nghiên cứu do chính tôi thực hiện dưới sự hướng dẫn khoa học của PGS.TS.~Võ Thị Ngọc Châu tại Khoa Khoa học và Kỹ thuật Máy tính, Trường Đại học Bách khoa -- ĐHQG-HCM.
 
-% \begin{flushright}
-%     Nhóm sinh viên thực hiện đề tài\\
-%     Nguyễn Văn Hoàng Khang, Lê Quang Hiển, Hoàng Ngọc Kim Tiên
-% \end{flushright}
+Mọi số liệu thực nghiệm trong báo cáo đều được sinh trực tiếp từ các kịch bản kiểm định tự động với giao thức phân tách dữ liệu chống rò rỉ, tiền đăng ký trước sáu giả thuyết \hyp{H0}--\hyp{H5} và kiểm định một lần duy nhất trên tập \splitname{test} niêm phong, bảo đảm tái lập hoàn toàn từ kho kết quả và bộ nhớ đệm định danh. Các công trình học thuật, tài liệu kỹ thuật, bộ dữ liệu mở cùng công bố khoa học bước đầu của tác giả~\cite{icaetm2026} đều được trích dẫn đầy đủ và trung thực theo đúng quy định.
 
+\textbf{Khai báo sử dụng công cụ AI hỗ trợ:} Trong quá trình chuẩn bị báo cáo, công cụ trí tuệ nhân tạo tạo sinh~\cite{ai2026assistant} chỉ được sử dụng ở vai trò hỗ trợ lập dàn ý cấu trúc, phác thảo bố cục các sơ đồ minh họa và rà soát định dạng chế bản \LaTeX{}; toàn bộ thiết kế phương pháp, cài đặt mã nguồn, phân tích kết quả và nội dung học thuật đều do tác giả trực tiếp thực hiện và kiểm chứng lại đối với mọi sơ đồ. Lưu ý rằng mô hình \code{gemini-2.5-flash}~\cite{google2026gemini} (làm bộ thẩm định và bộ tóm tắt trong Chương~\ref{ch:de-xuat}, Chương~\ref{ch:thuc-nghiem}) cùng mô hình chấm nháp có rà soát ở Mục~\ref{sec:ch7-human} là đối tượng nghiên cứu thực nghiệm của đề tài, không phải công cụ viết thay nội dung báo cáo.
 
-% \newpage
-% \textbf{\large Lời cảm ơn}
+\vspace{0.8cm}
+\begin{flushright}
+  \textit{TP.~Hồ Chí Minh, tháng 12 năm 2026}\\
+  \textbf{Học viên thực hiện}\\[1.4cm]
+  \textbf{Nguyễn Văn Hoàng Khang}
+\end{flushright}
 
-% Nhóm sinh viên thực hiện đề tài xin chân thành cảm ơn quý thầy cô đã mang đến những kiến thức bổ ích trong suốt gần bốn năm học vừa qua, đặc biệt là cô Võ Thị Ngọc Châu đã tận tình giúp đỡ nhóm trong suốt quá trình thực hiện đề tài và thầy Phan Trung Hiếu đã hỗ trợ nhóm tìm hiểu kiến thức về nghiệp vụ quản lý tài sản.  
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{Lời cảm ơn}
+\section*{Lời cảm ơn}
 
-% Với điều kiện thời gian cũng như kiến thức, kinh nghiệm còn hạn chế, báo cáo Đề tài này không thể tránh khỏi những thiếu sót. Nhóm rất mong nhận được sự đóng góp, chỉ bảo của quý thầy cô để có điều kiện nâng cao kiến thức và phát triển hoàn thiện hơn trong tương lai.
+Trước tiên, tôi xin bày tỏ lòng biết ơn sâu sắc tới PGS.TS.~Võ Thị Ngọc Châu -- giảng viên hướng dẫn đã tận tình định hướng bài toán nghiên cứu, trực tiếp góp ý từng bước chuyển hướng phương pháp dựa trên bằng chứng thực nghiệm, và rèn luyện cho tôi kỷ luật khoa học nghiêm ngặt từ khâu tiền đăng ký giả thuyết đến việc trung thực báo cáo cả những kết quả âm lẫn nguyên nhân giới hạn của hệ thống.
 
-% Cuối cùng, xin gửi lời cảm ơn chân thành đến các thầy cô, các anh chị và các bạn đã dành thời gian đọc bài báo cáo Đề tài này.
-% \vspace{0.5cm}
+Tôi xin chân thành cảm ơn quý Thầy Cô Khoa Khoa học và Kỹ thuật Máy tính, Trường Đại học Bách khoa -- ĐHQG-HCM đã truyền đạt nền tảng kiến thức chuyên sâu về hệ thống phân tán, học máy và phương pháp nghiên cứu khoa học trong suốt chương trình Cao học, tạo tiền đề trực tiếp cho việc thực hiện đề tài này.
 
-% \newpage
-% \textbf{\large Tóm tắt báo cáo}
+Tôi cũng trân trọng cảm ơn nhóm tác giả của công trình Nezha~\cite{nezha} đã công bố bộ dữ liệu quan sát đa phương thức mở phục vụ cộng đồng nghiên cứu AIOps. Cuối cùng, xin gửi lời cảm ơn chân thành tới gia đình, bạn bè và đồng nghiệp đã luôn động viên, hỗ trợ tinh thần trong suốt thời gian thực hiện học phần Thực tập~2.
 
-% Đồ án tốt nghiệp này trình bày quá trình nghiên cứu, phân tích, thiết kế và triển khai hệ thống quản lý tài sản công nghệ thông tin (CNTT) theo thời gian thực. Trong bối cảnh nhu cầu quản lý tài sản CNTT ngày càng trở nên cấp thiết, đặc biệt là trong các tổ chức, doanh nghiệp với số lượng thiết bị lớn, việc xây dựng một hệ thống theo dõi và đánh giá tài sản theo thời gian thực mang lại nhiều lợi ích về hiệu quả và độ chính xác.
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{Tóm tắt}
+\section*{Tóm tắt}
 
-% Mở đầu báo cáo là phần giới thiệu đề tài, trong đó trình bày tổng quan về tài sản CNTT, động cơ và mục tiêu nghiên cứu, phạm vi và ý nghĩa thực tiễn của hệ thống đề xuất. Tiếp theo, đồ án tập trung tìm hiểu các công nghệ nền tảng như Python, Apache Kafka, Confluent Cloud, SQL Server, ASP.NET Core, Docker,... giúp xây dựng một hệ thống hiện đại, mở rộng và phản hồi nhanh.
+Trên các hệ thống dịch vụ phân tán kiến trúc microservice, bộ phát hiện bất thường chuỗi thời gian trên \textit{metric} thường sinh nhiều báo động giả vì thiếu ngữ nghĩa vận hành. Mở rộng ngữ cảnh truy xuất theo đồ thị phụ thuộc cho bộ thẩm định mô hình ngôn ngữ lớn (\emph{LLM-as-a-Judge}) giúp phát hiện tốt hơn sự cố lan truyền, nhưng lại kích hoạt thiên lệch xác nhận trên \textit{trace} cục bộ sát thời điểm cảnh báo, làm tăng mạnh báo động giả.
 
-% Phần tiếp theo tổng hợp và phân tích các sản phẩm tương tự đang có trên thị trường như ManageEngine, ServiceNow,... để làm cơ sở đánh giá và đề xuất hệ thống phù hợp hơn với nhu cầu thực tế tại Việt Nam. Trên cơ sở đó, báo cáo đề xuất một hệ thống quản lý tài sản CNTT bao gồm các chức năng như: theo dõi thông số tài nguyên phần cứng theo thời gian thực, cảnh báo ngưỡng sử dụng, quản lý vòng đời tài sản, và dự đoán hiệu suất sử dụng.
+Báo cáo xây dựng nền tảng AIOps khép kín gồm hai khâu liên kết: (1)~phương pháp thẩm định cảnh báo hiệu chỉnh có nhận biết topology (\textbf{CTAV}) kết hợp truy xuất lai \term{BM25}{BM25}--topology (\comp{C1}), ngưỡng tin cậy $\theta = 0{,}80$ và neo bằng chứng \comp{C3} theo phân vị $p_{90}$ của tập phát triển \splitname{dev}; và (2)~khâu chẩn đoán sự cố qua tác tử phân tích nguyên nhân gốc (\textbf{RCA}) gom cảnh báo thành sự cố, lan truyền ngược một bước trên đồ thị phụ thuộc để xếp hạng dịch vụ gốc và sinh báo cáo JSON qua bộ kiểm duyệt năm quy tắc, vận hành trên giao diện bảy màn hình (năm nhóm chức năng) ngoại tuyến tái lập $100\%$ từ \textit{cache}.
 
-% Trong phần phân tích và thiết kế hệ thống, đồ án đưa ra các mô hình quy trình nghiệp vụ, mô hình hóa tương tác, thiết kế cơ sở dữ liệu và API. Đặc biệt, đề tài áp dụng mô hình học sâu LSTM để xử lý và dự đoán hiệu suất tài sản như CPU, RAM, và dùng Random Forest để dự đoán tài sản cần nâng cấp.
+Kiểm định một lần trên tập \splitname{test} niêm phong của bộ dữ liệu Nezha ($11.985$ cửa sổ có telemetry, $346$ cửa sổ lỗi; tiền đăng ký sáu giả thuyết H0--H5) cho thấy: H0, H3 và H4 được chấp nhận; H1 đạt một phần trên \splitname{val} (trace cục bộ sát thời điểm cảnh báo đẩy tỷ lệ xác nhận nhầm lên $60{,}8\%$). Trên \splitname{test}, \comp{C1} tăng Recall thêm $+0{,}179$ $[+0{,}138;\, +0{,}226]$ nhưng tăng \term{FPR}{FPR} thêm $+0{,}0744$ $[+0{,}0694;\, +0{,}0798]$ so với \term{BM25}{BM25} (H0, McNemar $p < 0{,}001$). \CTAV{} cắt $94{,}8\%$ báo động giả của \comp{C1}, đạt \term{FPR}{FPR} thấp nhất ($0{,}0055$ $[0{,}0042;\, 0{,}0069]$ vs.\ $0{,}0317$), xác nhận vai trò \comp{C3}, loại \comp{C2}, \comp{C4} (H3) và hiệu quả ở ngân sách $120$ lượt gọi (H4: F1 $0{,}034$ vs.\ $0{,}017$). Ngược lại, H2 và H5 không được chấp nhận: \CTAV{} giữ Recall $0{,}040$, $\mathrm{F1} = 0{,}066$ ($\Delta\mathrm{F1} = -0{,}025$ $[-0{,}067;\, +0{,}014]$), khiến tác tử RCA đạt $\mathrm{Hit@1} = \mathrm{Hit@3} = 0{,}471$ $[0{,}235;\, 0{,}706]$ ngang baseline (JSON hợp lệ $38/38$). Nguyên nhân gốc là $32/42$ dịch vụ của \splitname{test} ($61{,}0\%$ lỗi) thiếu ngưỡng nền tĩnh từ tập \splitname{dev} và $128$ lỗi bị bác do thứ tự ngữ cảnh; biến thể \texttt{C3-trượt} 60 phút không nhãn nâng F1 lên $0{,}120$ ($\Delta\mathrm{F1} = +0{,}054$ $[+0{,}017;\, +0{,}091]$), mở đường cho Đồ án tốt nghiệp trên testbed mới.
 
-% Sau đó, hệ thống được hiện thực và kiểm thử trên môi trường Confluent Cloud với cấu hình Kafka, thực hiện kiểm thử các chức năng chính cũng như kiểm thử dự đoán hiệu suất sử dụng. Hệ thống được đánh giá kỹ lưỡng về hiệu năng, khả năng thu thập dữ liệu, xử lý theo thời gian thực và độ chính xác trong dự đoán thông qua các chương trình kiểm thử cụ thể.
+\vspace{0.15cm}
+\noindent\textbf{Từ khóa:} AIOps, thẩm định cảnh báo, chẩn đoán sự cố, phân tích nguyên nhân gốc, hệ thống dịch vụ phân tán, microservice, mô hình ngôn ngữ lớn.
 
-% Cuối cùng, đồ án tiến hành triển khai hệ thống bằng Docker, thử nghiệm và cài đặt. Phần tổng kết nêu bật các kết quả đạt được, đóng góp và hạn chế còn tồn tại, đồng thời đề xuất hướng phát triển trong tương lai như tối ưu hoá mô hình dự đoán, mở rộng phạm vi thu thập dữ liệu, tăng cường bảo mật, hỗ trợ đa nền tảng, cải tiến hiệu năng và khả năng mở rộng.
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{Abstract}
+\section*{Abstract}
 
-% Nội dung
+In microservice-based distributed service systems, metric-based anomaly detectors produce excessive false alarms due to missing operational semantics. Expanding retrieval context along the dependency graph for an \emph{LLM-as-a-Judge} improves the detection of propagated faults, yet triggers confirmation bias on local execution traces near the alert timestamp and inflates false positives.
 
-% \begin{flushright}
-%     Nhóm sinh viên thực hiện đề tài\\
-%     Nguyễn Văn Hoàng Khang, Lê Quang Hiển, Hoàng Ngọc Kim Tiên
-% \end{flushright}
-% \newpage
-% \textbf{\large Tóm tắt}
+This report presents an end-to-end AIOps platform for alert validation and incident diagnosis comprising two coupled components: (1)~\textbf{CTAV} (\emph{Calibrated Topology-Aware Alert Validation}), combining hybrid BM25--topology retrieval (C1), a confidence threshold ($\theta = 0.80$), and evidence anchoring (C3) against the \texttt{dev} (training/development) $p_{90}$ baseline; and (2)~a \textbf{Root Cause Analysis (RCA)} agent that groups alerts into incidents, performs one-hop dependency backtracking to rank root-cause services, and produces validated JSON diagnostic reports, integrated into a seven-screen offline console (five functional groups) $100\%$ reproducible from cache.
 
-% Đồ án tập trung vào phát triển một hệ thống quản lý tài sản công nghệ thông tin, đặc trưng bởi khả năng tự động lấy dữ liệu từ các thiết bị. Kết quả đạt được là một hệ thống quản lý tài sản vững mạnh, không chỉ thực hiện hiệu quả nhiệm vụ theo dõi và giám sát tài sản, mà còn tự động hóa quá trình thu thập dữ liệu từ các nguồn đa dạng. Sự thành công của đề tài này mang lại giá trị lớn trong việc tối ưu hóa quản lý tài sản công nghệ thông tin, đồng thời khuyến khích sự linh hoạt và nhanh nhẹn trong quá trình quản lý toàn diện.
+A single-run evaluation on the sealed Nezha \texttt{test} split ($11{,}985$ telemetry windows, $346$ fault windows; six pre-registered hypotheses H0--H5) shows that H0, H3, and H4 are accepted, while H1 is partially supported on \texttt{val} (local traces near the alert timestamp raise false confirmations to $60.8\%$). On \texttt{test}, C1 boosts Recall by $+0.179$ $[+0.138, +0.226]$ while raising FPR by $+0.0744$ $[+0.0694, +0.0798]$ over BM25 (H0, McNemar $p < 0.001$). CTAV cuts $94.8\%$ of C1's false positives to achieve the lowest FPR ($0.0055$ $[0.0042, 0.0069]$ vs.\ $0.0317$), confirming C3's role, eliminating C2 and C4 (H3), and outperforming at $120$ calls (H4: F1 $0.034$ vs.\ $0.017$). Conversely, H2 and H5 are not accepted: CTAV yields $0.040$ Recall and $0.066$ F1 ($\Delta\mathrm{F1} = -0.025$ $[-0.067, +0.014]$), and the RCA agent matches baseline accuracy ($\mathrm{Hit@1} = \mathrm{Hit@3} = 0.471$ $[0.235, 0.706]$, $38/38$ valid JSON). Error analysis attributes this to $32/42$ test services ($61.0\%$ of faults) lacking static \texttt{dev} baselines and $128$ faults rejected due to context ordering; a label-free 60-minute sliding-window control (\texttt{C3-rolling}) lifts F1 to $0.120$ ($\Delta\mathrm{F1} = +0.054$ $[+0.017, +0.091]$), motivating the upcoming Master's thesis on an independent testbed.
 
-% Trong quá trình nghiên cứu, chúng tôi không chỉ làm chủ kiến thức chuyên sâu về phát triển phần mềm mà còn áp dụng một cách linh hoạt và sáng tạo. Sự học tập trong việc quản lý tài sản công nghệ thông tin không chỉ là quá trình tiếp thu kiến thức mà còn là việc áp dụng chúng một cách hiệu quả trong môi trường thực tế. Điều này không chỉ nâng cao chuyên môn mà còn giúp chúng tôi phát triển khả năng giải quyết vấn đề và quản lý dự án.
-
-% Đồ án không chỉ là một sản phẩm công nghệ tốt mà còn là biểu hiện của sự sáng tạo và áp dụng linh hoạt kiến thức trong hành trình nghiên cứu và học tập.
-% \vspace{0.5cm}
-
-% Nội dung
+\vspace{0.15cm}
+\noindent\textbf{Keywords:} AIOps; alert validation; incident diagnosis; root cause analysis; distributed service systems; microservices; large language models.
 
 \newpage
 \tableofcontents
@@ -308,6 +322,8 @@
   \hline
   \rowcolor{gray!15}
   \textbf{Viết tắt} & \textbf{Viết đầy đủ} & \textbf{Nghĩa trong báo cáo} \\
+  \hline
+  \xtarget{term:AIOps}AIOps & Artificial Intelligence for IT Operations & Trí tuệ nhân tạo hỗ trợ vận hành hệ thống CNTT \\
   \hline
   \xtarget{term:API}API & Application Programming Interface & Giao diện lập trình ứng dụng (FastAPI chỉ đọc và gọi LLM) \\
   \hline
@@ -337,6 +353,8 @@
   \hline
   \xtarget{term:RCA}RCA & Root Cause Analysis & Phân tích và định vị service nguyên nhân gốc (Mục~\ref{sec:ch2-rca}) \\
   \hline
+  \xtarget{term:SSE}SSE & Server-Sent Events & Giao thức đẩy sự kiện một chiều qua HTTP từ máy chủ \\
+  \hline
   \xtarget{term:TN}TN & True Negative & Cửa sổ bình thường được bác bỏ đúng \\
   \hline
   \xtarget{term:TP}TP & True Positive & Cửa sổ sự cố được phát hiện đúng \\
@@ -356,13 +374,13 @@
 \begin{tabularx}{\linewidth}{|l|Y|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{2.3cm}|}
   \hline
   \rowcolor{gray!15}
-  \textbf{Ký hiệu} & \textbf{Tên chức năng và cơ chế tóm tắt} & \textbf{Vai trò chốt} & \textbf{Chi tiết} \\
+  \textbf{Ký hiệu} & \textbf{Tên chức năng và cơ chế tóm tắt} & \textbf{Vai trò} & \textbf{Chi tiết} \\
   \hline
   \xtarget{comp:C1}\textbf{C1} & Truy xuất lai BM25--topology theo \hyperlink{term:FusionScore}{Fusion Score} mở rộng 2-hop trên đồ thị gọi dịch vụ & \textbf{Đang dùng} & Mục~\ref{sec:ch4-c1} \\
   \hline
   \xtarget{comp:C2}\textbf{C2} & Ngưỡng tin cậy bất đối xứng theo nguồn bằng chứng ($\theta_{\text{topo}} > \theta_{\text{local}}$) & \textbf{Đã loại} (trên \splitname{val}) & Mục~\ref{sec:ch4-policy} \\
   \hline
-  \xtarget{comp:C3}\textbf{C3} & Neo bằng chứng bất thường tại chính service phát cảnh báo $s_0$ theo phân vị nền $p_{90}$ của \splitname{dev} & \textbf{Đang dùng} (đóng góp chính) & Mục~\ref{sec:ch4-policy} \\
+  \xtarget{comp:C3}\textbf{C3} & Neo bằng chứng bất thường tại chính service phát cảnh báo $s_0$ theo phân vị nền $p_{90}$ của tập phát triển \splitname{dev} & \textbf{Đang dùng} (đóng góp chính) & Mục~\ref{sec:ch4-policy} \\
   \hline
   \xtarget{comp:C4}\textbf{C4} & Định tuyến hai tầng thích nghi (BM25 tầng 1 $\to$ C1 tầng 2 khi bất định) & \textbf{Đã loại} (trên \splitname{val}) & Mục~\ref{sec:ch4-c4} \\
   \hline
@@ -388,6 +406,8 @@
   \xtarget{term:ConfirmationBias}\textbf{Thiên lệch xác nhận} & Xu hướng bộ thẩm định LLM xác nhận nhầm cảnh báo giả khi thấy bằng chứng nền vô hại sát thời điểm $t_0$ & Mục~\ref{sec:ch2-thien-lech}, \ref{sec:ch5-h1} \\
   \hline
   \xtarget{term:TelemetryWindow}\textbf{Cửa sổ có telemetry} & Tập con các cửa sổ có đủ tín hiệu quan sát (metric/log/trace) làm cơ sở tính chỉ số chính của nhánh thẩm định & Mục~\ref{sec:ch5-data} \\
+  \hline
+  \xtarget{term:Splits}\textbf{\splitname{dev} / \splitname{val} / \splitname{test}} & Ba tập dữ liệu Nezha chia cố định theo lần tiêm lỗi: \splitname{dev} (tập phát triển/huấn luyện) dùng huấn luyện bộ phát hiện và tính ngưỡng nền \comp{C3}; \splitname{val} dùng tinh chỉnh và chọn cấu hình; \splitname{test} niêm phong kiểm định một lần & Mục~\ref{sec:ch5-data} \\
   \hline
   \textbf{H0--H5} & Sáu giả thuyết đăng ký trước (commit \texttt{be2b985}) trước khi mở tập \splitname{test}; H2 là giả thuyết chính & Bảng~\ref{tab:h0-h5} \\
   \hline
@@ -433,61 +453,6 @@
 \section*{Tài liệu tham khảo}
 \addcontentsline{toc}{section}{Tài liệu tham khảo}
 \begin{thebibliography}{99999}
-% \bibitem{thuctrang}
-% % {Ứng dụng công nghệ thông tin trong quản lý, sử dụng tài sản công của ngành Tài chính.} \url{https://tapchinganhang.gov.vn/thuc-trang-va-giai-phap-phat-trien-cong-nghe-tai-chinh-tai-viet-nam.htm}
-% \bibitem{kmc1}{IT Asset Management (ITAM)}, 15/09/2024, \url{https://invgate.com/guides/itam/}
-% \bibitem{rtd}{Real-Time Data}, 26/09/2024 ,\url{https://en.wikipedia.org/wiki/Real-time_data}
-% \bibitem{prtd}{Processing Real-time Data}, 27/09/2024 , \url{https://estuary.dev/what-is-real-time-processing/}
-% \bibitem{trtd} {Type of Real-time Data}, 27/09/2024, \url{https://imply.io/blog/real-time-data-what-it-is-why-it-matters-and-more/}
-% \bibitem{assetexplore}{AssetExplore. \emph{IT Asset Management Tool for your Business}, 19/09/2024, \url{https://www.manageengine.com/products/asset-explorer/}}
-% \bibitem{reviewExplore}{ManageEngine AssetExplorer Review}, 19/09/2024 ,\url{https://www.forbes.com/advisor/business/software/manageengine-assetexplorer-review/}
-% % \bibitem{snipeit}{Snipe IT. \url{https://snipeitapp.com/}}
-% \bibitem{servicenow}{IT Asset Management (ITAM), ServiceNow, 20/09/2024, \url{https://www.servicenow.com/products/it-asset-management.html}}
-% % \bibitem{nextjs}{Introduction, Nextjs. \url{https://nextjs.org/docs}}
-% % \bibitem{python}{Python Introduction, W3Schools. \url{https://www.w3schools.com/python/python_intro.asp}}
-% % \bibitem{typescript}{TypeScript Overview, TutorialsTeacher. \url{https://www.tutorialsteacher.com/typescript/typescript-overview#:~:text=TypeScript%20is%20an%20open%2Dsource,that%20compiles%20to%20plain%20JavaScript.}}
-% % \bibitem{mui}{Material UI - Overview, MUI CORE. \url{https://mui.com/material-ui/getting-started/}}
-% % \bibitem{servicedeskplus}{ManageEngine ServiceDesk Plus. \url{https://www.manageengine.com/products/service-desk/}}
-% % \bibitem{maximo}{IBM Maximo Asset Management. \url{https://www.ibm.com/cloud/maximo-asset-management}}
-% % \bibitem{webhelpdesk}{SolarWinds Web Help Desk. \url{https://www.solarwinds.com/web-help-desk}}
-% % \bibitem{freshservice}{Freshservice - ITSM Software. \url{https://freshservice.com/}}
-% % \bibitem{lansweeper}{Lansweeper - IT Asset Management. \url{https://www.lansweeper.com/}}
-% % \bibitem{mui}{Material UI - Overview, MUI CORE. \url{https://mui.com/material-ui/getting-started/}}
-% \bibitem{servicedeskplus}{ManageEngine ServiceDesk Plus, 20/09/2024, \url{https://www.manageengine.com/products/service-desk/}}
-% \bibitem{invgate}{IT Asset Management Tool, InvGate Insight. 20/09/2024,\url{https://invgate.com/insight}}
-% \bibitem{assetpanda}{Asset Panda, Asset Management \& Tracking Platform, 20/09/2024, 
-% \url{https://www.assetpanda.com/our-technology/#all-features}}
-% \bibitem{topitam}{Top 10 Best IT Asset Management Software, Jorge Farah, 21/09/2024
-% \url{https://blog.invgate.com/best-it-asset-management-and-inventory-tools}}
-% % \bibitem{maximo}{IBM Maximo Asset Management. \url{https://www.ibm.com/cloud/maximo-asset-management}}
-% % \bibitem{webhelpdesk}{SolarWinds Web Help Desk. \url{https://www.solarwinds.com/web-help-desk}}
-% % \bibitem{freshservice}{Freshservice - ITSM Software. \url{https://freshservice.com/}}
-% % \bibitem{lansweeper}{Lansweeper - IT Asset Management. \url{https://www.lansweeper.com/}}
-% \bibitem{accgroup}{Biên tập viên ACC, \emph{Tài sản công nghệ thông tin là gì?} Công ty Luật ACC, 10/09/2024, \url{https://accgroup.vn/tai-san-cong-nghe-thong-tin-la-gi}}
-% % \bibitem{assetmanagement}{IT Asset Management, ServiceNow. \url{https://www.servicenow.com/products/it-asset-management.html}}
-
-% \bibitem{kafka}{\emph{What is Apache Kafka?}, Confluent, 10/10/2024 \url{https://www.confluent.io/what-is-apache-kafka/}}
-
-% \bibitem{plink}{\emph{What is Apache Flink?}, Confluent , 10/10/2024, \url{https://www.confluent.io/learn/apache-flink/}}
-
-% \bibitem{}{\emph{Flink, Spark, Storm, Kafka: A Comparative Analysis of Big Data Stream Processing Frameworks for Your Business Project}, 10/10/2024 ,Roman Glushach \\\url{https://romanglushach.medium.com/flink-spark-storm-kafka-a-comparative-analysis-of-big-data-stream-processing-frameworks-for-dab3dd42fc16}}
-
-% \bibitem{dotnet} \emph{Why Choose .NET: Pros and Cons of .NET Development}, Waverley Software, 25/10/2024, \url{https://waverleysoftware.com/blog/why-choose-net-pros-and-cons/}
-
-% \bibitem{nodejs} \emph{When and Why to Use Node.js: An In-Depth Guide for 2024}, Relevant Software, \url{https://relevant.software/blog/why-and-when-to-use-node-js/}
-
-% \bibitem{java} \emph{12 Pros and Cons of Java for Your Project}, Anywhere Club, \url{https://aw.club/global/en/blog/pros-and-cons-java}
-
-% \bibitem{docker} \emph{Docker là gì?}, AWS, 10/10/2024 \url{https://aws.amazon.com/vi/docker/}
-
-% \bibitem{kubernetes} \emph{Kubernetes là gì?}, Kubernetes.io, 10/10/2024\url{https://kubernetes.io/vi/docs/concepts/overview/what-is-kubernetes/}
-
-% \bibitem{cicd} \emph{What is CI/CD?}, GitLab, 10/10/2024, \url{https://about.gitlab.com/topics/ci-cd/}
-
-% \bibitem{websockets} \emph{The WebSocket API (WebSockets)}, Mdn Web Docs, 10/10/2024, \url{https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API}
-
-% \bibitem{restapi} \emph{What is a RESTful API?}, 10/10/2024, \url{https://aws.amazon.com/what-is/restful-api/?nc1=h_ls}
-
 \bibitem{calm}
 A. Devireddy and S. Huang, ``CALM: Continuous Adaptive LLM-Mediated Real-Time Anomaly Detection,'' \textit{arXiv preprint arXiv:2508.21273}, 2025.
 
@@ -655,6 +620,9 @@ KeepHQ, ``Keep: Open-Source AIOps and Alert Management Platform Documentation,''
 
 \bibitem{holmesgpt2026docs}
 HolmesGPT Contributors, ``HolmesGPT: Open-Source AI Investigation Agent Documentation,'' 2026. \url{https://holmesgpt.dev/} (Truy cập tháng 11/2026).
+
+\bibitem{ai2026assistant}
+Anthropic, ``Claude Generative AI Assistant Documentation,'' 2026. \url{https://docs.anthropic.com/} (Truy cập tháng 12/2026).
 \end{thebibliography}
 
 \newpage

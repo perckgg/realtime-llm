@@ -1,7 +1,7 @@
 \section{Giới thiệu đề tài}
 \label{ch:mo-dau}
 
-Trong các hệ thống phần mềm phân tán hiện đại xây dựng theo kiến trúc microservice, một sự cố cục bộ thường lan truyền nhanh qua nhiều service phụ thuộc và tạo ra hàng loạt cảnh báo đồng thời. Việc kết hợp các bộ phát hiện bất thường chuỗi thời gian với Mô hình Ngôn ngữ Lớn (\term{LLM}{LLM}) mở ra khả năng tự động thẩm định cảnh báo và truy vết nguyên nhân gốc, song cũng đặt ra thách thức lớn về việc phân biệt sự cố thật với báo động giả, kiểm soát \term{ConfirmationBias}{thiên lệch xác nhận} và giới hạn chi phí cho mỗi lần thẩm định. Đề tài này nghiên cứu và xây dựng một nền tảng AIOps khép kín, đi từ phát hiện bất thường dữ liệu metric, thẩm định cảnh báo có hiệu chỉnh theo bằng chứng đa phương thức (\CTAV{}), đến tự động hóa phân tích nguyên nhân gốc (\term{RCA}{RCA}) và trực quan hóa vận hành. Chương này trình bày bối cảnh thực tiễn và các phát hiện thực nghiệm định hình bài toán (Mục~\ref{sec:ch1-boi-canh}), mục tiêu, câu hỏi nghiên cứu cùng đóng góp chính (Mục~\ref{sec:ch1-muc-tieu}), đối tượng và phạm vi nghiên cứu (Mục~\ref{subsec:scope}), ý nghĩa thực tiễn và khoa học (Mục~\ref{subsec:significance}), trước khi tóm tắt cấu trúc chín chương của báo cáo ở Mục~\ref{sec:ch1-cau-truc}.
+Trong các hệ thống dịch vụ phân tán hiện đại xây dựng theo kiến trúc microservice, một sự cố cục bộ thường lan truyền nhanh qua nhiều service phụ thuộc và tạo ra hàng loạt cảnh báo đồng thời. Việc kết hợp các bộ phát hiện bất thường chuỗi thời gian với Mô hình Ngôn ngữ Lớn (\term{LLM}{LLM}) mở ra khả năng tự động thẩm định cảnh báo và chẩn đoán sự cố, song cũng đặt ra thách thức lớn về việc phân biệt sự cố thật với báo động giả, kiểm soát \term{ConfirmationBias}{thiên lệch xác nhận} và giới hạn chi phí cho mỗi lần thẩm định. Đề tài này nghiên cứu và xây dựng một nền tảng AIOps khép kín, đi từ phát hiện bất thường dữ liệu metric, thẩm định cảnh báo có hiệu chỉnh theo bằng chứng đa phương thức (\CTAV{}), đến tự động hóa chẩn đoán sự cố thông qua tác tử phân tích nguyên nhân gốc (\term{RCA}{RCA}) và trực quan hóa vận hành. Chương này trình bày bối cảnh thực tiễn và các phát hiện thực nghiệm định hình bài toán (Mục~\ref{sec:ch1-boi-canh}), mục tiêu, câu hỏi nghiên cứu cùng đóng góp chính (Mục~\ref{sec:ch1-muc-tieu}), đối tượng và phạm vi nghiên cứu (Mục~\ref{subsec:scope}), ý nghĩa thực tiễn và khoa học (Mục~\ref{subsec:significance}), trước khi tóm tắt cấu trúc chín chương của báo cáo ở Mục~\ref{sec:ch1-cau-truc}.
 
 \subsection{Bối cảnh và bài toán nghiên cứu}
 \label{sec:ch1-boi-canh}
@@ -28,7 +28,7 @@ Hình~\ref{fig:ch1_alert_fatigue} minh họa luồng xử lý tổng quan mà đ
     \centering
     \includegraphics[width=0.92\textwidth]{Images/C1/figures/ch1/h1.1-system-overview.png}
     \par\vspace{0.4cm}
-    \caption[Tổng quan hệ thống và khoảng trống ngữ nghĩa]{Tổng quan luồng xử lý dữ liệu đa phương thức qua bộ phát hiện bất thường, \CTAV{}, tác tử \term{RCA}{RCA} và giao diện điều hành. \emph{(Nguồn: tác giả vẽ, có hỗ trợ AI.)}}
+    \caption[Tổng quan hệ thống và khoảng trống ngữ nghĩa]{Tổng quan luồng xử lý dữ liệu đa phương thức qua bộ phát hiện bất thường, \CTAV{}, tác tử \term{RCA}{RCA} và giao diện điều hành. \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
     \label{fig:ch1_alert_fatigue}
 \end{figure}
 
@@ -47,7 +47,7 @@ Trong khảo sát thực nghiệm bước đầu cho riêng khâu truy xuất b�
     \centering
     \includegraphics[width=0.92\textwidth]{Images/C1/figures/ch1/h1.2-context-tradeoff.png}
     \par\vspace{0.4cm}
-    \caption[Đánh đổi khi mở rộng ngữ cảnh truy xuất theo đồ thị]{Đánh đổi giữa truy xuất từ khóa cục bộ (a) và mở rộng 2-hop trên đồ thị phụ thuộc (b) đối với khả năng phát hiện lỗi lan truyền và báo động giả. \emph{(Nguồn: tác giả vẽ, có hỗ trợ AI.)}}
+    \caption[Đánh đổi khi mở rộng ngữ cảnh truy xuất theo đồ thị]{Đánh đổi giữa truy xuất từ khóa cục bộ (a) và mở rộng 2-hop trên đồ thị phụ thuộc (b) đối với khả năng phát hiện lỗi lan truyền và báo động giả. \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
     \label{fig:ch1-tradeoff}
 \end{figure}
 
@@ -74,7 +74,7 @@ Mục này xác lập mục tiêu tổng quát, năm mục tiêu cụ thể, nă
 \subsubsection{Mục tiêu tổng quát}
 \label{sec:ch1-muc-tieu-chung}
 
-Mục tiêu tổng quát của đề tài là nghiên cứu, đề xuất và kiểm chứng một giải pháp AIOps khép kín trên hệ thống microservice gồm ba khối liên kết chặt chẽ: phương pháp thẩm định cảnh báo hiệu chỉnh theo bằng chứng đa phương thức (\CTAV{}) nhằm giữ khả năng phát hiện sự cố lan truyền mà không làm tăng báo động giả trong cùng ngân sách gọi \term{LLM}{LLM}; tác tử phân tích nguyên nhân gốc (\term{RCA}{RCA}) gom các cảnh báo đã xác nhận, truy ngược đồ thị phụ thuộc để định vị dịch vụ khởi phát và sinh báo cáo chẩn đoán có cấu trúc; cùng nền tảng thực nghiệm thống nhất có bộ nhớ đệm định danh và giao diện trực quan hóa tái lập được.
+Mục tiêu tổng quát của đề tài là nghiên cứu, đề xuất và kiểm chứng một giải pháp AIOps khép kín phục vụ thẩm định cảnh báo và chẩn đoán sự cố trên hệ thống dịch vụ phân tán (trọng tâm là kiến trúc microservice, mô hình dịch vụ phân tán tiêu biểu hiện nay) gồm ba khối liên kết chặt chẽ: phương pháp thẩm định cảnh báo hiệu chỉnh theo bằng chứng đa phương thức (\CTAV{}) nhằm giữ khả năng phát hiện sự cố lan truyền mà không làm tăng báo động giả trong cùng ngân sách gọi \term{LLM}{LLM}; khâu chẩn đoán sự cố do tác tử phân tích nguyên nhân gốc (\term{RCA}{RCA}) đảm nhận qua ba bước gom cụm cảnh báo đã xác nhận, truy ngược đồ thị phụ thuộc để định vị dịch vụ khởi phát và sinh báo cáo chẩn đoán có cấu trúc; cùng nền tảng thực nghiệm thống nhất có bộ nhớ đệm định danh và giao diện trực quan hóa tái lập được.
 
 \subsubsection{Mục tiêu cụ thể}
 \label{sec:ch1-muc-tieu-cu-the}
@@ -144,7 +144,7 @@ Tương ứng với năm mục tiêu cụ thể ở Mục~\ref{sec:ch1-muc-tieu-
     \item \textbf{Giao thức đánh giá chống rò rỉ và đăng ký giả thuyết trước:} Xây dựng quy trình chia dữ liệu Nezha theo từng đợt tiêm lỗi kèm vùng đệm thời gian, chấm chỉ số chính trên tập \term{TelemetryWindow}{cửa sổ có telemetry}, lưu đệm toàn bộ lời gọi \term{LLM}{LLM} theo mã băm và khóa cứng sáu giả thuyết \hyp{H0}--\hyp{H5} trước khi chạy tập \splitname{test} đúng một lần. Giao thức này tái lập hiện tượng đánh đổi của truy xuất đồ thị trên tập kiểm thử độc lập và bảo đảm mọi kết quả, kể cả kết quả âm khi chuyển sang dữ liệu ngoài tập tinh chỉnh, đều được báo cáo trung thực.
     \item \textbf{Làm rõ cơ chế \term{ConfirmationBias}{thiên lệch xác nhận} của bộ thẩm định \term{LLM}{LLM}:} Thông qua thí nghiệm can thiệp có kiểm soát vào ngữ cảnh truy xuất, đề tài chứng minh báo động giả không bắt nguồn từ nhiễu của các service lân cận như giả định ban đầu, mà do bộ thẩm định quá nhạy với các vết thực thi (trace) của chính service phát cảnh báo nằm sát thời điểm cảnh báo. Phát hiện này chuyển hướng thiết kế từ lọc khoảng cách đồ thị sang kiểm định tính bất thường định lượng của bằng chứng cục bộ.
     \item \textbf{Phương pháp \CTAV{} và kiểm chứng loại trừ có bằng chứng:} Đề xuất không gian thiết kế gồm truy xuất lai \term{BM25}{BM25}--topology (\comp{C1}), ngưỡng tin cậy bất đối xứng theo nguồn bằng chứng (\comp{C2}), neo bằng chứng bất thường tại service phát cảnh báo theo ngưỡng nền của tập phát triển (\comp{C3}), định tuyến hai tầng thích nghi (\comp{C4}) và cổng cứu cảnh báo \term{RescueScore}{Rescue Score} (\comp{C5}). Kiểm định loại trừ cho thấy cấu hình tinh gọn giữ \comp{C1} kết hợp \comp{C3} loại bỏ khoảng chín phần mười số báo động giả của truy xuất topology trên cả tập tinh chỉnh lẫn tập kiểm thử, trong khi \comp{C2} và \comp{C4} được loại bỏ có cơ sở và \comp{C5} không mang lại mức tăng thu hồi đáng kể; đồng thời phân tích chỉ rõ hiện tượng mất độ phủ trên các service thiếu ngưỡng nền tĩnh để mở ra hướng cải tiến bằng ngưỡng trượt trực tuyến.
-    \item \textbf{Tác tử \term{RCA}{RCA} và platform trình diễn tái lập từ \textit{cache}:} Xây dựng tác tử gom cảnh báo theo thời gian--topology, bỏ phiếu lan truyền ngược một bước và sinh báo cáo chẩn đoán JSON qua bộ kiểm duyệt năm quy tắc, tích hợp cùng cơ sở dữ liệu ClickHouse/PostgreSQL, API chỉ đọc và dashboard năm màn hình chạy hoàn toàn ngoại tuyến từ \textit{cache}, đồng thời phân tích toàn diện giới hạn độ phủ cảnh báo đầu vào đối với bài toán định vị service gốc.
+    \item \textbf{Tác tử \term{RCA}{RCA} và platform trình diễn tái lập từ \textit{cache}:} Xây dựng tác tử gom cảnh báo theo thời gian--topology, bỏ phiếu lan truyền ngược một bước và sinh báo cáo chẩn đoán JSON qua bộ kiểm duyệt năm quy tắc, tích hợp cùng cơ sở dữ liệu ClickHouse/PostgreSQL, API chỉ đọc và dashboard bảy màn hình (năm nhóm chức năng) chạy hoàn toàn ngoại tuyến từ \textit{cache}, đồng thời phân tích toàn diện giới hạn độ phủ cảnh báo đầu vào đối với bài toán định vị service gốc.
 \end{enumerate}
 
 \subsection{Đối tượng và phạm vi nghiên cứu}
@@ -155,7 +155,7 @@ Mục này xác định rõ ba nhóm đối tượng nghiên cứu và các gi�
 \subsubsection{Đối tượng nghiên cứu}
 \label{subsubsec:research_objects}
 
-Đề tài tập trung vào ba đối tượng trong chuỗi giám sát và chẩn đoán sự cố tự động trên microservice:
+Đề tài tập trung vào ba đối tượng trong chuỗi thẩm định cảnh báo và chẩn đoán sự cố tự động trên hệ thống dịch vụ phân tán (cụ thể ở lớp kiến trúc microservice):
 \begin{itemize}[label=--]
     \item \textbf{Dữ liệu quan sát đa phương thức và đồ thị phụ thuộc:} cửa sổ metric, log, trace và đồ thị gọi dịch vụ dựng từ trace.
     \item \textbf{Phương pháp thẩm định cảnh báo:} truy xuất lai theo từ vựng--topology, bộ thẩm định \term{LLM}{LLM} có cấu trúc và chính sách neo bằng chứng tại dịch vụ phát cảnh báo.
@@ -167,12 +167,7 @@ Mục này xác định rõ ba nhóm đối tượng nghiên cứu và các gi�
 
 Phạm vi của đề tài được giới hạn ở ba khía cạnh:
 \begin{itemize}[label=--]
-    \item \textbf{Dữ liệu và môi trường:} một bộ dữ liệu công khai là Nezha~\cite{nezha}, thu từ hai hệ microservice
-mẫu (OnlineBoutique, TrainTicket) với năm loại lỗi tiêm có chủ đích (độ trễ mạng, tranh chấp CPU,
-tiêu thụ CPU, ngoại lệ, giá trị trả về sai). Dữ liệu được chia theo từng đợt tiêm lỗi để chống
-rò rỉ; chỉ số chính tính trên các \term{TelemetryWindow}{cửa sổ có telemetry}. Hệ thống chạy bằng cách phát lại dữ liệu
-và đọc lại từ \textit{cache}, không triển khai trên hạ tầng production và chưa kiểm chứng trên
-bộ dữ liệu khác.
+    \item \textbf{Dữ liệu và môi trường:} lớp hệ thống dịch vụ phân tán được khảo sát thông qua kiến trúc microservice trên một bộ dữ liệu công khai là Nezha~\cite{nezha}, thu từ hai hệ microservice mẫu (OnlineBoutique, TrainTicket) với năm loại lỗi tiêm có chủ đích (độ trễ mạng, tranh chấp CPU, tiêu thụ CPU, ngoại lệ, giá trị trả về sai). Dữ liệu được chia theo từng đợt tiêm lỗi để chống rò rỉ; chỉ số chính tính trên các \term{TelemetryWindow}{cửa sổ có telemetry}. Hệ thống chạy bằng cách phát lại dữ liệu và đọc lại từ \textit{cache}, không triển khai trên hạ tầng production và chưa kiểm chứng trên bộ dữ liệu khác.
 
     \item \textbf{Mô hình:} bộ phát hiện bất thường cố định là \term{IF}{Isolation Forest}. Judge và bộ tóm tắt
     sự cố dùng một \term{LLM}{LLM} duy nhất qua API (\texttt{gemini-2.5-flash}~\cite{google2026gemini}, temperature bằng 0); đề tài không
@@ -208,4 +203,4 @@ Giả thuyết ban đầu cho rằng bằng chứng từ các dịch vụ lân c
 \subsection{Cấu trúc báo cáo}
 \label{sec:ch1-cau-truc}
 
-Phần còn lại của báo cáo được tổ chức thành tám chương cùng phần phụ lục theo đúng mạch giải quyết bài toán. Chương~\ref{ch:nen-tang} trình bày các kiến thức lý thuyết và công nghệ nền tảng từ dữ liệu quan sát đa phương thức, phát hiện bất thường, truy xuất ngữ cảnh đồ thị, cơ chế \emph{LLM-as-a-Judge}, phân tích nguyên nhân gốc đến khung kiểm định thống kê. Chương~\ref{ch:cong-trinh-lien-quan} khảo sát các nghiên cứu học thuật và các hệ thống AIOps thương mại lẫn mã nguồn mở hiện có, qua đó xác định bốn khoảng trống nghiên cứu. Chương~\ref{ch:de-xuat} mô tả chi tiết thiết kế của \CTAV{} (cùng các thành phần đã kiểm chứng và loại bỏ), tác tử \term{RCA}{RCA} và kiến trúc hiện thực hóa hệ thống. Chương~\ref{ch:thuc-nghiem} trình bày quy trình thực nghiệm ba lớp và kết quả kiểm định sáu giả thuyết đăng ký trước \hyp{H0}--\hyp{H5}. Chương~\ref{ch:platform} mô tả platform trình diễn năm màn hình chạy ngoại tuyến hoàn toàn từ \textit{cache} và kịch bản demo năm phút. Chương~\ref{ch:thao-luan} thảo luận ý nghĩa cơ chế của kết quả, rà soát các mối đe dọa tính hợp lệ và phân tích chi tiết các ca sai của \CTAV{} cùng tác tử \term{RCA}{RCA}. Chương~\ref{ch:tong-ket} tổng kết câu trả lời cho năm câu hỏi nghiên cứu \rqref{RQ1}--\rqref{RQ5}, hệ thống hóa các hạn chế và đề xuất hướng phát triển tương ứng. Cuối cùng, Chương~\ref{ch:cong-bo} trình bày bài báo khoa học đã được chấp nhận công bố từ đề tài cùng mối quan hệ giữa bài báo với luận văn, tiếp theo là mục Kế hoạch thực hiện phần còn lại trước đợt bảo vệ và các phụ lục kỹ thuật.
+Phần còn lại của báo cáo được tổ chức thành tám chương cùng phần phụ lục theo đúng mạch giải quyết bài toán. Chương~\ref{ch:nen-tang} trình bày các kiến thức lý thuyết và công nghệ nền tảng từ dữ liệu quan sát đa phương thức, phát hiện bất thường, truy xuất ngữ cảnh đồ thị, cơ chế \emph{LLM-as-a-Judge}, phân tích nguyên nhân gốc đến khung kiểm định thống kê. Chương~\ref{ch:cong-trinh-lien-quan} khảo sát các nghiên cứu học thuật và các hệ thống AIOps thương mại lẫn mã nguồn mở hiện có, qua đó xác định bốn khoảng trống nghiên cứu. Chương~\ref{ch:de-xuat} mô tả chi tiết thiết kế của \CTAV{} (cùng các thành phần đã kiểm chứng và loại bỏ), tác tử \term{RCA}{RCA} và kiến trúc hiện thực hóa hệ thống. Chương~\ref{ch:thuc-nghiem} trình bày quy trình thực nghiệm ba lớp và kết quả kiểm định sáu giả thuyết đăng ký trước \hyp{H0}--\hyp{H5}. Chương~\ref{ch:platform} mô tả platform trình diễn bảy màn hình chạy ngoại tuyến hoàn toàn từ \textit{cache} và kịch bản demo năm phút. Chương~\ref{ch:thao-luan} thảo luận ý nghĩa cơ chế của kết quả, rà soát các mối đe dọa tính hợp lệ và phân tích chi tiết các ca sai của \CTAV{} cùng tác tử \term{RCA}{RCA}. Chương~\ref{ch:tong-ket} tổng kết câu trả lời cho năm câu hỏi nghiên cứu \rqref{RQ1}--\rqref{RQ5}, hệ thống hóa các hạn chế và đề xuất hướng phát triển tương ứng. Cuối cùng, Chương~\ref{ch:cong-bo} trình bày bài báo khoa học đã được chấp nhận công bố từ đề tài cùng mối quan hệ giữa bài báo với đề tài, tiếp theo là mục Kế hoạch thực hiện Đồ án tốt nghiệp và các phụ lục kỹ thuật.
