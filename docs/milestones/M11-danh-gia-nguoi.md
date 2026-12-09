@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | Ngày mở mốc | **2026-11-17** (QĐ-049) |
-| Ngày cập nhật bản nháp | 2026-11-22 (**M11-A, V35 (vá luật, `m8_context_precision_v2`) và V50 (AI chấm nháp, tác giả duyệt, `m11_diagnostic_quality_v1`) xong**) |
-| Hạn mục tiêu | 2027-01-17 |
-| Kết luận | **ĐẠT phần kỹ thuật — chờ commit và đóng mốc.** V50 đã chấm 30/30 sự cố (AI `deepseek-flash` chấm nháp trên bảng mù, tác giả rà soát và sửa 9 dòng trước khi mở khoá), tổng hợp ở `eval/results/m11_diagnostic_quality_v1`; V35 vá luật đọc lỗi trong `content`, chấm lại ở `eval/results/m8_context_precision_v2`; số đã điền vào nháp Chương 7 và LaTeX §5.8.6, §7.3, §7.4.4, §7.5. |
-| Commit | *(M11-A đã tách commit riêng theo QĐ-050; hash đóng mốc bổ sung ở M11-B)* |
-| Quyết định liên quan | QĐ-037, QĐ-049, **QĐ-050** (M11-A) |
+| Ngày đóng mốc | **2026-12-09** (kỹ thuật xong 2026-11-22, chốt sổ ở QĐ-052) |
+| Hạn mục tiêu | 2027-01-17 (sớm 39 ngày) |
+| Kết luận | **QUA (đã đóng 2026-12-09, QĐ-052).** V50 đã chấm 30/30 sự cố (AI `deepseek-flash` chấm nháp trên bảng mù, tác giả rà soát và sửa 9 dòng trước khi mở khoá), tổng hợp ở `eval/results/m11_diagnostic_quality_v1`; V35 vá luật đọc lỗi trong `content`, chấm lại ở `eval/results/m8_context_precision_v2`; số đã điền đầy đủ vào Chương 5–7 và bản PDF nộp Thực tập 2 (`77ab9da`). |
+| Commit | `7052a5b` (M11-B: V50 + V35), `77ab9da` (đồng bộ bản nộp cuối Thực tập 2) |
+| Quyết định liên quan | QĐ-037, QĐ-049, **QĐ-050** (M11-A), **QĐ-051** (V50 + V35), **QĐ-052** (đóng M11–M12, mở GĐ3) |
 
 ---
 
@@ -86,8 +86,8 @@ Giới hạn (đã ghi ở §5.8.6 và §7.3): nhãn do quy tắc, không do ng�
 | # | Vấn đề | Phương án | Khuyến nghị | Chặn mốc sau? |
 |---|---|---|---|---|
 | **V50** | Chấm mù chất lượng báo cáo chẩn đoán trong `eval/manual/diagnostic_quality.csv` | **Đã giải quyết 2026-11-22:** AI chấm nháp 30/30 dòng, tác giả duyệt đề xuất sửa 10 dòng trước khi mở khoá (QĐ-051) | Luận văn ghi: *"AI chấm nháp trên bảng mù, tác giả rà soát và hiệu chỉnh trước khi mở khóa đối chiếu"*; không báo Cohen's κ; mở rộng khai báo AI trong Lời cam đoan | Không |
-| **V51** | Cách lấy mẫu `30` trong `38` sự cố của `rca_final_test_v1` *(agent tự quyết, chờ người dùng xác nhận)* | **(a)** Lấy mẫu ngẫu nhiên đơn giản không hoàn lại (`seed = 42`) trên toàn bộ 38 sự cố (15 dòng đầu: `6 labelled / 7 no_fault / 2 ambiguous`; cả 30: `15 / 13 / 2`); **(b)** Phân tầng tỉ lệ theo `status` (khi đó 15 dòng đầu không còn tự động giữ phân tầng nếu cắt ngang không chia lô) | **(a)** — giữ đúng tỉ lệ tự nhiên trên `test` và đảm bảo cắt ở `n = 15` hay `n = 30` đều không thiên lệch | Không |
-| **V52** | Chụp lại Hình 6.2–6.4 sau cập nhật giao diện `538f8cc` | **(a)** Chụp lại hình khi tổng duyệt demo lần 2 ở M12; **(b)** Làm ngay ở M11-B | **(a)** cho M12 (hoặc làm luôn khi chạy Docker chụp ảnh nếu tiện) | Không chặn M11; cần trước M12 |
+| **V51** | Cách lấy mẫu `30` trong `38` sự cố của `rca_final_test_v1` | **Đã chốt (a) (QĐ-052):** giữ SRS không hoàn lại (`seed = 42`, 15 dòng đầu `6/7/2`, đủ 30 `15/13/2`) đã dùng trong bản nộp `77ab9da` | — | Không |
+| **V52** | Chụp lại ảnh giao diện Chương 6 sau cập nhật UI | **Đã hoàn tất (`986491b`, `77ab9da`):** Chương 6 đã cập nhật theo giao diện ops-console mới và biên dịch vào `Internship2_HK262.pdf` | — | Không |
 
 ---
 

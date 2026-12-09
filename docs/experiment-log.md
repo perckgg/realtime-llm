@@ -2495,3 +2495,26 @@ Nội dung QĐ-047 gốc không sửa. Sau review M10-C (`55228a7`), thực hi�
 **Kiểm chứng:** thêm `tests/test_m8_context_precision.py` (19 test: quy tắc nhãn, ba chính sách `?`, micro/macro, bootstrap tất định, từ chối ghi đè, kiểm tra rank ngoài `top_k`). Máy này `py` **chưa cài `pytest`/`ruff`/`mypy`** (chỉ có `pip`), nên 19 test được chạy qua một shim tối giản và đều qua (`19 passed, 0 failed`); cần chạy lại `py -m pytest tests/test_m8_context_precision.py -q` trên môi trường có dev deps trước khi commit.
 
 **Việc còn lại của V50:** người dùng duyệt `eval/manual/diagnostic_quality.ai_scores.csv` (sửa trực tiếp hoặc trả lời trong chat) → chép sang `diagnostic_quality.csv` → chạy `py scripts/m11_score_diagnostic_quality.py --graded eval/manual/diagnostic_quality.csv --key eval/manual/diagnostic_quality.key.csv --out eval/results/m11_diagnostic_quality_v1` → điền §7.4.4 và đóng M11.
+
+---
+
+## QĐ-052 — Khóa sổ GĐ2 (`gd2-final`), đóng M11–M12, đồng bộ lộ trình GĐ3 và mở Pha 1 / M13 (`G-parity`) (2026-12-09)
+
+**Bối cảnh:** Commit `77ab9da` (2026-12-06) đã hoàn tất quyển báo cáo Thực tập 2 (`docs/drafts/Internship2_HK262/finalver/Internship2_HK262.pdf`, `main.pdf`) cùng Chương 6 giao diện ops-console và phần `KeHoach_ThucHien.tex` chốt lộ trình Đồ án tốt nghiệp (GĐ3). Phiên này thực hiện khóa sổ GĐ2 và đồng bộ toàn bộ tài liệu quản trị mốc trước khi bắt đầu code GĐ3 (`0` lần gọi API LLM, `0,0000` USD).
+
+**Các quyết định & thao tác đã thực hiện:**
+1. **Đóng băng bản nộp GĐ2 & tách nhánh GĐ3:**
+   - Gắn annotated git tag **`gd2-final`** tại commit `77ab9da` trên `main` để bảo toàn 100% trạng thái nộp/bảo vệ Thực tập 2 (parity `26/26`, `38/38`, `114/114`, fingerprint `b0c54fa68ef65535`, chế độ `DEMO_OFFLINE=1` và static GitHub Pages).
+   - Tạo và chuyển sang nhánh **`phase3/m13-parity`** cho công việc Pha 1 / T1 GĐ3, không ghi đè `main` trước khi qua cổng `G-parity`.
+2. **Đóng chính thức M11 và M12:**
+   - Cập nhật `docs/milestones/M11-danh-gia-nguoi.md` sang kết luận **QUA** (V50 30/30 đã được tác giả rà soát & sửa 9 dòng trước khi mở khoá ở `7052a5b`; V35 vá luật `m8_context_precision_v2`; V51 chốt (a) SRS `seed = 42`; V52 hoàn tất ở `986491b`/`77ab9da`).
+   - Lập báo cáo đủ 4 phần `docs/milestones/M12-dong-goi-gd2.md` (**QUA**), cập nhật `docs/milestones/README.md` và bảng §1 trong `docs/Final_Thesis_Phase2/04-implementation-roadmap.md`. Tổng duyệt demo lần 2 & slide bảo vệ GĐ2 chạy trực tiếp từ tag `gd2-final` khi vào tuần bảo vệ.
+3. **Đồng bộ lộ trình GĐ3 (`docs/phase3/01-lo-trinh-gd3.md`) theo `KeHoach_ThucHien.tex` (`77ab9da`):**
+   - Testbed mới: chuyển từ bản nháp Online Boutique sang **OpenTelemetry Demo (Astronomy Shop)** (feature flags + chaos có seed, tạo lệch service & biến thiên tải có chủ đích, đệm `600 s`, niêm phong `test` bằng SHA-256).
+   - `RQ6/H6`: `C3-Online` trượt `60` phút chống nhiễm bẩn nền (cập nhật chọn lọc / Median–MAD) + dự phòng phân cấp `service–operation → service` + đa span/`WARN` + **anomaly-aware reranking** đẩy span vượt ngưỡng vào top-6 trước judge.
+   - `RQ8/H8`: **Pre-LLM Evidence Gate hai tín hiệu song song** (trace vượt ngưỡng nền trượt **hoặc** log `ERROR`/`WARN`/ngoại lệ), bảo toàn Recall lỗi log thuần.
+   - `RQ9/H9`: nâng cấp tác tử RCA 3 hướng (lan truyền ngược đa bước có hệ số suy giảm trên đồ thị động; cộng điểm bất thường trace của service lân cận chưa phát cảnh báo; chuẩn hóa prompt/luật bỏ thiên lệch `cpu_contention`), kết hợp **chấm mù hai người độc lập (Cohen's κ)** và Dashboard SSE song song chế độ ngoại tuyến.
+   - Cấu trúc 5 Pha (T1–T20) ánh xạ vào M13–M22 với 5 cổng nghiệm thu bắt buộc: **`G-parity`**, **`G-data`**, **`G-stream`**, **`G-reg`**, **`G-test2`**; tách rõ **Phạm vi cốt lõi** (H6–H9, 1 LLM cố định + detector metric cố định) và **Phạm vi mở rộng tùy chọn** (LLM thứ 2, detector trace/log, local LLM, tải phức hợp).
+4. **Mở mốc M13 (Pha 1 / T1 — `G-parity`, 0 USD API):**
+   - Chuyển `docs/CURRENT-MILESTONE.md` sang **M13** với 7 việc trả nợ kỹ thuật theo `docs/review-2026-11-22-codebase.md` + đóng gói `pyproject.toml` (`core-v1.0.0`) + cổng chặn parity GĐ2 100%.
+   - Danh sách mở cần chốt trước các mốc sau (`P1–P6`): lịch `T0` (`P1`), đo phần cứng chạy OTel Demo Astronomy Shop trước M14 (`P2`), LLM 2 mở rộng (`P3`), duyệt khung ngân sách API `18–30 USD` trước M16 (`P4`), phản hồi GVHD sau bảo vệ GĐ2 (`P5`), và người chấm mù thứ 2 cho T15–T16 (`P6`).

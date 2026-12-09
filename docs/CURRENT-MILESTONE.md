@@ -6,7 +6,7 @@
 
 ---
 
-## Trạng thái — 2026-11-17
+## Trạng thái — 2026-12-09 (GĐ2 đã đóng băng tại tag `gd2-final`; mở GĐ3 Pha 1 / M13)
 
 | Mốc | Trạng thái | Báo cáo / quyết định |
 |---|---|---|
@@ -21,7 +21,9 @@
 | M8 | **QUA (đóng 2026-11-16; người dùng đã xem báo cáo, V36 (a) — QĐ-039; M8: xong phần API)** — hoàn tất 2026-11-16 (21.094 gọi mới, 0 lỗi, 15,85 USD theo token): **H0 đạt, H2 không đạt** (do 61% fault rơi vào 32 service thiếu ngưỡng `dev`; đối chứng `C3-trượt` đạt F1 0,120), **H3 & H4 đạt** | `docs/milestones/M8-g-test.md`; QĐ-034..039 |
 | M9 | **QUA — H5 không được chấp nhận** (đóng 2026-11-17, người dùng đã xem — QĐ-043): `test` Hit@1 = Hit@3 = 0,471 = baseline, ΔHit@1 = 0, 0 lỗi cascade; `val` ARR `network_delay` 0,25 < 0,30; 0,2772 USD theo token | `docs/milestones/M9-rca.md`; QĐ-037, QĐ-039..043 |
 | M10 | **QUA** (đóng 2026-11-17, người dùng đã xem — QĐ-049): platform end-to-end, API 7 endpoint, dashboard tiếng Anh 4 màn hình, `DEMO_OFFLINE=1` (`0` gọi API / `0,0000` USD), parity `val` 26/26 & `test` 38/38 & độ nhạy 114/114, `ch6-demo-platform.md` + 5 ảnh chụp, `253` pytest qua | `docs/milestones/M10-platform.md`; QĐ-045..049 |
-| M11 | **Đang làm** (mở 2026-11-17; **M11-A xong 2026-11-19**; **V35 xong 2026-11-22**; **V50 có bản nháp AI 30/30 dòng, chờ người dùng duyệt**) | QĐ-049, **QĐ-050**, **QĐ-051**; bản nháp `docs/milestones/M11-danh-gia-nguoi.md` |
+| M11 | **QUA** (kỹ thuật xong 2026-11-22, đóng sổ 2026-12-09 — QĐ-052): V50 chấm mù 30/30 (`m11_diagnostic_quality_v1`, AI chấm nháp + tác giả duyệt sửa 9 dòng), V35 vá luật `m8_context_precision_v2` (C1 `0,0867` vs BM25 `0,0133`), phân tích trọn bộ 64 FP / 332 FN & ca RCA sai (`m11_error_analysis_test_v1`); `0` USD API | `docs/milestones/M11-danh-gia-nguoi.md`; QĐ-050..052 |
+| M12 | **QUA** (đóng 2026-12-09 — QĐ-052): hoàn tất quyển báo cáo Thực tập 2 (`Internship2_HK262.pdf`, `77ab9da`), ops-console + GitHub Pages static mode, rà codebase, đóng băng GĐ2 tại tag **`gd2-final`** (`77ab9da`); `0` USD API | `docs/milestones/M12-dong-goi-gd2.md`; **QĐ-052** |
+| **M13** | **Đang làm** (mở 2026-12-09 — **GĐ3 Pha 1 / T1: `G-parity`**, nhánh `phase3/m13-parity`) | **QĐ-052**; `docs/phase3/01-lo-trinh-gd3.md` |
 
 M10 tóm tắt (QĐ-045..049): `services/rca_agent/pipeline.py` nạp ClickHouse/PostgreSQL và đối chiếu parity 100% với M9 (`pipeline_val_v2`: 26/26, `5.764,165 ms`; `pipeline_test_v2`: 38/38, `4.242,424 ms`, dấu vân tay `b0c54fa68ef65535`; V48 `(b')+(a')` `pipeline_sens_test_v1`: 114/114, `10.646,898 ms`), chế độ `DEMO_OFFLINE=1` xoá khoá API và đọc 100% từ cache. API FastAPI chỉ đọc 7 endpoint (`services/api/`), giao diện React/Vite 4 màn hình chuyển ngữ 100% tiếng Anh (bảng tĩnh `experiment_table.json` kiểm khớp Chương 5), chọn ca demo xác định `seed=42` (`demo_cases.json`), kiểm trình duyệt thật 5 bước (`0` lỗi console, `0` kết nối ngoài `localhost`) kèm 5 ảnh (`docs/drafts/figures/m10-*.png`), nháp Chương 6 (`docs/drafts/ch6-demo-platform.md`), tóm tắt GVHD (`2026-11-17-mail-gvhd-platform.md`), `253` pytest qua (`0` skipped). `0` USD chi phí API mới.
 
@@ -64,56 +66,41 @@ chững lại từ 67% và tác động cả recall. Không chọn đặc trưng
 
 ---
 
-## Mốc hiện tại: M11 — Đánh giá bằng người + phân tích lỗi
-## Mở 2026-11-17 (QĐ-049)
+## Mốc hiện tại: M13 (GĐ3 — Pha 1 / T1) — Khởi động GĐ3, trả nợ kỹ thuật & đóng gói lõi (`G-parity`)
+## Mở 2026-12-09 (QĐ-052)
 
-Prompt **P5** ở `docs/prompts/M8-M12-prompts.md`. Đọc thêm: `docs/Final_Thesis_Phase2/02-data-and-experiment-protocol.md` §4.4;
-báo cáo M8 (`docs/milestones/M8-g-test.md`) phần độ lệch detector; báo cáo M9 (`docs/milestones/M9-rca.md`);
-báo cáo M10 (`docs/milestones/M10-platform.md`, gồm danh sách lỗi demo còn lại). M11 dùng **QĐ-050..052**, **V50..V52**.
-Vùng file: `eval/manual/diagnostic_quality*`, `scripts/m11_*`, `docs/milestones/M11-*`, `docs/drafts/ch7-phan-tich-ca-sai.md`.
+**Nhánh làm việc:** `phase3/m13-parity` (tách từ tag đóng băng GĐ2 **`gd2-final`** tại commit `77ab9da`; giữ nguyên `main` cho tới khi qua cổng `G-parity` và sẵn sàng gộp).
+**Tài liệu đọc trước khi code M13:** `docs/phase3/01-lo-trinh-gd3.md` (đã đồng bộ với `KeHoach_ThucHien.tex`), `docs/review-2026-11-22-codebase.md` (danh sách nợ kỹ thuật), `docs/phase3/03-ke-hoach-ranh-gioi-luan-van-va-mvp.md`.
+**Không được vi phạm:** 0 sửa `eval/results/` đã khóa của GĐ2; 0 thay đổi chữ ký 4 Protocol lõi; 0 gọi API LLM (`0` USD); **cổng chặn `G-parity` phải khớp 100% GĐ2**.
 
-### Việc
+### Việc (Pha 1 / T1 — `01-lo-trinh-gd3.md` §M13)
 
-| Mục tiêu / Việc (`04` §M11 & `P5`) | Đầu ra | Trạng thái |
+| Mục tiêu / Việc | Đầu ra | Trạng thái |
 |---|---|---|
-| 1. `scripts/m11_sample_incidents.py`: lấy 30 incident `test` (`rca_final_test_v1`, `seed = 42`), xáo thứ tự sao cho 15 dòng đầu tự nó là mẫu ngẫu nhiên hợp lệ; xuất bảng chấm mù 3 tiêu chí theo `02` §4.4 + hướng dẫn chấm ≤ 1 trang (tách nhãn `root_cause` ra file riêng) | `eval/manual/diagnostic_quality.csv`, `.key.csv`, `README-diagnostic-quality.md` | **Đã làm (2026-11-19)** |
-| 2. Dừng báo người dùng chấm (tối thiểu 15 dòng đầu; song song làm việc 3) | Điểm người chấm (+ người thứ 2 trên 20% nếu có) | **Chờ người dùng chấm (`V50`)** |
-| 3. Phân tích ca sai trên `test` (chỉ mô tả, không đổi tham số): phân loại 64 FP còn lại & FN của CTAV (theo service, loại bằng chứng, có/không ngưỡng nền `dev`, verdict C1 gốc, độ lệch detector từ M8) và toàn bộ ca RCA sai kèm số đếm + `window_id` / `incident_id` | `scripts/m11_error_analysis.py` → `eval/results/m11_error_analysis_test_v1/`, `docs/drafts/ch7-phan-tich-ca-sai.md` | **Đã làm (2026-11-19)** |
-| 4. Tổng hợp kết quả chấm chất lượng báo cáo (CI bootstrap + độ đồng thuận nếu có, chỉ báo `n` thực chấm) | `scripts/m11_score_diagnostic_quality.py` (đã test logic; chờ CSV đã chấm) | **Đã có script; chờ CSV chấm (`V50`)** |
-| 5. Tổng duyệt demo lần 1 theo `08` §6, rà lại 3 lỗi mức thấp/thẩm mỹ từ M10-D | `docs/milestones/M11-danh-gia-nguoi.md` §1 (kèm kết quả rà `2af9480`, `538f8cc`) | **Đã làm (2026-11-19)** |
+| 1. Khóa sổ GĐ2 (`gd2-final` @ `77ab9da`), đóng M11–M12, đồng bộ `01-lo-trinh-gd3.md` theo `KeHoach_ThucHien.tex`, mở M13 (`QĐ-052`) | `M11`, `M12`, `01-lo-trinh-gd3.md`, `CURRENT-MILESTONE.md`, `experiment-log.md` | **Đã làm (2026-12-09)** |
+| 2. Sửa bug điểm infeasible ở `eval/harness/rescue.py:186-211` (chỉ dựng `entry` cho điểm feasible) | Code sửa + unit test tái hiện điểm infeasible | Chưa làm |
+| 3. Thắt validation model ở `services/judge/registry.py` về đúng model đăng ký; bắt lỗi JSON ở `services/judge/backends.py:263` (trả về `manual_review` thay vì crash) | Code sửa + unit test | Chưa làm |
+| 4. Gỡ hardcode tham số (`services/api/readers.py`, `eval/harness/h1.py:318`, kiểm rà default trong `__init__` của detector/retrieval) → đọc từ config làm nguồn sự thật duy nhất | Config + code sạch hardcode | Chưa làm |
+| 5. Đồng bộ CLI `eval/__main__.py` (`ablation` vs `AGENTS.md`); xoá dead code `cross_modal` trong web types/tokens; thêm xử lý lỗi DB-down & `/health` cho `services/api/` | CLI & API sạch | Chưa làm |
+| 6. Đóng gói lõi (`packages/*`, `services/{retrieval,judge,rca_agent}`) thành package có phiên bản | `pyproject.toml` + tag **`core-v1.0.0`** | Chưa làm |
+| 7. **Kiểm cổng `G-parity`:** chạy full `pytest`, `mypy`, `ruff` và tái kiểm parity GĐ2 (`26/26`, `38/38`, `114/114`, fingerprint `b0c54fa68ef65535`) | Báo cáo `docs/milestones/M13-khoi-dong-gd3-parity.md` | Chưa làm |
 
-**DoD M11** (`04` / `P5`): có `eval/manual/diagnostic_quality.csv` đã chấm (`n ≥ 15`), `docs/milestones/M11-danh-gia-nguoi.md` đủ 4 phần, và `docs/drafts/ch7-phan-tich-ca-sai.md` (§7.3 mối đe doạ, §7.4 phân tích ca sai, và hạn chế cho §8.2.1, theo sườn cập nhật 2026-11-18). Hạn mục tiêu: `2027-01-17`.
+**DoD M13 (`G-parity`):** `pytest`, `mypy`, `ruff` xanh; parity GĐ2 khớp 100% (`26/26`, `38/38`, `114/114`, fingerprint `b0c54fa68ef65535`); gói lõi cài đặt & import được sạch (`core-v1.0.0`); `0` USD API; báo cáo `docs/milestones/M13-*.md` đủ 4 phần.
 
-**Ngân sách API M11:** `0` USD (chỉ đọc kết quả & chạy script offline; ngưỡng dừng `1 USD`).
+**Ngân sách API M13:** `0` USD (ngưỡng dừng `1 USD`; mọi kiểm tra đọc cache).
 
-**Rủi ro đã biết:** Người dùng cần **duyệt bản nháp chấm mù** `eval/manual/diagnostic_quality.ai_scores.csv` (30/30 dòng đã có điểm nháp của AI — QĐ-051) trước khi đóng M11; **V35 đã xong 2026-11-22** (C1 `0,0800` so với BM25 `0,0100`, Δ `+0,0700` `[+0,0300; +0,1167]`).
-
-### Vấn đề cần chốt
-
-*(Xem vấn đề từ trước và bảng dưới; **V50–V52** phát sinh ở M11-A.)*
+### Vấn đề cần chốt cho GĐ3 (`P1–P6`)
 
 | # | Vấn đề | Khuyến nghị | Chặn gì |
 |---|---|---|---|
-| **V50** | Chấm mù `eval/manual/diagnostic_quality.csv` (không mở `.key.csv` trước) | **(a)** tối thiểu 15 dòng đầu (`sample_no = 1..15`); **(b)** đủ 30 dòng; kèm người chấm 2 trên 20% đầu nếu có | **Chặn đóng M11** |
-| **V51** | Cách rút mẫu `30/38` incident bằng SRS không phân tầng (`seed = 42`) — agent tự quyết | **(a)** giữ nguyên (15 dòng đầu: `6 labelled / 7 no_fault / 2 ambiguous`, đủ 30: `15 / 13 / 2`) | Không |
-| **V52** | Chụp lại Hình 6.2–6.4 sau `538f8cc` (tổng duyệt demo lần 1) | Chụp ở tổng duyệt lần 2 (M12) | Không chặn M11 |
-| ~~V26~~ | Billing chưa đối chiếu | Đóng (QĐ-034): người dùng báo billing đã reset, số dư ≈ 1.000.000 đ | |
-| ~~V27~~ | Phạm vi chấm `test` | Người dùng chốt **toàn bộ candidate** 2026-11-14 (QĐ-034) | |
-| ~~V29~~ | Báo GVHD V28 (b), bỏ C2/C4, kết quả C5 | Người dùng đã gửi 2026-11-14 (QĐ-034) và chốt tự giải quyết phần GVHD (QĐ-037); không chặn | |
-| ~~V33~~ | δ của H2 | Người dùng chốt (a) δ = 0,05 (QĐ-034) | |
-| ~~V34~~ | Vai trò C5 ở M8 | Người dùng chốt (b) chỉ ablation H3 một điểm (QĐ-034) | |
-| ~~V30~~ | Nguồn ngưỡng nền cho C3 | Người dùng chốt (c) 2026-11-16 (QĐ-037): dựng cả hai, quy tắc chọn `dev` p90 (QĐ-031) ⇒ M6 **QUA** | |
-| ~~V35~~ | Chấm context precision thủ công 50 cửa sổ (`04` M8) | **Xong 2026-11-22 (QĐ-051):** nhãn do quy tắc ngưỡng cố định (`scripts/m8_context_precision_rule_label.py`), tổng hợp `scripts/m8_context_precision_score.py` → `eval/results/m8_context_precision_v1/`; C1 `0,0800` `[0,0367; 0,1300]` so với BM25 `0,0100` `[0,0000; 0,0267]`, Δ `+0,0700` `[+0,0300; +0,1167]`, 15 nhãn `?` | Không chặn bảng H0–H4 / M9 |
-| ~~V36~~ (chốt (a) 2026-11-16, QĐ-039) | Đầu vào cảnh báo cho H5 (RCA Agent) trên `test` ở M9-B: CTAV đóng băng chỉ phát 78 cảnh báo trên 10 service có ngưỡng `dev` (khuyết 11 service có fault) | Khuyến nghị **(a)** (báo cáo M8 §3): giữ chỉ số chính H5 trên 78 cảnh báo `ctav_final_test_v1` đúng cam kết `be2b985`, **kèm** dòng độ nhạy trên 438 cảnh báo của `c3_rolling_baseline` | Không chặn M9-A (`val`); chốt trước M9-B (`test`) |
-| ~~V40~~–~~V43~~ | M9-A, agent tự quyết: cascade = cảnh báo ở ≥ 2 service; `ambiguous` giữ nguyên văn `02` §4.3; `store.py` ở `services/rca_agent/`; ba file sửa ngoài vùng P2 | Giữ nguyên (QĐ-043) | |
-| ~~V44~~ | DoD ARR `network_delay` không đạt trên `val` | Người dùng cho sang M9-B 2026-11-17 (QĐ-042) | |
-| ~~V45~~ | **H5 không được chấp nhận** — cách trình bày trong luận văn | Người dùng chốt **(b) 2026-11-17 (QĐ-045):** báo đúng bảng kiểm định + dòng độ nhạy + nguyên nhân, nêu rõ nhánh B chỉ đạt phần gom cảnh báo và sinh báo cáo đúng lược đồ | |
-| ~~V46~~ | Đóng M9 | Người dùng chốt đóng 2026-11-17 (QĐ-043) | |
-| ~~V47~~–~~V49~~ | M10: vị trí `store.py`, ca demo cascade bước 4, service `web` | Người dùng chốt **2026-11-17 (QĐ-045):** V47 → (a), V48 → **(b') kèm (a')** *(chốt lại 2026-11-17 cho M10-D sau review M10-C)*, V49 → (a) | |
-| V3 | Q5: mốc bảo vệ tuần 2027-02-08 | | Không |
-| V4–V6 | File `legacy/` chưa commit; file rác gốc repo; câu "LLM không RAG thất bại" là số mock | | Không |
-
-Các vấn đề V16–V24 đã chốt: xem báo cáo M4 §3 và QĐ-022..027. V28: báo cáo M5 §3 và QĐ-029.
+| **P1** | Ngày bắt đầu `T0` (20 tuần) và mốc bảo vệ Đồ án tốt nghiệp theo lịch Khoa | Xác nhận để gắn ngày cụ thể vào `01-lo-trinh-gd3.md` | Không chặn M13 |
+| **P2** | Phần cứng chạy **OpenTelemetry Demo (Astronomy Shop)** + Redpanda + ClickHouse (~6–8 GB RAM riêng Docker) | Đo RAM/CPU/disk máy hiện tại ngay trước khi mở M14; cắt service UI thừa hoặc thuê VM ngắn hạn lúc thu dữ liệu | **Chặn M14 (`G-data`)** |
+| **P3** | Nhà cung cấp cho LLM thứ hai *(nhánh mở rộng M17)* | Chọn model cùng hạng giá với `gemini-2.5-flash` | Chỉ chặn M17 (mở rộng) |
+| **P4** | Ngân sách API GĐ3 dự kiến **18–30 USD** (chốt sau `G-data`) | Duyệt khung ngân sách và đặt spend cap AI Studio | Chặn từ Pha 3 (M16) |
+| **P5** | Phản hồi GVHD về kế hoạch GĐ3 (`KeHoach_ThucHien.tex`) | Ghi nhận sau buổi bảo vệ GĐ2 | Không chặn M13 |
+| **P6** | Người chấm mù thứ 2 độc lập cho T15–T16 (Cohen's κ) | Sắp xếp sớm từ Pha 2–3 | Chặn M21 |
+| ~~V50~~–~~V52~~ | Chấm mù M11, SRS `seed=42`, ảnh Ch6 | **Đã đóng cùng M11–M12 (QĐ-051, QĐ-052, `77ab9da`)** | |
+| V3 | Mốc bảo vệ GĐ2 (tuần 2027-02-08) — chạy demo từ tag `gd2-final` | Tổng duyệt demo lần 2 & slide trước ngày bảo vệ | Không chặn M13 |
 
 ---
 
@@ -132,9 +119,14 @@ suy từ một lần đối chiếu, giá trong code và số dư credit chưa �
 | M7 | Xong phần Rescue: 1.459 lần gọi, 1,03 USD **theo token** (`m7_rescue_val_c1_v1`) | 4 USD | 6 USD |
 | M8 | **Xong phần API** (`test` một lần, toàn bộ candidate — V27): **15,85 USD theo token** / 21.094 câu mới (`bm25` 8,87 + `c1_k0` 4,71 + `norag` 1,10 + `C5` 0,09 + `repeat` 1,08) | 18 USD | 20 USD (người dùng đã duyệt vượt ở QĐ-037) |
 | M9 | **Xong: 178 lần gọi, 0,2772 USD theo token** (`val` 0,0436 / 26; `test` đăng ký 0,0495 / 38; độ nhạy 0,1841 / 114 — QĐ-041, QĐ-042) | 1 USD | 2 USD |
-| M10–M12 | Demo offline từ cache; đánh giá bằng người | 0 | 1 USD |
-| Dự phòng | Chạy lại do lỗi pipeline / đổi prompt | 8 USD | — |
-| **Tổng còn phải chi (M9–M12 + dự phòng)** | | **≈ 9 USD** (riêng M9 ≈ 1 USD; người dùng báo ngày 2026-11-16 trước đợt chạy cuối còn ≈ 300k đ, đợt cuối chỉ tiêu thêm **1,29 USD theo token** ≈ 35–44k đ) | |
+| M10–M12 | Xong: demo offline từ cache; đánh giá bằng người; đóng gói GĐ2 (`0` USD API) | 0 | 1 USD |
+| **GĐ3: M13–M15** *(Pha 1–2)* | Không (`G-parity` & `G-stream` đọc cache) | `0` | `1 USD` |
+| **GĐ3: M16** *(Pha 3)* | Judge trên testbed OpenTelemetry Demo `dev`/`val` | `4–8 USD` | `10 USD` |
+| **GĐ3: M17** *(mở rộng)* | Judge 2 trên tập con `val` (chỉ khi đủ nguồn lực) | `2–4 USD` | `5 USD` |
+| **GĐ3: M19** *(Pha 4, `G-test2`)* | Testbed `test` niêm phong (+ judge 2 nếu giữ) | `6–12 USD` | `15 USD` |
+| **GĐ3: M20** *(Pha 4)* | Summarizer RCA nâng cấp | `< 1 USD` | `2 USD` |
+| Dự phòng GĐ3 | Chạy lại do lỗi pipeline | `5 USD` | — |
+| **Tổng dự kiến GĐ3 (chốt sau `G-data`)** | | **18–30 USD** *(Pha 1–2 = 0 USD)* | |
 
 **Đã tiêu (ước tính theo token, không phải billing; không gồm request lỗi, retry, request bị ngắt):**
 M4 ≈ 8,6 USD; M5 ≈ 9,48 USD / 6.988 lần gọi: 2026-10-29 ≈ 8,47 USD (`ref_flat` 1,77, `order_rev` 1,77,
@@ -155,6 +147,11 @@ M7 ≈ 1,03 USD / 1.459 lần gọi; **M8 (hoàn tất 2026-11-16) = 15,8464 USD
 5. Người dùng đặt spend cap ở AI Studio ≈ 40 USD làm chốt chặn cuối.
 
 ---
+
+## Ghi chú bàn giao — 2026-12-09 (khóa sổ GĐ2 tại `gd2-final`, mở GĐ3 Pha 1 / M13)
+
+**Trạng thái:** Đã kéo commit `77ab9da` (bản nộp cuối `Internship2_HK262.pdf`), gắn tag đóng băng **`gd2-final`** tại `77ab9da` và tạo nhánh **`phase3/m13-parity`** (giữ `main` nguyên trạng GĐ2). Hoàn tất đóng sổ **M11–M12** (`docs/milestones/M11-danh-gia-nguoi.md`, `M12-dong-goi-gd2.md`, `docs/milestones/README.md`, `04-implementation-roadmap.md` §1), đồng bộ `docs/phase3/01-lo-trinh-gd3.md` khớp 100% với `KeHoach_ThucHien.tex` (OpenTelemetry Demo Astronomy Shop, `C3-Online` chống nhiễm bẩn + anomaly-aware reranking, Pre-LLM Evidence Gate 2 tín hiệu, RCA đa bước + trace lân cận + bỏ thiên lệch `cpu_contention`, 5 pha / 5 cổng `G-parity..G-test2`, chấm mù 2 người Cohen's κ), ghi **QĐ-052** vào `docs/experiment-log.md`. `0` lần gọi LLM, `0,0000` USD API.
+**Việc đầu tiên phiên sau:** Thực hiện code **M13 (`G-parity`, 0 USD API)** trên nhánh `phase3/m13-parity` (việc 2–7 ở bảng trên: sửa `rescue.py:186-211`, thắt `registry.py` + `backends.py:263`, gỡ hardcode `readers.py`/`h1.py`/`__init__`, đồng bộ CLI `ablation` & bỏ `cross_modal`, đóng gói `pyproject.toml` + `core-v1.0.0`, kiểm parity GĐ2 `26/26`, `38/38`, `114/114` & `b0c54fa68ef65535`). Song song có thể đo RAM/CPU/disk máy để chốt **P2** trước M14.
 
 ## Ghi chú bàn giao — 2026-11-19 (M11-A xong, chờ người dùng chấm tay)
 
