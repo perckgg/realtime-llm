@@ -1,252 +1,196 @@
-# 01 — Lộ trình Giai đoạn 3 (Luận văn Thạc sĩ)
+# 01 — Lộ trình Giai đoạn 3 (Đồ án tốt nghiệp / Luận văn Thạc sĩ)
 
-> **Bản nháp 2026-11-23.** Viết sau khi GĐ2 xong phần kỹ thuật (M0–M11), trước M12. Chưa có QĐ; mọi mốc, giả thuyết
-> và ngân sách ở đây là **đề xuất**, cần người dùng và GVHD duyệt trước khi mở M13.
-> Product (nhánh mở rộng riêng) nằm ở `02-mvp-product.md`; file này chỉ nói về phần nghiên cứu.
+> **Cập nhật 2026-12-09 (QĐ-052).** Đã đồng bộ 100% với bản chốt trong báo cáo Thực tập 2
+> (`docs/drafts/Internship2_HK262/Sections/KeHoach_ThucHien.tex`, commit `77ab9da`, tag **`gd2-final`**).
+> Product (nhánh mở rộng riêng) nằm ở `02-mvp-product.md`; ranh giới luận văn ↔ MVP xem `03-ke-hoach-ranh-gioi-luan-van-va-mvp.md`.
 
 ---
 
 ## 0. Những gì giữ nguyên từ GĐ2
 
 - **Hướng đề tài:** CTAV (thẩm định cảnh báo có hiệu chỉnh theo topology) + tác tử RCA, judge LLM qua API.
-- **Kỷ luật thực nghiệm:** chọn cấu hình chỉ trên `dev`/`val`; **đăng ký giả thuyết trước** khi chạm `test`; `test` chạy
-  một lần; báo cáo đúng kết quả kể cả khi không đạt; mọi lệnh gọi LLM qua cache; không ghi đè `eval/results/`.
-- **Kết quả GĐ2 đóng băng:** H0–H5, parity `26/26`, `38/38`, `114/114`, fingerprint `b0c54fa68ef65535`. GĐ3 không sửa
-  các con số này.
-- **Không tự train / fine-tune LLM; không bắt buộc model tự host** (lý do: `08-research-direction.md` §4, cộng phần
-  cứng hạn chế). Model tự host vẫn là hướng mở rộng "khi có phần cứng".
+- **Kỷ luật thực nghiệm:** chọn cấu hình chỉ trên `dev`/`val`; **tiền đăng ký giả thuyết trước** tại cổng `G-reg` trước khi chạm `test`; `test` chạy **duy nhất một lần**; báo cáo trung thực kể cả khi không đạt; mọi lời gọi LLM đi qua cache; không ghi đè `eval/results/`.
+- **Kết quả GĐ2 đóng băng (`gd2-final`, `77ab9da`):** H0–H5, parity `26/26`, `38/38`, `114/114`, fingerprint `b0c54fa68ef65535`. GĐ3 không sửa các con số này.
+- **Phạm vi cốt lõi giữ 1 LLM cố định qua API + bộ phát hiện metric cố định** (nhằm cô lập tác động của CTAV, reranking và cổng tiền lọc); LLM thứ 2, đặc trưng trace/log cho detector và mô hình chạy cục bộ nằm ở **phạm vi mở rộng tùy chọn** (§5).
 
-**Ràng buộc quan trọng:** tập `test` của Nezha đã được mở ở M8. Mọi cải tiến mới chỉ được **phân tích thăm dò** trên
-Nezha; kết luận chính thức của GĐ3 phải dựa trên **một tập `test` mới, niêm phong** (§2).
+**Ràng buộc quan trọng:** tập `test` của Nezha đã được mở ở M8. Mọi cải tiến mới chỉ được **phân tích thăm dò** trên Nezha; kết luận chính thức của GĐ3 phải dựa trên **tập `test` mới niêm phong SHA-256** từ testbed độc lập (§2).
 
 **Định vị giữa Luận văn và MVP thực tế (không đưa lên Production thật):**
-- Trong phạm vi luận văn (cả GĐ2 và GĐ3), hệ thống **không triển khai lên môi trường Production thương mại thật** của doanh nghiệp bên ngoài (không tích hợp hệ thống trực on-call thật, không multi-tenant/SSO, không phụ thuộc lưu lượng khách hàng không kiểm soát được) để đảm bảo tính tái lập thực nghiệm 100% và có nhãn lỗi gốc (`ground-truth`) chính xác phục vụ kiểm định giả thuyết.
-- Tuy nhiên, toàn bộ platform của luận văn (4 Protocol cắm-rút, pipeline CTAV + RCA có kiểm duyệt 5 quy tắc, ClickHouse/PostgreSQL, API và Dashboard 4 màn hình, cộng thêm Testbed trực tuyến + Stream mode ở GĐ3) được thiết kế để **thể hiện trực tiếp bản MVP (Minimum Viable Product) về mặt lõi kỹ thuật của hệ thống**. Chi tiết ánh xạ giữa MVP trong luận văn và nhánh sản phẩm thương mại riêng của tác giả xem tại `03-ke-hoach-ranh-gioi-luan-van-va-mvp.md`.
+- Trong phạm vi Đồ án tốt nghiệp (GĐ3), hệ thống **không triển khai lên môi trường Production thương mại thật** của doanh nghiệp bên ngoài để đảm bảo tính tái lập thực nghiệm 100% và có nhãn lỗi gốc (`ground-truth`) chính xác phục vụ kiểm định giả thuyết.
+- Tuy nhiên, toàn bộ platform của luận văn (4 Protocol cắm-rút, pipeline CTAV + RCA có kiểm duyệt 5 quy tắc, ClickHouse/PostgreSQL, API và Dashboard vận hành, cộng thêm Testbed trực tuyến + Stream mode ở GĐ3) thể hiện trực tiếp bản **Technical Core MVP**. Chi tiết ánh xạ xem `03-ke-hoach-ranh-gioi-luan-van-va-mvp.md`.
 
 ---
 
-## 1. Câu hỏi nghiên cứu GĐ3
+## 1. Câu hỏi nghiên cứu & Giả thuyết dự kiến (RQ6–RQ9 / H6–H9)
 
-GĐ2 kết luận: nguyên lý neo bằng chứng (C3) đúng, nhưng **ngưỡng nền tĩnh lấy từ `dev`** không phủ `32/42` service của
-`test` ⇒ H2 và H5 cùng không đạt. Đối chứng `C3-trượt` (F1 `0,120`) cho thấy hướng sửa trực tiếp. GĐ3 trả lời:
+GĐ2 kết luận: nguyên lý neo bằng chứng (C3) đúng (đối chứng `C3-trượt` nâng độ phủ span C1 từ `16,1%` → `91,2%` và nâng F1 trên `test` từ `0,066` → `0,120`, ΔF1 `+0,054` `[+0,017; +0,091]`, `p < 0,001`), nhưng ba nút thắt định lượng làm H2 và H5 không đạt: (i) ngưỡng tĩnh `dev` p90 thiếu `32/42` service (`61,0%` cửa sổ lỗi), (ii) nút thắt xếp hạng ngữ cảnh khiến judge bác `128` cửa sổ lỗi dù đủ 6 sự kiện, và (iii) RCA chỉ lan truyền 1 bước trên các service đã phát cảnh báo.
 
-| # | Câu hỏi | Nối với hạn chế Ch8 |
-|---|---|---|
-| RQ6 | Ngưỡng nền **trực tuyến, không cần nhãn** có khôi phục recall của CTAV mà vẫn giữ FPR thấp không? | (1), (2) |
-| RQ7 | Hiện tượng của H0 và cơ chế thiên lệch xác nhận có lặp lại trên **dữ liệu mới** và với **judge khác họ** không? | (6) |
-| RQ8 | Một cổng tất định trước judge (**bỏ qua LLM khi không có bằng chứng bất thường**) giảm được bao nhiêu lần gọi và mất bao nhiêu recall? | (8), chi phí |
-| RQ9 | Khi đầu vào cảnh báo đủ phủ, tác tử RCA có vượt baseline không (kiểm lại H5)? | (5) |
-| — | Pipeline có chạy được ở **chế độ luồng** (stream mode) trên telemetry thật với độ trễ đo được không? | (8) |
+Các ngưỡng chấp nhận ($\delta_1$, $\delta_2$, $X\%$) được chốt cố định tại cổng **`G-reg`** trước khi mở tập `test` mới:
+
+| Mã | Câu hỏi nghiên cứu (RQ) | Giả thuyết dự kiến (H) | Phạm vi |
+|---|---|---|---|
+| **RQ6 / H6** *(chính)* | Ngưỡng nền trực tuyến chống nhiễm bẩn nền kết hợp xếp hạng lại ngữ cảnh theo ngưỡng có khôi phục độ phủ và Recall cho CTAV mà vẫn giữ FPR thấp không? | Trên `test` mới: CTAV nâng cấp đạt $\Delta\mathrm{F1}(\mathrm{CTAV} - \mathrm{BM25}) > 0$ (CI 95% không chứa `0`, McNemar `p < 0,05`), $\mathrm{FPR} \le \mathrm{FPR}(\mathrm{BM25})$ và $\mathrm{Recall} \ge \mathrm{Recall}(\mathrm{C1}) - \delta_1$. | **Lõi** |
+| **RQ7 / H7** | Đánh đổi Recall–FPR của H0 và thiên lệch xác nhận có lặp lại trên dữ liệu mới độc lập (và trên một họ LLM khác) không? | Trên testbed mới: C1 tiếp tục tăng đồng thời Recall và FPR so với BM25; kiểm chứng chéo trên LLM thứ hai khác họ thực hiện khi đủ ngân sách. | **Lõi** (testbed) / **Mở rộng** (LLM 2) |
+| **RQ8 / H8** | Cổng tiền lọc bằng chứng trước LLM hai tín hiệu (trace vượt ngưỡng **hoặc** log `ERROR`/`WARN`/ngoại lệ) đạt biên đánh đổi Chi phí – Độ trễ – Recall ra sao? | Cắt giảm ít nhất $X\%$ lượt gọi API và giảm độ trễ trung vị, đồng thời giữ $\Delta\mathrm{Recall} \ge -\delta_2$ toàn tập và bảo toàn Recall trên nhóm lỗi log thuần. | **Lõi** |
+| **RQ9 / H9** | Khi đầu vào cảnh báo khôi phục độ phủ và RCA nâng cấp lan truyền đa bước trên đồ thị động, khả năng định vị và tóm tắt có vượt baseline trên luồng trực tuyến? | Trên sự cố testbed mới: $\Delta\mathrm{Hit@1}(\mathrm{RCA} - \mathrm{baseline}) > 0$ (CI 95% không chứa `0`), cải thiện chất lượng phân loại qua **chấm mù hai người độc lập (Cohen's $\kappa$)**, và đo được $p_{50}/p_{95}$ luồng trực tuyến. | **Lõi** |
 
 ---
 
-## 2. Dữ liệu mới: testbed tự dựng
+## 2. Dữ liệu mới: Testbed OpenTelemetry Demo (Astronomy Shop)
 
-| Thành phần | Đề xuất | Ghi chú |
+| Thành phần | Thiết kế chốt (`KeHoach_ThucHien.tex`) | Ghi chú |
 |---|---|---|
-| Hệ microservice | **Online Boutique** (khoảng 11 service, kèm bộ sinh tải) | Cùng loại hệ Nezha dùng; nhẹ, chạy được trên minikube/kind ~4 CPU, 4–8 GB RAM. TrainTicket nặng hơn nhiều, chỉ thêm nếu có máy |
+| Hệ microservice | **OpenTelemetry Demo (Astronomy Shop)** | Độc lập hoàn toàn với Nezha; có sẵn OTel Collector, bộ sinh tải và *feature flag* tiêm lỗi |
 | Thu telemetry | OpenTelemetry Collector → Redpanda → ClickHouse | Profile `full` của `docker-compose.yml` đã chừa Redpanda |
-| Tiêm lỗi | Chaos Mesh: CPU, memory, network delay, pod failure; thêm lỗi ứng dụng nếu được | Bám loại lỗi của Nezha để so được |
-| Nhãn | Thời điểm + service + loại lỗi từ lịch tiêm (tự động) | Chạy lại `scripts/verify_labels.py` tương đương |
-| Split | `dev`/`val`/`test` theo **lần tiêm lỗi**, vùng đệm 600 s, seed cố định — như GĐ2 | `test` niêm phong ngay khi tạo (hash ghi vào experiment-log) |
-| Cỡ dữ liệu | Mục tiêu ≥ 60 lần tiêm/loại lỗi chính, ≥ 20 trên `test` mỗi loại | Chốt ở M14 sau khi đo năng lực máy |
+| Tiêm lỗi | *Feature flag* tích hợp của OTel Demo + chaos hạ tầng (CPU, network delay, pod failure) có **seed cố định** | Chủ động tạo **lệch thành phần service** và **biến thiên tải** giữa các split để kiểm chứng độ bền `C3-Online` |
+| Nhãn | Thời điểm + service + loại lỗi xuất tự động từ lịch tiêm | Chạy bộ kiểm nhãn tương đương `scripts/verify_labels.py` |
+| Split & Niêm phong | `dev`/`val`/`test` theo **lần tiêm lỗi**, vùng đệm `600 s`, seed cố định | Niêm phong `test` bằng **SHA-256** ngay khi tạo và ghi hash vào `experiment-log.md` |
+| Cỡ dữ liệu & Phần cứng | Chốt cụ thể ở M14 sau khi đo RAM/CPU/disk máy thực tế | OTel Demo nặng hơn Online Boutique (~6–8 GB RAM riêng Docker); đo tải trước, cắt service UI thừa hoặc thuê VM ngắn hạn lúc thu dữ liệu nếu cần |
 
-**Giới hạn phải ghi trung thực:** dữ liệu mới vẫn từ cùng loại hệ thống demo, nên chỉ chứng minh khả năng **lặp lại**
-trên dữ liệu chưa thấy, chưa phải tổng quát hoá sang hệ production.
+**Giới hạn phải ghi trung thực:** dữ liệu mới vẫn từ hệ thống benchmark kiểm soát được, chứng minh khả năng **lặp lại** trên hệ mới độc lập với Nezha, chưa phải dữ liệu production doanh nghiệp.
 
 ---
 
-## 3. Tổng quan mốc
+## 3. Lộ trình 5 Pha (20 tuần) ánh xạ vào cột mốc M13–M22
 
-Đánh số nối tiếp GĐ2 (M13…) để giữ liền mạch QĐ trong `experiment-log.md`. Tuần tính từ ngày mở GĐ3 (**T0, chờ xác
-nhận**; giả định tạm 2027-02-22, sau tuần bảo vệ GĐ2 2027-02-08).
+Đánh số cột mốc nối tiếp GĐ2 (`M13..M22`) để giữ liền mạch `QĐ` trong `docs/experiment-log.md`, tổ chức thành **5 Pha (T1–T20)** với **5 cổng nghiệm thu bắt buộc**: **`G-parity`**, **`G-data`**, **`G-stream`**, **`G-reg`**, **`G-test2`**.
 
-| Mốc | Tên | Loại | Tuần | Hạn mềm (nếu T0 = 2027-02-22) |
+| Pha | Mốc | Tên | Cổng nghiệm thu (Gate) | Tuần |
 |---|---|---|---|---|
-| M13 | Khởi động GĐ3 + trả nợ kỹ thuật | Cổng chặn (parity GĐ2) | T1–T2 | 2027-03-07 |
-| M14 | Testbed + bộ dữ liệu mới | **Cổng chặn G-data** | T3–T5 | 2027-03-28 |
-| M15 | Stream mode | **Cổng chặn G-stream** | T6–T7 | 2027-04-11 |
-| M16 | C3 trực tuyến + cổng bỏ qua LLM (chọn trên `val`) | | T8–T10 | 2027-05-02 |
-| M17 | Judge thứ hai (khác họ, qua API) trên `val` | | T10–T11 | 2027-05-09 |
-| M18 | Đăng ký giả thuyết H6–H9 | Cổng chặn (commit riêng) | T11 | 2027-05-09 |
-| M19 | Chạy `test` mới một lần | **Cổng chặn G-test2** | T12–T13 | 2027-05-23 |
-| M20 | RCA trên cảnh báo mới (H9) + platform chế độ trực tiếp | | T14–T15 | 2027-06-06 |
-| M21 | Đánh giá bằng người + phân tích ca sai | | T16 | 2027-06-13 |
-| M22 | Đóng gói luận văn + bảo vệ | | T17–T20 | Theo lịch Khoa |
+| **Pha 1** | **M13** | Khởi động GĐ3, trả nợ kỹ thuật & đóng gói lõi (`core-v1.0.0`) | **`G-parity`** (T1): khớp 100% GĐ2 | T1 |
+| **Pha 1** | **M14** | Testbed OpenTelemetry Demo (Astronomy Shop) + bộ dữ liệu mới | **`G-data`** (T5): nhãn đạt kiểm định; `test` niêm phong SHA-256 | T2–T5 |
+| **Pha 2** | **M15** | Đường ống luồng trực tuyến (Redpanda, watermark, đồ thị động) | **`G-stream`** (T7): replay = stream 100% + $p_{50}/p_{95}$ từng tầng | T6–T7 |
+| **Pha 3** | **M16** | `C3-Online` chống nhiễm bẩn + reranking + cổng tiền lọc 2 tín hiệu + nâng cấp RCA (trên `val`) | Ablation CI 95% trên `val` | T8–T10 |
+| **Pha 3** | **M17** *(mở rộng)* | Judge thứ hai khác họ trên `val` (chỉ chạy nếu đủ ngân sách & tiến độ) | Quyết định có đưa LLM 2 vào `test` không | T10–T11 |
+| **Pha 3** | **M18** | Đóng băng cấu hình & tiền đăng ký giả thuyết H6–H9 | **`G-reg`** (T11): commit riêng chốt config & $\delta_1, \delta_2, X\%$ | T11 |
+| **Pha 4** | **M19** | Kiểm định một lần trên `test` niêm phong cho H6–H8 | **`G-test2`** (T13): 0 đổi tham số sau mở `test` | T12–T13 |
+| **Pha 4** | **M20** | RCA nâng cấp trên `test` (H9) + Dashboard SSE trực tuyến song song offline | H9 có kết luận; demo 2 chế độ | T14–T15 |
+| **Pha 4** | **M21** | Chấm mù **2 người độc lập (Cohen's $\kappa$)** + phân tích ca sai (gối đầu T15–T16) | Bảng chấm mù + Cohen's $\kappa$ | T15–T16 |
+| **Pha 5** | **M22** | Chốt số liệu, báo cáo Đồ án tốt nghiệp, kiểm tái lập sạch, slide & bảo vệ | Khớp 100% số liệu + tái lập sạch | T17–T20 |
 
-Quy trình đóng mốc giữ nguyên `04` §2: DoD có bằng chứng → báo cáo `docs/milestones/M<n>-*.md` 4 phần → người dùng
-xem → cập nhật `docs/CURRENT-MILESTONE.md`.
+Quy trình đóng mốc giữ nguyên `04` §2: DoD có bằng chứng → báo cáo `docs/milestones/M<n>-*.md` 4 phần → người dùng xem → cập nhật `docs/CURRENT-MILESTONE.md`.
 
 ---
 
-## M13 — Khởi động GĐ3 + trả nợ kỹ thuật
+## Chi tiết từng mốc (M13–M22)
+
+### M13 (Pha 1 / T1) — Khởi động GĐ3, trả nợ kỹ thuật & đóng gói lõi (`G-parity`)
 
 | Việc | Output |
 |---|---|
-| Sửa bug tiềm ẩn `eval/harness/rescue.py:186-211` (chỉ dựng `entry` cho điểm feasible) | Test tái hiện điểm infeasible |
+| Sửa bug tiềm ẩn `eval/harness/rescue.py:186-211` (chỉ dựng `entry` cho điểm feasible) | Unit test tái hiện điểm infeasible |
 | Thắt `services/judge/registry.py` về đúng model đăng ký; bắt lỗi JSON ở `services/judge/backends.py:263` | Unit test |
 | Gỡ hardcode tham số (`services/api/readers.py`, `eval/harness/h1.py:318`, default trong `__init__`) → đọc từ config | Config là nguồn sự thật duy nhất |
-| Thêm subcommand `ablation` hoặc sửa AGENTS.md cho khớp; xoá dead code `cross_modal` | CLI khớp tài liệu |
-| Đóng gói lõi (`packages/*`, `services/{retrieval,judge,rca_agent}`) thành package có phiên bản để product dùng lại | `pyproject.toml` + tag `core-v1.0.0` |
-| Mở `docs/CURRENT-MILESTONE.md` cho GĐ3; ghi QĐ mở GĐ3 | |
+| Đồng bộ CLI `eval/__main__.py` (`ablation`) với `AGENTS.md`; xoá dead code `cross_modal`; kiểm lỗi DB-down / `/health` API | CLI & API sạch |
+| Đóng gói lõi (`packages/*`, `services/{retrieval,judge,rca_agent}`) thành package có phiên bản | `pyproject.toml` + tag `core-v1.0.0` |
 
-**DoD M13:** `pytest` xanh; **chạy lại parity GĐ2 ra đúng `26/26`, `38/38`, `114/114` và fingerprint
-`b0c54fa68ef65535`** (chứng minh trả nợ không đổi kết quả); `0` USD API.
+**DoD M13 (`G-parity`):** `pytest`, `mypy`, `ruff` xanh; **chạy lại parity GĐ2 ra đúng `26/26`, `38/38`, `114/114` và fingerprint `b0c54fa68ef65535`**; `0` USD API.
 
----
-
-## M14 — Testbed + bộ dữ liệu mới (cổng chặn G-data)
+### M14 (Pha 1 / T2–T5) — Testbed OpenTelemetry Demo & bộ dữ liệu mới (`G-data`)
 
 | Việc | Output |
 |---|---|
-| Dựng Online Boutique + OTel Collector + Chaos Mesh; script dựng lại một lệnh | `infra/testbed/` |
-| Lịch tiêm lỗi có seed; sinh tải ổn định; ghi nhãn tự động | `data/testbed/<ver>/injections.json` |
-| Thu dữ liệu, chuyển sang `TelemetryWindow` bằng `SourceAdapter` mới | `TestbedReplaySource` |
+| Đo tài nguyên máy thực tế; dựng **OpenTelemetry Demo (Astronomy Shop)** + OTel Collector + Redpanda + ClickHouse; script dựng lại một lệnh | `infra/testbed/` |
+| Lịch tiêm lỗi (*feature flag* + chaos hạ tầng) có seed cố định; tạo lệch thành phần service & biến thiên tải có chủ đích; ghi nhãn tự động | `data/testbed/<ver>/injections.json` |
+| Thu telemetry, chuyển sang `TelemetryWindow` bằng `SourceAdapter` mới | `TestbedReplaySource` |
 | Kiểm nhãn (trace `span_id`/`parent_span_id`, độ phủ telemetry quanh mỗi lần tiêm) | `docs/label-audit-testbed.md` |
-| Chia split theo lần tiêm; niêm phong `test` (hash) | `data/splits/testbed_*.json` |
-| Đếm candidate trên `dev`/`val` ⇒ ước chi phí M16–M19 | Dòng ngân sách trong `CURRENT-MILESTONE.md` |
+| Chia `dev`/`val`/`test` theo lần tiêm lỗi (đệm `600 s`), niêm phong `test` bằng **SHA-256** | `data/splits/testbed_*.json` + hash trong `experiment-log.md` |
+| Đếm candidate trên `dev`/`val` ⇒ chốt dự toán ngân sách API Pha 3–4 | Bảng ngân sách cập nhật trong `CURRENT-MILESTONE.md` |
 
-**DoD M14 (G-data):** nhãn qua kiểm; split đã commit; `test` chưa bị đọc; có ước tính số candidate và chi phí.
-**Không qua** ⇒ dừng, xem §5 (cắt sang dữ liệu nhỏ hơn hoặc thuê VM).
+**DoD M14 (`G-data`):** nhãn qua kiểm định; split đã commit; `test` niêm phong SHA-256 và chưa bị đọc; có ước tính candidate & chi phí.
 
----
-
-## M15 — Stream mode (cổng chặn G-stream)
+### M15 (Pha 2 / T6–T7) — Luồng trực tuyến (`G-stream`)
 
 | Việc | Output |
 |---|---|
-| Hiện thực `KafkaSource` (thay `NotImplementedError`) đọc Redpanda | `services/replayer/` hoặc module mới |
-| Cắt cửa sổ trực tuyến theo watermark; đồ thị service cập nhật từ trace trực tiếp | |
-| Đo độ trễ từng tầng (detect, retrieve, judge, RCA) và chi phí theo thời gian | `runtime.json` mở rộng |
+| Hiện thực `KafkaSource` (thay `NotImplementedError`) đọc Redpanda | `services/replayer/` |
+| Cắt cửa sổ trực tuyến theo **watermark**; cập nhật **đồ thị phụ thuộc động** từ trace trực tiếp | Module streaming + dynamic graph |
+| Gắn đo độ trễ phân vị $p_{50}/p_{95}$ cho từng tầng (detect, retrieve, gate, judge, RCA) | `runtime.json` mở rộng |
 
-**DoD M15 (G-stream):** phát lại cùng một đoạn dữ liệu testbed qua **replay** và qua **stream** cho **cùng tập candidate
-và cùng verdict** (parity 100%, judge đọc cache); có số đo độ trễ p50/p95.
+**DoD M15 (`G-stream`):** chạy cùng dòng sự kiện đã chốt watermark qua **replay** và **streaming** cho **khớp 100% tập ứng viên và phán quyết** (judge đọc cache); có báo cáo độ trễ $p_{50}/p_{95}$ từng tầng.
 
----
-
-## M16 — C3 trực tuyến + cổng bỏ qua LLM
+### M16 (Pha 3 / T8–T10) — Cải tiến lõi & Ablation trên `val`
 
 | Việc | Output |
 |---|---|
-| `C3-online`: ngưỡng nền theo cặp service–thao tác, cửa sổ trượt không nhãn, có khởi động lạnh (cold start) rõ ràng | `services/judge/policy.py` mở rộng |
-| Neo bằng chứng chi tiết hơn (hạn chế (2) Ch8): xét mọi span của service trong cửa sổ, đòi ≥ k span hoặc mức vượt tương đối, xét `WARN` | Biến thể có cờ bật/tắt |
-| Cổng bỏ qua LLM: không có span nào vượt ngưỡng nền ⇒ không gọi judge | Biến thể có cờ bật/tắt |
-| Quét tham số trên `val` (Nezha `val` + testbed `val`); phân tích thăm dò trên Nezha `test` ghi rõ "không phải kiểm định" | Bảng chọn cấu hình |
-| Chốt cấu hình | `eval/configs/ctav_online_final.yaml`, commit riêng |
+| **`C3-Online` chống nhiễm bẩn nền:** ngưỡng nền trượt `60` phút theo `(service, operation)`, tích hợp (a) cập nhật nền chọn lọc / thống kê bền vững Median–MAD chặn ngoại lai khi lỗi kéo dài làm phình $p_{90}$, và (b) dự phòng phân cấp `service–operation → service` khi khởi động lạnh | `services/judge/policy.py` mở rộng |
+| **Luật neo mở rộng + Anomaly-aware reranking:** xét đa span & mức `WARN`; đẩy các span vượt ngưỡng nền lên top-6 trước judge (gỡ nút thắt bác 128 FN) | Biến thể có cờ bật/tắt |
+| **Pre-LLM Evidence Gate hai tín hiệu song song (H8):** chỉ gọi judge khi có span trace vượt ngưỡng nền trượt **HOẶC** log `ERROR`/`WARN`/ngoại lệ trong cửa sổ (đồng nhất vị từ neo C3; bảo toàn Recall lỗi log thuần) | Biến thể có cờ bật/tắt |
+| **Nâng cấp tác tử RCA (H9):** (a) lan truyền ngược **đa bước có hệ số suy giảm** trên đồ thị động; (b) cộng **điểm bất thường trace của service lân cận chưa phát cảnh báo** (nhất là callee); (c) chuẩn hóa prompt & luật phân loại bỏ thiên lệch `cpu_contention` | `services/rca_agent/` nâng cấp |
+| Chạy ablation một-thay-đổi-một-lần trên `val` (CI 95%); thăm dò trên Nezha `test` ghi rõ "không phải kiểm định" | Bảng chọn cấu hình & config đóng băng |
 
-**DoD M16:** cấu hình chốt có quy tắc chọn ghi trước khi xem số `val`; ablation một-thay-đổi-một-lần trên `val` có CI.
+**DoD M16:** cấu hình chốt có quy tắc chọn ghi trước khi xem số `val`; bảng ablation trên `val` có CI 95%.
 
----
+### M17 (Pha 3 / T10–T11, Mở rộng tùy chọn) — Judge thứ hai khác họ trên `val`
 
-## M17 — Judge thứ hai (khác họ, qua API)
+- Thêm backend nhà cung cấp LLM thứ 2 trong `services/judge/registry.py` (cache key đã có `provider`/`model`).
+- Chạy BM25, C1, CTAV-online trên tập con `val` cố định + kiểm tra cơ chế H1 thu nhỏ.
+- Chốt trước `G-reg` xem LLM 2 có vào `test` không (chỉ chạy khi đủ ngân sách & tiến độ).
 
-| Việc | Output |
-|---|---|
-| Thêm backend cho một nhà cung cấp khác trong registry; cache key đã chứa `provider`/`model` | Backend + test |
-| Chạy BM25, C1, CTAV-online trên một tập con `val` cố định với judge 2 | So sánh judge 1 vs judge 2 |
-| Thí nghiệm can thiệp H1 thu nhỏ với judge 2 (trace cục bộ sát t₀ có đẩy `TRUE_ALERT` không) | Bảng cơ chế |
+### M18 (Pha 3 / T11) — Tiền đăng ký giả thuyết H6–H9 (`G-reg`)
 
-**DoD M17:** có ước chi phí trước khi chạy; số trên `val` cho cả hai judge; quyết định judge 2 có vào `test` không.
-**Cắt đầu tiên nếu trễ** (§5).
+- Đóng băng toàn bộ file config sẽ chạy trên `test` mới (CTAV-online, reranking, Pre-LLM Evidence Gate, RCA đa bước) và chốt cứng các ngưỡng $\delta_1, \delta_2, X\%$.
+- **DoD M18 (`G-reg`):** mục *"Đăng ký giả thuyết GĐ3 (H6–H9)"* cuối `docs/experiment-log.md`, **commit riêng** trước mọi lệnh chạm testbed `test`.
 
----
+### M19 (Pha 4 / T12–T13) — Kiểm định một lần trên `test` niêm phong (`G-test2`)
 
-## M18 — Đăng ký giả thuyết H6–H9
+- Chạy đúng các config đã đăng ký trên testbed `test` đúng **một lần** (`eval/results/*_tb_test_v1/`).
+- Tính Bootstrap CI 95%, McNemar, kiểm lặp đo phương sai trên tập con, báo cáo biên đánh đổi Chi phí – Độ trễ – Recall của H8.
+- **DoD M19 (`G-test2`):** `0` thay đổi tham số sau khi mở `test`; kết luận H6–H8 viết ra **dù kết quả là gì**.
 
-Bản nháp (ngưỡng định lượng chốt ở mốc này, **trước** mọi lệnh chạm testbed `test`):
+### M20 (Pha 4 / T14–T15) — RCA nâng cấp (H9) + Dashboard hai chế độ (SSE + Offline)
 
-| Giả thuyết | Nội dung đề xuất |
-|---|---|
-| **H6** (chính) | Trên testbed `test`: CTAV-online có F1 > BM25 (ΔF1 > 0, CI không chứa 0) **và** FPR ≤ FPR(BM25) **và** Recall ≥ Recall(C1) − δ |
-| **H7** | Hiện tượng H0 lặp lại trên testbed `test` (C1 − BM25: ΔRecall > 0, ΔFPR > 0); nếu M17 giữ judge 2 thì lặp lại với judge 2 |
-| **H8** | Cổng bỏ qua LLM giảm ≥ X% số lần gọi với ΔRecall ≥ −δ so với CTAV-online không có cổng |
-| **H9** | Trên sự cố của testbed `test`: Hit@1 tác tử RCA − baseline > 0 (kiểm lại H5 khi đầu vào đủ phủ) |
+- Chạy tác tử RCA nâng cấp (config đã đóng băng tại `G-reg`) trên cảnh báo CTAV-online của `test` → kết luận định lượng H9 (Hit@1, Hit@3, ARR, phân loại loại lỗi).
+- Tích hợp luồng **SSE** trực tuyến lên Dashboard chạy song song với chế độ ngoại tuyến (`DEMO_OFFLINE=1`, `0` gọi API).
 
-**DoD M18:** mục "Đăng ký giả thuyết GĐ3" cuối `experiment-log.md`, commit riêng, kèm danh sách config sẽ chạy.
+### M21 (Pha 4 / T15–T16) — Chấm mù hai người độc lập + Phân tích ca sai
 
----
+- Rút mẫu sự cố `test` và thực hiện **chấm mù hai người độc lập** → tính trung bình ± SD, CI 95% và hệ số đồng thuận **Cohen's $\kappa$** (khắc phục hạn chế (7) GĐ2).
+- Phân tích toàn bộ FP/FN còn lại của CTAV-online & ca RCA sai; đối chiếu với phân loại ca sai GĐ2.
 
-## M19 — Cổng chặn G-test2
+### M22 (Pha 5 / T17–T20) — Hoàn thiện báo cáo Đồ án tốt nghiệp & Tái lập
 
-| Việc | Output |
-|---|---|
-| Chạy đúng các config đã đăng ký trên testbed `test`, một lần | `eval/results/*_tb_test_v1/` |
-| Bootstrap CI + McNemar; bảng H6–H8; lặp đo phương sai trên tập con | Bảng chính GĐ3 |
-
-**DoD M19:** kết luận H6–H8 viết ra **dù kết quả là gì**.
+- Chốt số liệu H6–H9, độ trễ $p_{50}/p_{95}$, chi phí; sinh bảng/biểu đồ tự động từ `eval/results/`.
+- Hoàn thiện quyển Đồ án tốt nghiệp, README tái lập cho testbed, kiểm chứng tái lập trên môi trường sạch, tổng duyệt demo hai chế độ, slide và bảo vệ.
 
 ---
 
-## M20 — RCA trên cảnh báo mới + platform trực tiếp
-
-| Việc | Output |
-|---|---|
-| Chạy tác tử RCA (cấu hình GĐ2, không chỉnh) trên cảnh báo CTAV-online của testbed `test` ⇒ H9 | Hit@1/Hit@3, ARR |
-| Dashboard nhận dữ liệu trực tiếp (SSE) bên cạnh chế độ replay; giữ chế độ offline cho bảo vệ | Màn hình Timeline cập nhật trực tiếp |
-| (Tuỳ chọn, ideas.md) đồ thị RCA tương tác: playback lan truyền, so sánh trước/sau CTAV | Cắt nếu trễ |
-
-**DoD M20:** H9 có kết luận; demo trực tiếp trên testbed chạy trọn kịch bản; chế độ offline vẫn `0` lần gọi API.
-
----
-
-## M21 — Đánh giá bằng người + phân tích ca sai
-
-| Việc | Output |
-|---|---|
-| Chấm mù chất lượng báo cáo chẩn đoán; **thêm người chấm thứ hai** để tính hệ số đồng thuận (hạn chế (7)) | `eval/manual/*_tb.csv` |
-| Phân tích FP/FN còn lại của CTAV-online; so sánh với phân loại ca sai GĐ2 | Nguyên liệu chương thảo luận |
-
----
-
-## M22 — Đóng gói và bảo vệ
-
-- Chốt số liệu H6–H9, chi phí, độ trễ stream; mọi hình sinh từ script.
-- Viết luận văn GĐ3 (kế thừa Ch1–Ch4 GĐ2; Ch5 thêm testbed; chương stream mode; thảo luận mới).
-- README tái lập cho testbed; kiểm người lạ dựng lại được bảng kết quả.
-- Tổng duyệt demo; slide; bảo vệ.
-
----
-
-## 4. Ngân sách API (ước, chốt ở M14)
+## 4. Ngân sách API (dự kiến `18–30 USD`, chốt chính xác sau `G-data`)
 
 Tham chiếu GĐ2: M8 tốn **15,85 USD theo token** cho 21.094 lần gọi trên Nezha `test` (≈ 0,00075 USD/lần).
-Testbed nhỏ hơn Nezha nên số candidate dự kiến ít hơn; con số thật chỉ có sau khi đếm ở M14.
 
-| Mốc | Phần tốn API | Ước | Ngưỡng dừng |
+| Pha / Mốc | Phần tốn API | Ước | Ngưỡng dừng |
 |---|---|---|---|
-| M13–M15 | Không (parity đọc cache) | 0 | 1 USD |
-| M16 | Judge trên testbed `dev`/`val` | 4–8 USD | 10 USD |
-| M17 | Judge 2 trên tập con `val` | 2–4 USD | 5 USD |
-| M19 | Testbed `test` (+ judge 2 nếu giữ) | 6–12 USD | 15 USD |
-| M20 | Summarizer RCA | < 1 USD | 2 USD |
-| Dự phòng | Chạy lại do lỗi | 5 USD | — |
+| Pha 1–2 (M13–M15) | Không (`G-parity` & `G-stream` đọc cache) | `0 USD` | `1 USD` |
+| Pha 3 (M16) | Judge trên testbed `dev`/`val` | `4–8 USD` | `10 USD` |
+| Pha 3 (M17, *mở rộng*) | Judge 2 trên tập con `val` | `2–4 USD` | `5 USD` |
+| Pha 4 (M19) | Testbed `test` (+ judge 2 nếu giữ) | `6–12 USD` | `15 USD` |
+| Pha 4 (M20) | Summarizer RCA | `< 1 USD` | `2 USD` |
+| Dự phòng | Chạy lại do lỗi pipeline | `5 USD` | — |
 
-Quy tắc chi giữ nguyên GĐ2 (`CURRENT-MILESTONE.md` "Quy tắc"): ước trước khi chạy, chạy thử một điều kiện, dừng khi
-chạm ngưỡng.
-
----
-
-## 5. Ngưỡng cắt khi trễ
-
-| Ưu tiên cắt | Hạng mục | Ảnh hưởng |
-|---|---|---|
-| 1 | Judge thứ hai (M17) | H7 chỉ còn vế dữ liệu mới; hạn chế (6) chỉ giải một nửa |
-| 2 | Đồ thị RCA tương tác (M20) | Demo kém nổi bật, không mất bằng chứng |
-| 3 | Cổng bỏ qua LLM (H8) | Mất RQ8; vẫn còn trục chính |
-| 4 | Stream mode trực tiếp → chỉ chứng minh parity replay/stream trên dữ liệu đã ghi | Không có số độ trễ trực tiếp |
-| 5 | Cỡ dữ liệu testbed giảm (ít lần tiêm hơn) | CI rộng hơn |
-
-**Không bao giờ cắt:** trả nợ kỹ thuật có kiểm parity (M13); tập `test` mới niêm phong (M14); đăng ký trước (M18);
-H6 (trục chính); báo cáo trung thực kể cả khi H6 không đạt; chế độ demo offline.
+Quy tắc chi giữ nguyên GĐ2: ước trước khi chạy, chạy thử một điều kiện, dừng khi chạm ngưỡng.
 
 ---
 
-## 6. Vấn đề cần chốt trước khi mở M13
+## 5. Phân tầng phạm vi và quản trị nguồn lực (`KeHoach_ThucHien.tex`)
 
-| # | Vấn đề | Khuyến nghị |
-|---|---|---|
-| P1 | Ngày bắt đầu và mốc bảo vệ GĐ3 theo lịch Khoa | Xác nhận để thay ngày tạm ở §3 |
-| P2 | Phần cứng cho testbed (máy hiện tại có chạy nổi minikube + Online Boutique + ClickHouse không) | Đo thử ở đầu M14; nếu không đủ, thuê VM theo giờ chỉ trong lúc thu dữ liệu |
-| P3 | Nhà cung cấp cho judge thứ hai | Chọn một model cùng hạng giá với `gemini-2.5-flash` để so chi phí công bằng |
-| P4 | Ngân sách API GĐ3 | Duyệt bảng §4 (tổng ước 18–30 USD) |
-| P5 | GVHD đồng ý trục RQ6 làm đóng góp chính | Gửi bản tóm tắt 1 trang sau buổi bảo vệ GĐ2 |
+Thay vì cắt giảm hạng mục cốt lõi, GĐ3 tách rõ hai tầng phạm vi:
+- **Phạm vi cốt lõi (bắt buộc — không bao giờ cắt):** Trọn vẹn Pha 1–Pha 5 và 5 cổng `G-parity`, `G-data`, `G-stream`, `G-reg`, `G-test2`; đủ 4 giả thuyết **H6–H9** trên testbed OpenTelemetry Demo với **1 LLM cố định qua API** và **bộ phát hiện metric cố định**; chấm mù 2 người độc lập (Cohen's $\kappa$); báo cáo trung thực kể cả khi giả thuyết không đạt; duy trì chế độ demo ngoại tuyến.
+- **Phạm vi mở rộng (tùy chọn theo nguồn lực & ngân sách):**
+  1. Kiểm chứng chéo RQ7/H7 trên **LLM thứ hai khác họ** (M17).
+  2. Bổ sung đặc trưng trace/log cho bộ phát hiện (Hạn chế (3) GĐ2).
+  3. Khảo sát **mô hình LLM chạy cục bộ** (Hạn chế (6) & (8) GĐ2).
+  4. Mở rộng kịch bản tải phức hợp / đồ thị RCA playback tương tác.
+
+---
+
+## 6. Vấn đề cần chốt cho GĐ3 (`P1–P6`)
+
+| # | Vấn đề | Khuyến nghị | Chặn gì |
+|---|---|---|---|
+| **P1** | Ngày bắt đầu `T0` (20 tuần) và mốc bảo vệ Đồ án tốt nghiệp theo lịch Khoa | Xác nhận để gắn ngày cụ thể vào bảng §3 | Không chặn M13 |
+| **P2** | Phần cứng chạy **OpenTelemetry Demo (Astronomy Shop)** + Redpanda + ClickHouse | Đo RAM/CPU/disk máy hiện tại trước khi vào M14; cắt service UI thừa hoặc thuê VM theo giờ lúc thu dữ liệu nếu thiếu RAM | **Chặn M14 (`G-data`)** |
+| **P3** | Nhà cung cấp cho LLM thứ hai *(nếu kích hoạt nhánh mở rộng M17)* | Chọn model cùng hạng giá với `gemini-2.5-flash` | Chỉ chặn M17 (mở rộng) |
+| **P4** | Ngân sách API GĐ3 (`18–30 USD`, chốt sau `G-data`) | Duyệt khung ngân sách và đặt spend cap AI Studio | Chặn từ Pha 3 (M16) |
+| **P5** | GVHD duyệt kế hoạch trong `KeHoach_ThucHien.tex` | Đã đưa vào quyển Thực tập 2 (`77ab9da`); ghi nhận phản hồi sau buổi bảo vệ GĐ2 | Không chặn M13 |
+| **P6** | Người chấm mù thứ 2 độc lập cho T15–T16 (Cohen's $\kappa$) | Sắp xếp trước từ Pha 2–3 | Chặn M21 |
