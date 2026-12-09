@@ -23,7 +23,7 @@
 | M10 | **QUA** (đóng 2026-11-17, người dùng đã xem — QĐ-049): platform end-to-end, API 7 endpoint, dashboard tiếng Anh 4 màn hình, `DEMO_OFFLINE=1` (`0` gọi API / `0,0000` USD), parity `val` 26/26 & `test` 38/38 & độ nhạy 114/114, `ch6-demo-platform.md` + 5 ảnh chụp, `253` pytest qua | `docs/milestones/M10-platform.md`; QĐ-045..049 |
 | M11 | **QUA** (kỹ thuật xong 2026-11-22, đóng sổ 2026-12-09 — QĐ-052): V50 chấm mù 30/30 (`m11_diagnostic_quality_v1`, AI chấm nháp + tác giả duyệt sửa 9 dòng), V35 vá luật `m8_context_precision_v2` (C1 `0,0867` vs BM25 `0,0133`), phân tích trọn bộ 64 FP / 332 FN & ca RCA sai (`m11_error_analysis_test_v1`); `0` USD API | `docs/milestones/M11-danh-gia-nguoi.md`; QĐ-050..052 |
 | M12 | **QUA** (đóng 2026-12-09 — QĐ-052): hoàn tất quyển báo cáo Thực tập 2 (`Internship2_HK262.pdf`, `77ab9da`), ops-console + GitHub Pages static mode, rà codebase, đóng băng GĐ2 tại tag **`gd2-final`** (`77ab9da`); `0` USD API | `docs/milestones/M12-dong-goi-gd2.md`; **QĐ-052** |
-| **M13** | **Đang làm** (mở 2026-12-09 — **GĐ3 Pha 1 / T1: `G-parity`**, nhánh `phase3/m13-parity`) | **QĐ-052**; `docs/phase3/01-lo-trinh-gd3.md` |
+| **M13** | **Đạt kỹ thuật (`G-parity` QUA) — chờ duyệt đóng mốc & tag `core-v1.0.0`** (mở 2026-12-09, nhánh `phase3/m13-parity`) | **QĐ-052**, **QĐ-053**; `docs/milestones/M13-khoi-dong-gd3-parity.md` |
 
 M10 tóm tắt (QĐ-045..049): `services/rca_agent/pipeline.py` nạp ClickHouse/PostgreSQL và đối chiếu parity 100% với M9 (`pipeline_val_v2`: 26/26, `5.764,165 ms`; `pipeline_test_v2`: 38/38, `4.242,424 ms`, dấu vân tay `b0c54fa68ef65535`; V48 `(b')+(a')` `pipeline_sens_test_v1`: 114/114, `10.646,898 ms`), chế độ `DEMO_OFFLINE=1` xoá khoá API và đọc 100% từ cache. API FastAPI chỉ đọc 7 endpoint (`services/api/`), giao diện React/Vite 4 màn hình chuyển ngữ 100% tiếng Anh (bảng tĩnh `experiment_table.json` kiểm khớp Chương 5), chọn ca demo xác định `seed=42` (`demo_cases.json`), kiểm trình duyệt thật 5 bước (`0` lỗi console, `0` kết nối ngoài `localhost`) kèm 5 ảnh (`docs/drafts/figures/m10-*.png`), nháp Chương 6 (`docs/drafts/ch6-demo-platform.md`), tóm tắt GVHD (`2026-11-17-mail-gvhd-platform.md`), `253` pytest qua (`0` skipped). `0` USD chi phí API mới.
 
@@ -78,12 +78,12 @@ chững lại từ 67% và tác động cả recall. Không chọn đặc trưng
 | Mục tiêu / Việc | Đầu ra | Trạng thái |
 |---|---|---|
 | 1. Khóa sổ GĐ2 (`gd2-final` @ `77ab9da`), đóng M11–M12, đồng bộ `01-lo-trinh-gd3.md` theo `KeHoach_ThucHien.tex`, mở M13 (`QĐ-052`) | `M11`, `M12`, `01-lo-trinh-gd3.md`, `CURRENT-MILESTONE.md`, `experiment-log.md` | **Đã làm (2026-12-09)** |
-| 2. Sửa bug điểm infeasible ở `eval/harness/rescue.py:186-211` (chỉ dựng `entry` cho điểm feasible) | Code sửa + unit test tái hiện điểm infeasible | Chưa làm |
-| 3. Thắt validation model ở `services/judge/registry.py` về đúng model đăng ký; bắt lỗi JSON ở `services/judge/backends.py:263` (trả về `manual_review` thay vì crash) | Code sửa + unit test | Chưa làm |
-| 4. Gỡ hardcode tham số (`services/api/readers.py`, `eval/harness/h1.py:318`, kiểm rà default trong `__init__` của detector/retrieval) → đọc từ config làm nguồn sự thật duy nhất | Config + code sạch hardcode | Chưa làm |
-| 5. Đồng bộ CLI `eval/__main__.py` (`ablation` vs `AGENTS.md`); xoá dead code `cross_modal` trong web types/tokens; thêm xử lý lỗi DB-down & `/health` cho `services/api/` | CLI & API sạch | Chưa làm |
-| 6. Đóng gói lõi (`packages/*`, `services/{retrieval,judge,rca_agent}`) thành package có phiên bản | `pyproject.toml` + tag **`core-v1.0.0`** | Chưa làm |
-| 7. **Kiểm cổng `G-parity`:** chạy full `pytest`, `mypy`, `ruff` và tái kiểm parity GĐ2 (`26/26`, `38/38`, `114/114`, fingerprint `b0c54fa68ef65535`) | Báo cáo `docs/milestones/M13-khoi-dong-gd3-parity.md` | Chưa làm |
+| 2. Sửa bug điểm infeasible ở `eval/harness/rescue.py:186-211` (chỉ dựng `entry` cho điểm feasible) | Code sửa + unit test tái hiện điểm infeasible | **Đã làm (2026-12-09)** |
+| 3. Thắt validation model ở `services/judge/registry.py` về đúng model đăng ký; bắt lỗi JSON ở `services/judge/backends.py:263` (trả về `manual_review` thay vì crash) | Code sửa + unit test | **Đã làm (2026-12-09)** |
+| 4. Gỡ hardcode tham số (`services/api/readers.py`, `eval/harness/h1.py:318`, kiểm rà default trong `__init__` của detector/retrieval) → đọc từ config làm nguồn sự thật duy nhất | Config + code sạch hardcode | **Đã làm (2026-12-09)** |
+| 5. Đồng bộ CLI `eval/__main__.py` (`ablation` vs `AGENTS.md`); xoá dead code `cross_modal` trong web types/tokens; thêm xử lý lỗi DB-down & `/health` cho `services/api/` | CLI & API sạch | **Đã làm (2026-12-09)** |
+| 6. Đóng gói lõi (`packages/*`, `services/{retrieval,judge,rca_agent}`) thành package có phiên bản | `pyproject.toml` + `packages/core/__init__.py` (chờ gắn tag **`core-v1.0.0`**) | **Đã làm (2026-12-09)** |
+| 7. **Kiểm cổng `G-parity`:** chạy full `pytest`, `mypy`, `ruff` và tái kiểm parity GĐ2 (`26/26`, `38/38`, `114/114`, fingerprint `b0c54fa68ef65535`) | `scripts/m13_verify_gd2_parity.py`, `docs/milestones/M13-khoi-dong-gd3-parity.md` | **Đã làm (2026-12-09)** |
 
 **DoD M13 (`G-parity`):** `pytest`, `mypy`, `ruff` xanh; parity GĐ2 khớp 100% (`26/26`, `38/38`, `114/114`, fingerprint `b0c54fa68ef65535`); gói lõi cài đặt & import được sạch (`core-v1.0.0`); `0` USD API; báo cáo `docs/milestones/M13-*.md` đủ 4 phần.
 
@@ -93,8 +93,8 @@ chững lại từ 67% và tác động cả recall. Không chọn đặc trưng
 
 | # | Vấn đề | Khuyến nghị | Chặn gì |
 |---|---|---|---|
-| **P1** | Ngày bắt đầu `T0` (20 tuần) và mốc bảo vệ Đồ án tốt nghiệp theo lịch Khoa | Xác nhận để gắn ngày cụ thể vào `01-lo-trinh-gd3.md` | Không chặn M13 |
-| **P2** | Phần cứng chạy **OpenTelemetry Demo (Astronomy Shop)** + Redpanda + ClickHouse (~6–8 GB RAM riêng Docker) | Đo RAM/CPU/disk máy hiện tại ngay trước khi mở M14; cắt service UI thừa hoặc thuê VM ngắn hạn lúc thu dữ liệu | **Chặn M14 (`G-data`)** |
+| ~~**P1**~~ | Ngày bắt đầu `T0` (20 tuần) theo lịch Khoa | **Đã chốt 2026-12-09:** GĐ3 bắt đầu **tháng 01/2027** (`T0 = 2027-01-04` → T20 `2027-05-23`) | Đã chốt |
+| ~~**P2**~~ | Phần cứng chạy **OpenTelemetry Demo (Astronomy Shop)** + Redpanda + ClickHouse | **Đã đo 2026-12-09:** 12 CPU logic · 31,3 GB RAM · 306,7 GB ổ C trống · có sẵn `docker` & `kubectl` → chạy cục bộ đủ, không cần thuê VM | Đã chốt |
 | **P3** | Nhà cung cấp cho LLM thứ hai *(nhánh mở rộng M17)* | Chọn model cùng hạng giá với `gemini-2.5-flash` | Chỉ chặn M17 (mở rộng) |
 | **P4** | Ngân sách API GĐ3 dự kiến **18–30 USD** (chốt sau `G-data`) | Duyệt khung ngân sách và đặt spend cap AI Studio | Chặn từ Pha 3 (M16) |
 | **P5** | Phản hồi GVHD về kế hoạch GĐ3 (`KeHoach_ThucHien.tex`) | Ghi nhận sau buổi bảo vệ GĐ2 | Không chặn M13 |

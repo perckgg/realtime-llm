@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, FastAPI, HTTPException, Query
+import psycopg
+from clickhouse_connect.driver.exceptions import ClickHouseError
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 
 from services.api import readers
 from services.api.schemas import (
@@ -11,6 +14,7 @@ from services.api.schemas import (
     HealthResponse,
     IncidentDetailResponse,
     IncidentResponse,
+    ReadinessResponse,
     RunMetricsResponse,
     RunResponse,
     TopologyResponse,
@@ -19,8 +23,18 @@ from services.api.schemas import (
 app = FastAPI(
     title="AIOps RCA Platform API",
     description="Read-only API serving ClickHouse, PostgreSQL, and eval/results artifacts.",
-    version="0.1.0",
+    version="1.0.0",
 )
+
+
+@app.exception_handler(psycopg.OperationalError)
+@app.exception_handler(ClickHouseError)
+def _db_unavailable_handler(_request: Request, exc: Exception) -> JSONResponse:
+    return JSONResponse(
+        status_code=503,
+        content={"detail": f"Database unavailable: {type(exc).__name__}"},
+    )
+
 
 router = APIRouter()
 
@@ -28,6 +42,26 @@ router = APIRouter()
 @router.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse(status="ok")
+
+
+@router.get("/health/ready", response_model=ReadinessResponse)
+def readiness() -> ReadinessResponse:
+    checks = readers.check_db_health()
+    ready = checks["clickhouse"] and checks["postgres"]
+    if not ready:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "status": "degraded",
+                "clickhouse": checks["clickhouse"],
+                "postgres": checks["postgres"],
+            },
+        )
+    return ReadinessResponse(
+        status="ok",
+        clickhouse=checks["clickhouse"],
+        postgres=checks["postgres"],
+    )
 
 
 @router.get("/runs", response_model=list[RunResponse])

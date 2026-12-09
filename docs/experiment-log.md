@@ -2518,3 +2518,26 @@ Nội dung QĐ-047 gốc không sửa. Sau review M10-C (`55228a7`), thực hi�
 4. **Mở mốc M13 (Pha 1 / T1 — `G-parity`, 0 USD API):**
    - Chuyển `docs/CURRENT-MILESTONE.md` sang **M13** với 7 việc trả nợ kỹ thuật theo `docs/review-2026-11-22-codebase.md` + đóng gói `pyproject.toml` (`core-v1.0.0`) + cổng chặn parity GĐ2 100%.
    - Danh sách mở cần chốt trước các mốc sau (`P1–P6`): lịch `T0` (`P1`), đo phần cứng chạy OTel Demo Astronomy Shop trước M14 (`P2`), LLM 2 mở rộng (`P3`), duyệt khung ngân sách API `18–30 USD` trước M16 (`P4`), phản hồi GVHD sau bảo vệ GĐ2 (`P5`), và người chấm mù thứ 2 cho T15–T16 (`P6`).
+
+---
+
+## QĐ-053 — M13 (`G-parity`): Hoàn tất trả nợ kỹ thuật, đóng gói `core-v1.0.0`, qua cổng parity GĐ2 100% và kiểm phần cứng P2 (2026-12-09)
+
+**Phạm vi & chi phí:** hoàn tất toàn bộ 7 hạng mục kỹ thuật của **M13 (GĐ3 Pha 1 / T1)** trên nhánh `phase3/m13-parity` (`0` lần gọi LLM, `0,0000` USD API; không ghi đè `eval/results/`, không đổi chữ ký 4 Protocol lõi).
+
+**Thay đổi mã nguồn:**
+- `eval/harness/rescue.py`: sửa lỗi điểm lưới infeasible chưa được chấm gây `ValueError` (`evaluate()` chỉ dựng `entry()` cho điểm feasible `<= cap`, lưu điểm infeasible ở `infeasible_points`; giữ nguyên guard `ValueError` cho điểm feasible chưa chấm; guard `write()` khi `points` rỗng).
+- `services/judge/registry.py`: thắt `REGISTERED_API_MODELS = {"gemini-2.5-flash"}`; chỉ cho phép `gemini-2.5-flash-lite` khi có `cache_read_paths` (G-paper replay); hỗ trợ `allow_unregistered_model` (cho M17/Production BYOK) và truyền `timeout_seconds`.
+- `services/judge/backends.py`: bắt `(ValueError, TypeError, UnicodeDecodeError)` khi đọc JSON body HTTP 200 méo/rỗng trong `_post_json_with_retry`, retry rồi trả `BackendResponse(error=...)` → `manual_review` thay vì crash.
+- `services/api/{readers,main,schemas}.py`: đọc `DEFAULT_DETECTOR_THRESHOLD` & `C1_FUSION_WEIGHTS` từ `eval/configs/h0_test_c1_k0.yaml` (`load_c1_defaults()`), thêm `_ALERT_SELECT_COL_COUNT` guard & `_safe_run_dir()` chống path traversal; thêm `GET /health/ready` và exception handler trả `503` khi ClickHouse/PostgreSQL down.
+- `eval/harness/h1.py`, `services/retrieval/bm25_hybrid.py`, `eval/__main__.py`: nhận `gate_thetas` động ở `h1.analyze()`; cấu hình hóa `bm25_k1`/`bm25_b`/`bm25_blend`/`semantic_blend` ở `Bm25HybridRetriever`; thêm subcommand `py -m eval ablation --config <yaml>` (dispatch theo `kind: ctav | rescue | rca`).
+- `services/web/src/{api/types.ts,theme/tokens.ts,mock/fixtures.ts}`: xoá dead code `cross_modal` (đã cắt ở QĐ-011).
+- `pyproject.toml` + `packages/core/__init__.py`: nâng `version = "1.0.0"`, tách 10 dependency lõi khỏi optional extra `[platform]` & `[dev]`, tạo facade công khai `packages.core` v`1.0.0` phục vụ đồng thời cả nhánh GĐ3 và nhánh Production riêng (`alert-triage`).
+- `scripts/m13_verify_gd2_parity.py` & `tests/test_m13_core_and_debt.py`: script tái kiểm cổng `G-parity` offline (`DEMO_OFFLINE=1`) và 11 unit test bao phủ toàn bộ mục nợ M13.
+
+**Kết quả kiểm chứng cổng `G-parity`:**
+- `scripts/m13_verify_gd2_parity.py`: **`rca_final_val_v1` 26/26**, **`rca_final_test_v1` 38/38**, **`rca_sens_test_c3rolling_v1` 114/114** (incidents, rankings, report hashes khớp 100%), method fingerprint **`b0c54fa68ef65535`**, cache hit `100%`, `0` gọi API.
+- `pytest` non-DB: **215 passed, 0 failed** (`150` core tests gồm `11/11` ở `tests/test_m13_core_and_debt.py` + `63` harness/split/metric tests + `2/2` non-DB ở `tests/test_api.py`); `mypy packages services`: sạch **44/44 file**; `ruff check` trên code M13: **All checks passed**; `npm.cmd --prefix services/web run check`: **pass 100%** (TS + smoke).
+- **Kiểm phần cứng P2:** 12 CPU logic, 31,3 GB RAM (10,8 GB trống), ổ C trống 306,7 GB, đã cài `docker` & `kubectl` → **đủ chạy cục bộ OpenTelemetry Demo (Astronomy Shop) + Redpanda + ClickHouse + PostgreSQL ở M14**, không cần thuê VM.
+
+**Báo cáo mốc:** `docs/milestones/M13-khoi-dong-gd3-parity.md` (chờ người dùng review chốt M13-C1/M13-C2 để commit, gắn tag `core-v1.0.0` và sang M14 / nhánh Production riêng).

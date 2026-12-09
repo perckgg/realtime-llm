@@ -54,23 +54,23 @@ Không cần nhắc đến thương mại hóa trong quyển luận văn, thiế
 
 ## 4. Kế hoạch Triển khai Song hành (Dual-Track Roadmap)
 
-Để đảm bảo việc chuẩn bị sản phẩm **không làm trễ hay làm lệch kết quả luận văn**, lộ trình được chia thành 4 pha khớp với lịch M13–M22 của `01-lo-trinh-gd3.md` (giả định `T0 = 2027-02-22`, kết thúc T20 vào khoảng `2027-07-11`):
+Để đảm bảo việc chuẩn bị sản phẩm **không làm trễ hay làm lệch kết quả luận văn**, lộ trình được chia thành 4 pha khớp với lịch M13–M22 của `01-lo-trinh-gd3.md` (**đã chốt `P1` ngày 2026-12-09: GĐ3 bắt đầu tháng 01/2027**, mốc tham chiếu `T0 = 2027-01-04`, kết thúc T20 vào `2027-05-23`):
 
 ```mermaid
 flowchart LR
-    subgraph P1["Pha 1: Đóng gói GĐ2 (Nay -> 02/2027)"]
-        M12["M12: Chốt quyển GĐ2, kiểm số, tổng duyệt Demo Offline, bảo vệ GĐ2 (tuần 2027-02-08)"]
+    subgraph P1["Pha 1: Đóng gói GĐ2 & Chốt Core (12/2026)"]
+        M12["M12: Đóng băng GĐ2 tại tag gd2-final (77ab9da); xong kỹ thuật M13 (G-parity) sớm"]
     end
-    subgraph P2["Pha 2: Lõi GĐ3 & Tách Core (T1-T7: 02/2027 -> 04/2027)"]
-        M13["M13: Trả nợ kỹ thuật, kiểm parity GĐ2, đóng gói core-v1.0.0"]
-        M14_15["M14-M15: Testbed Online Boutique + Stream Mode (Redpanda)"]
+    subgraph P2["Pha 2: Testbed, Stream & Tách Product (T1-T7: 01/2027 -> 02/2027)"]
+        M13["M13: Tag core-v1.0.0 (đã đạt G-parity)"]
+        M14_15["M14-M15: Testbed OpenTelemetry Demo (Astronomy Shop) + Stream Mode (Redpanda)"]
         PROD_INIT["Khởi tạo repo riêng alert-triage (import core-v1.0.0)"]
     end
-    subgraph P3["Pha 3: Ưu tiên Thực nghiệm GĐ3 (T8-T20: 04/2027 -> 07/2027)"]
-        M16_22["M16-M22: C3-Online, Gate bỏ qua LLM (H8), G-test2 (H6-H9), Bảo vệ Luận văn"]
+    subgraph P3["Pha 3: Ưu tiên Thực nghiệm GĐ3 (T8-T20: 02/2027 -> 05/2027)"]
+        M16_22["M16-M22: C3-Online + Reranking, Pre-LLM Gate 2 tín hiệu (H8), G-test2 (H6-H9), Bảo vệ ĐATN"]
         PROD_FREEZE["Đóng băng code Product trong M16-M19; chạy thử Shadow Mode trên Testbed ở M20-M21"]
     end
-    subgraph P4["Pha 4: Thương mại hóa (Sau bảo vệ GĐ3, từ 07/2027)"]
+    subgraph P4["Pha 4: Thương mại hóa (Sau bảo vệ GĐ3, từ 06/2027)"]
         V01_03["Hoàn thiện v0.1 -> v0.2 -> v0.3 & Chạy Shadow POC với khách hàng"]
     end
     P1 --> P2 --> P3 --> P4
@@ -80,7 +80,7 @@ flowchart LR
 
 | Pha | Trọng tâm Luận văn Thạc sĩ (Repo nghiên cứu này) | Trọng tâm Sản phẩm (Repo sản phẩm riêng) | Quy tắc bảo vệ tiến độ & Sở hữu trí tuệ |
 |---|---|---|---|
-| **Pha 1**<br>*(Nay $\rightarrow$ Bảo vệ GĐ2, tuần 2027-02-08)* | Hoàn tất **M11 $\rightarrow$ M12**: kiểm khớp 100% số liệu, chụp lại hình Chương 6, tổng duyệt demo ngoại tuyến lần 2, bảo vệ GĐ2. | **Chỉ dừng ở bộ tài liệu thiết kế này** (`docs/phase3/02..06`). Không viết code sản phẩm vào repo luận văn; hỏi trước quy định sở hữu trí tuệ với GVHD/Khoa. | `0` giờ code product; `100%` tập trung bảo vệ GĐ2. |
-| **Pha 2**<br>*(GĐ3 T1–T7, ~2027-02-22 $\rightarrow$ 2027-04-11)* | **M13–M15:** Trả nợ kỹ thuật (giữ parity GĐ2 `100%`), đóng gói lõi thành package `core-v1.0.0`; dựng Testbed Online Boutique + Chaos Mesh + luồng Redpanda (`G-data`, `G-stream`). | Tạo repo riêng cho `alert-triage`; viết Webhook Alertmanager, Adapter Loki/Tempo/Prometheus và Slack Socket Mode (`v0.1`) cắm vào `core-v1.0.0`. | Dùng chung Testbed của M14 để test `v0.1`, tuyệt đối không chạm vào tập `test` niêm phong của GĐ3. |
-| **Pha 3**<br>*(GĐ3 T8–T20, ~2027-04-12 $\rightarrow$ 2027-07-11)* | **M16–M22:** Phát triển `C3-Online` + cổng bỏ qua LLM; tiền đăng ký `H6–H9`; chạy `G-test2` một lần; viết luận văn & bảo vệ cuối. | **Đóng băng tính năng product trong suốt M16–M19.** Ở M20–M21 chỉ nâng cấp lõi lên `core-v1.1.0` (`C3-Online`) và cho `v0.1` chạy shadow mode trên Testbed. | Không để product lấy bất kỳ giờ làm việc nào của đợt kiểm định `G-test2`. |
-| **Pha 4**<br>*(Sau bảo vệ GĐ3, từ 07/2027)* | Đóng băng vĩnh viễn repo luận văn làm hồ sơ tái lập học thuật công khai. | Triển khai **Shadow-Mode POC 14 ngày** cho các đội SRE đầu tiên; phát triển tiếp `v0.2` (Change correlation + Incident Card) và `v0.3` (Multi-tenant, SSO, PagerDuty). | Tách bạch hoàn toàn repo thương mại theo thỏa thuận IP đã thống nhất ở Pha 1. |
+| **Pha 1**<br>*(12/2026 — trước `T0` tháng 01/2027)* | Đã đóng băng **M11–M12** (`gd2-final` @ `77ab9da`), hoàn tất kỹ thuật **M13 (`G-parity`)** và chuẩn bị sớm hạ tầng Testbed OTel Demo; giữ `gd2-final` cho tổng duyệt & bảo vệ GĐ2. | Chốt gói lõi `core-v1.0.0`; hỏi quy định sở hữu trí tuệ với GVHD/Khoa trước khi khởi tạo repo riêng `alert-triage`. | Không trộn code product vào repo luận văn. |
+| **Pha 2**<br>*(GĐ3 T1–T7, `2027-01-04` $\rightarrow$ `2027-02-21`)* | **M14–M15:** Dựng Testbed **OpenTelemetry Demo (Astronomy Shop)** + tiêm lỗi có seed + niêm phong SHA-256 `test` (`G-data`), tích hợp luồng Redpanda + watermark + đồ thị động (`G-stream`). | Tạo repo riêng cho `alert-triage`; viết Webhook Alertmanager, Adapter Loki/Tempo/Prometheus, PII Scrubber và Slack Socket Mode (`v0.1`) cắm vào `core-v1.0.0`. | Dùng chung Testbed của M14 để test `v0.1`, tuyệt đối không chạm vào tập `test` niêm phong của GĐ3. |
+| **Pha 3**<br>*(GĐ3 T8–T20, `2027-02-22` $\rightarrow$ `2027-05-23`)* | **M16–M22:** Phát triển `C3-Online` chống nhiễm bẩn + reranking + Pre-LLM Gate 2 tín hiệu + RCA đa bước; tiền đăng ký `G-reg` (`H6–H9`); chạy `G-test2` một lần; chấm mù 2 người (Cohen's κ); viết ĐATN & bảo vệ. | **Đóng băng tính năng product trong suốt M16–M19.** Ở M20–M21 chỉ nâng cấp lõi lên `core-v1.1.0` (`C3-Online`) và cho `v0.1` chạy shadow mode trên Testbed. | Không để product lấy bất kỳ giờ làm việc nào của đợt kiểm định `G-test2`. |
+| **Pha 4**<br>*(Sau bảo vệ GĐ3, từ 06/2027)* | Đóng băng vĩnh viễn repo luận văn làm hồ sơ tái lập học thuật công khai. | Triển khai **Shadow-Mode POC 14 ngày** cho các đội SRE đầu tiên; phát triển tiếp `v0.2` (Change correlation + Incident Card) và `v0.3` (Multi-tenant, SSO, PagerDuty). | Tách bạch hoàn toàn repo thương mại theo thỏa thuận IP đã thống nhất ở Pha 1. |

@@ -334,7 +334,11 @@ def _slope(groups: Sequence[Sequence[tuple[float, int]]]) -> float:
     return sum((x - mx) * (y - my) for x, y in xy) / var if var else math.nan
 
 
-def analyze(results: Mapping[str, Sequence[Mapping[str, Any]]], seed: int = 42) -> dict[str, Any]:
+def analyze(
+    results: Mapping[str, Sequence[Mapping[str, Any]]],
+    seed: int = 42,
+    gate_thetas: Sequence[float] = GATE_THETAS,
+) -> dict[str, Any]:
     """Rates of raw TRUE_ALERT (the judge's own label) and of routed alerts (verdict after the
     decision rules) per condition and label, paired differences vs the baseline of each
     PAIRS entry (bootstrap over candidates + exact McNemar), and the time-proximity slope."""
@@ -357,7 +361,7 @@ def analyze(results: Mapping[str, Sequence[Mapping[str, Any]]], seed: int = 42) 
                     f"{theta:.2f}": _rate(
                         [int(r["raw_verdict"] == "TRUE_ALERT" and (r.get("confidence") or 0) >= theta) for r in sub]
                     )
-                    for theta in GATE_THETAS
+                    for theta in gate_thetas
                 },
             }
         report["conditions"][cond] = entry

@@ -138,10 +138,9 @@ function iso(ms: number): string {
 
 /**
  * Câu chuyện các con số kể: baseline BM25 tái lập được Giai đoạn 1; temporal
- * nhỉnh hơn chút; graph khá hơn rõ ở Hit@1 vì nó biết topology; cross_modal khá
- * ở context precision nhưng chậm; hybrid tốt nhất nhưng chậm nhất. Đây là giả
- * thuyết của luận văn, không phải kết quả — chỉ để kiểm tra biểu đồ có đọc được
- * khi các thanh sát nhau hay không.
+ * nhỉnh hơn chút; graph khá hơn rõ ở Hit@1 vì nó biết topology; hybrid tốt nhất
+ * nhưng chậm nhất. Đây là giả thuyết của luận văn, không phải kết quả — chỉ để
+ * kiểm tra biểu đồ có đọc được khi các thanh sát nhau hay không.
  */
 const RUN_SPEC: Record<
   RetrievalStrategy,
@@ -149,7 +148,6 @@ const RUN_SPEC: Record<
 > = {
   bm25_hybrid: { precision: 0.32, recall: 0.58, fpr: 0.046, hit1: 0.29, hit3: 0.51, ctx: 0.41, rlat: 88, llat: 1420 },
   temporal: { precision: 0.36, recall: 0.61, fpr: 0.041, hit1: 0.31, hit3: 0.55, ctx: 0.44, rlat: 62, llat: 1380 },
-  cross_modal: { precision: 0.44, recall: 0.6, fpr: 0.032, hit1: 0.38, hit3: 0.63, ctx: 0.57, rlat: 210, llat: 1510 },
   graph: { precision: 0.47, recall: 0.57, fpr: 0.028, hit1: 0.49, hit3: 0.71, ctx: 0.55, rlat: 134, llat: 1460 },
   hybrid_bm25_graph: { precision: 0.51, recall: 0.63, fpr: 0.025, hit1: 0.52, hit3: 0.74, ctx: 0.61, rlat: 246, llat: 1490 },
 };
@@ -317,8 +315,6 @@ function makeContextEvents(
           return { bm25_score: round(6.4 - i * 0.45 + r(), 2), time_distance_sec: Math.abs(offset) / 1000 };
         case "temporal":
           return { window_size_sec: 120, score_mapping: "gaussian", time_distance_sec: Math.abs(offset) / 1000 };
-        case "cross_modal":
-          return { channel: modality, channel_rank: (i % 3) + 1, fusion_weight: round(0.5 - i * 0.05, 2) };
         case "graph":
           return {
             graph_distance: evService === service ? 0 : 1,

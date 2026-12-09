@@ -95,7 +95,9 @@ class _Corpus:
             total += item.length
         self.avgdl = (total / len(items) or 1.0) if items else 1.0
 
-    def _bm25(self, query_tokens: list[str], item: _Indexed, k1: float = 1.5, b: float = 0.75) -> float:
+    def _bm25(
+        self, query_tokens: list[str], item: _Indexed, k1: float = 1.5, b: float = 0.75
+    ) -> float:
         n = len(self.items)
         if not query_tokens or n <= 0:
             return 0.0
@@ -110,16 +112,25 @@ class _Corpus:
             score += idf * ((frequency * (k1 + 1)) / denominator)
         return score
 
-    def search(self, query: str, top_n: int) -> list[tuple[float, float, _Indexed]]:
+    def search(
+        self,
+        query: str,
+        top_n: int,
+        *,
+        k1: float = 1.5,
+        b: float = 0.75,
+        bm25_blend: float = 0.6,
+        semantic_blend: float = 0.4,
+    ) -> list[tuple[float, float, _Indexed]]:
         """(search score, raw bm25, item), best first; ties keep corpus order."""
         query_tokens = tokenize(query)
         query_embedding = embed(query_tokens)
         matches = []
         for item in self.items:
-            bm25 = self._bm25(query_tokens, item)
+            bm25 = self._bm25(query_tokens, item, k1=k1, b=b)
             bm25_normalized = bm25 / (bm25 + 1.0) if bm25 > 0 else 0.0
             semantic = cosine(query_embedding, item.embedding)
-            matches.append(((0.6 * bm25_normalized) + (0.4 * semantic), bm25, item))
+            matches.append(((bm25_blend * bm25_normalized) + (semantic_blend * semantic), bm25, item))
         matches.sort(key=lambda match: match[0], reverse=True)
         return matches[:top_n]
 
@@ -215,6 +226,10 @@ class Bm25HybridRetriever:
         window_seconds: int = 60,
         pool: Literal["window", "global"] = "window",
         extra_query_terms: Callable[[AlertCandidate], Sequence[str]] | None = None,
+        bm25_k1: float = 1.5,
+        bm25_b: float = 0.75,
+        bm25_blend: float = 0.6,
+        semantic_blend: float = 0.4,
     ) -> None:
         self.store = store
         self.time_margin = timedelta(minutes=time_margin_minutes)
@@ -226,6 +241,10 @@ class Bm25HybridRetriever:
         self.window = timedelta(seconds=window_seconds)
         self.pool = pool
         self.extra_query_terms = extra_query_terms
+        self.bm25_k1 = bm25_k1
+        self.bm25_b = bm25_b
+        self.bm25_blend = bm25_blend
+        self.semantic_blend = semantic_blend
         self._global: _Corpus | None = None
         self._indexed: dict[str, _Indexed] = {}
 
@@ -256,7 +275,14 @@ class Bm25HybridRetriever:
         query = build_query(candidate, extra)
         corpus = self._corpus(candidate, start, end)
         top_k = budget.top_k
-        matches = corpus.search(query, top_n=max(self.search_k, top_k * 20))
+        matches = corpus.search(
+            query,
+            top_n=max(self.search_k, top_k * 20),
+            k1=self.bm25_k1,
+            b=self.bm25_b,
+            bm25_blend=self.bm25_blend,
+            semantic_blend=self.semantic_blend,
+        )
 
         strict: list[tuple[float, dict[str, float], EvidenceDoc]] = []
         relaxed: list[tuple[float, dict[str, float], EvidenceDoc]] = []

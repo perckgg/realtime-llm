@@ -1,7 +1,9 @@
 """`py -m eval run --config eval/configs/<name>.yaml` (02 SS3);
 `py -m eval compare --runs a=run_a,b=run_b [--detector-only run] --out name` (eval/harness/compare.py);
 `py -m eval ctav --config eval/configs/ctav_final.yaml` (eval/harness/ctav.py);
-`py -m eval rescue --config eval/configs/m7_rescue_*.yaml` (eval/harness/rescue.py)."""
+`py -m eval rescue --config eval/configs/m7_rescue_*.yaml` (eval/harness/rescue.py);
+`py -m eval rca --config eval/configs/rca_final.yaml` (eval/harness/rca.py);
+`py -m eval ablation --config eval/configs/<ctav|rescue|rca>.yaml` (dispatches by `kind:`)."""
 
 from __future__ import annotations
 
@@ -97,6 +99,23 @@ def _rca(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ablation(args: argparse.Namespace) -> int:
+    """Dispatch an ablation config by its `kind:` field (ctav | rescue | rca)."""
+    import yaml
+
+    raw = yaml.safe_load(args.config.read_text(encoding="utf-8")) or {}
+    kind = str(raw.get("kind") or "").strip().lower()
+    if kind == "ctav":
+        return _ctav(args)
+    if kind == "rescue":
+        return _rescue(args)
+    if kind == "rca":
+        return _rca(args)
+    raise SystemExit(
+        f"{args.config}: unsupported ablation kind {kind!r} (expected 'ctav', 'rescue', or 'rca')"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="py -m eval")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -114,6 +133,8 @@ def main() -> int:
     rescue_parser.add_argument("--config", type=Path, required=True)
     rca_parser = sub.add_parser("rca", help="RCA agent on the alerts of a CTAV run: incidents, Hit@k, ARR, reports (M9)")
     rca_parser.add_argument("--config", type=Path, required=True)
+    ablation_parser = sub.add_parser("ablation", help="Run a CTAV, rescue, or RCA ablation config (dispatches by kind)")
+    ablation_parser.add_argument("--config", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "compare":
         return _compare(args)
@@ -123,6 +144,8 @@ def main() -> int:
         return _rescue(args)
     if args.command == "rca":
         return _rca(args)
+    if args.command == "ablation":
+        return _ablation(args)
     load_dotenv(REPO / ".env")
     out_dir = run(load_config(args.config))
     metrics = json.loads((out_dir / "metrics.json").read_text(encoding="utf-8"))

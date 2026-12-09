@@ -95,7 +95,6 @@ export const faultTypeLabel: Record<FaultType, string> = {
 export const STRATEGY_ORDER: RetrievalStrategy[] = [
   "bm25_hybrid",
   "temporal",
-  "cross_modal",
   "graph",
   "hybrid_bm25_graph",
 ];
@@ -103,7 +102,6 @@ export const STRATEGY_ORDER: RetrievalStrategy[] = [
 export const strategyColor: Record<RetrievalStrategy, string> = {
   bm25_hybrid: series[0],
   temporal: series[1],
-  cross_modal: series[2],
   graph: series[3],
   hybrid_bm25_graph: series[4],
 };
@@ -111,7 +109,6 @@ export const strategyColor: Record<RetrievalStrategy, string> = {
 export const strategyLabel: Record<RetrievalStrategy, string> = {
   bm25_hybrid: "BM25 hybrid (baseline)",
   temporal: "Temporal",
-  cross_modal: "Cross-modal",
   graph: "Graph RAG",
   hybrid_bm25_graph: "Hybrid BM25 + Graph",
 };

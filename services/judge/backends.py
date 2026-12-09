@@ -260,14 +260,17 @@ def _post_json_with_retry(
             limiter.acquire()
         try:
             with request.urlopen(req, timeout=timeout_seconds) as response:
-                return json.loads(response.read().decode("utf-8")), attempt
+                parsed = json.loads(response.read().decode("utf-8"))
+            if not isinstance(parsed, dict):
+                raise TypeError(f"expected JSON object, got {type(parsed).__name__}")
+            return parsed, attempt
         except HTTPError as exc:
             if exc.code not in {429, 500, 502, 503, 504} or attempt >= retries:
                 raise _RequestFailed(f"HTTP {exc.code}: {exc.reason}", attempt) from exc
             time.sleep(_backoff_seconds(exc, attempt))
-        except (OSError, HTTPException) as exc:
-            # URLError, and also errors raised while reading the body (TimeoutError,
-            # ConnectionResetError, RemoteDisconnected, IncompleteRead), which urllib does not wrap
+        except (OSError, HTTPException, ValueError, TypeError, UnicodeDecodeError) as exc:
+            # URLError, body read errors (TimeoutError, ConnectionResetError, RemoteDisconnected,
+            # IncompleteRead), and malformed/empty HTTP 200 JSON responses.
             if attempt >= retries:
                 raise _RequestFailed(str(exc), attempt) from exc
             time.sleep(min(60.0, 2.0 * (2**attempt)) + random.uniform(0, 1.0))
