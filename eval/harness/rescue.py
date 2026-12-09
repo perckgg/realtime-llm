@@ -204,11 +204,27 @@ def evaluate(config: Mapping[str, Any], base: Base, frame: pd.DataFrame, results
         }
 
     off = entry("off", np.zeros(len(ids), dtype=bool), 0, {"eta": None, "tau": None})
-    rows = [
-        entry(point_name(p), masks[point_name(p)], sum(e > 0 for e in (p.eta1, p.eta2, p.eta3)),
-              {"eta": [p.eta1, p.eta2, p.eta3], "tau": p.tau})
-        for p in points
-    ]
+    rows: list[dict[str, Any]] = []
+    infeasible_rows: list[dict[str, Any]] = []
+    for p in points:
+        pname = point_name(p)
+        rescued = masks[pname]
+        nonzero = sum(e > 0 for e in (p.eta1, p.eta2, p.eta3))
+        extra = {"eta": [p.eta1, p.eta2, p.eta3], "tau": p.tau}
+        if int(rescued.sum()) <= cap:
+            rows.append(entry(pname, rescued, nonzero, extra))
+        else:
+            infeasible_rows.append(
+                {
+                    "name": pname,
+                    **extra,
+                    "nonzero_eta": nonzero,
+                    "rescued": int(rescued.sum()),
+                    "rescued_in_subset": int((rescued & base.mask).sum()),
+                    "feasible": False,
+                    "skipped_unjudged": bool((rescued & ~judged).any()),
+                }
+            )
     feasible = [r for r in rows if r["feasible"]]
     selected = _select([off, *feasible])
     best_point = _select(feasible) if feasible else off
@@ -250,6 +266,7 @@ def evaluate(config: Mapping[str, Any], base: Base, frame: pd.DataFrame, results
         "max_added_calls": cap,
         "off": public(off),
         "points": [public(r) for r in rows],
+        "infeasible_points": infeasible_rows,
         "selected": public(selected),
         "best_point": public(best_point),
         "c5_kept": selected is not off,
@@ -269,7 +286,7 @@ def write(report: Mapping[str, Any], out_dir: Path, config_text: str, union: pd.
     (out_dir / "config.snapshot.yaml").write_text(config_text, encoding="utf-8")
     if union is not None:
         union.to_csv(out_dir / "rescue_windows.csv", index=False)
-    if "points" in report and "metrics" in (report["points"] or [{}])[0]:
+    if report.get("points") and "metrics" in report["points"][0]:
         with (out_dir / "points.csv").open("w", newline="", encoding="utf-8") as handle:
             writer = csv.writer(handle)
             writer.writerow(["name", "eta1", "eta2", "eta3", "tau", "feasible", "rescued", "rescued_in_subset",

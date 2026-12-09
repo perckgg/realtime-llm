@@ -50,24 +50,120 @@ from services.api.schemas import (
 
 REPO = Path(__file__).resolve().parents[2]
 RESULTS_DIR = Path(os.environ.get("RESULTS_DIR", str(REPO / "eval" / "results")))
-DEFAULT_DETECTOR_THRESHOLD = 0.85
-
-# C1 parameters of the frozen CTAV topology tier (eval/configs/h0_{val,test}_c1_k0.yaml,
-# QD-021..025); tests/test_api.py checks they still match both configs.
-C1_FUSION_WEIGHTS = FusionWeightsResponse(
-    alpha=0.35, beta=0.25, gamma=0.40, tau_seconds=300.0, graph_max_distance=2
+_DEFAULT_C1_CONFIG_PATH = Path(
+    os.environ.get("C1_CONFIG_PATH", str(REPO / "eval" / "configs" / "h0_test_c1_k0.yaml"))
 )
+
+
+def load_c1_defaults(config_path: Path | None = None) -> tuple[float, FusionWeightsResponse]:
+    """Load detector threshold and C1 fusion weights from the frozen C1 config YAML.
+
+    Falls back to the frozen GD2 values only when the config file is absent (e.g. a
+    stripped container image that does not mount `eval/configs/`).
+    """
+    path = config_path or _DEFAULT_C1_CONFIG_PATH
+    if path.exists():
+        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        detector_cfg = raw.get("detector") or {}
+        params = (raw.get("retrieval") or {}).get("params") or {}
+        if "threshold" in detector_cfg and {
+            "alpha",
+            "beta",
+            "gamma",
+            "tau_seconds",
+            "graph_max_distance",
+        } <= set(params):
+            return (
+                float(detector_cfg["threshold"]),
+                FusionWeightsResponse(
+                    alpha=float(params["alpha"]),
+                    beta=float(params["beta"]),
+                    gamma=float(params["gamma"]),
+                    tau_seconds=float(params["tau_seconds"]),
+                    graph_max_distance=int(params["graph_max_distance"]),
+                ),
+            )
+    return (
+        0.85,
+        FusionWeightsResponse(
+            alpha=0.35, beta=0.25, gamma=0.40, tau_seconds=300.0, graph_max_distance=2
+        ),
+    )
+
+
+DEFAULT_DETECTOR_THRESHOLD, C1_FUSION_WEIGHTS = load_c1_defaults()
 
 _ALERT_ID_RE = re.compile(r"^cand-([^:]+):([^:]+):r\d+$")
-_ALERT_SELECT_COLS = (
-    "run_id, window_id, service, window_ts, anomaly_score, candidate_source, "
-    "rescue_score, rescue_lambda_log, rescue_phi_topo, rescue_delta_time, "
-    "retrieval_strategy, retrieval_latency_ms, context_event_count, context_tokens, "
-    "retrieval_truncated, verdict, raw_verdict, routing_tier, evidence_origin, "
-    "threshold_applied, confidence, judge_backend, llm_latency_ms, cache_hit, "
-    "downgraded, downgraded_gating, downgraded_anchoring, "
-    "label_is_fault, label_fault_type, label_root_cause"
+_ALERT_SELECT_COL_LIST = (
+    "run_id",
+    "window_id",
+    "service",
+    "window_ts",
+    "anomaly_score",
+    "candidate_source",
+    "rescue_score",
+    "rescue_lambda_log",
+    "rescue_phi_topo",
+    "rescue_delta_time",
+    "retrieval_strategy",
+    "retrieval_latency_ms",
+    "context_event_count",
+    "context_tokens",
+    "retrieval_truncated",
+    "verdict",
+    "raw_verdict",
+    "routing_tier",
+    "evidence_origin",
+    "threshold_applied",
+    "confidence",
+    "judge_backend",
+    "llm_latency_ms",
+    "cache_hit",
+    "downgraded",
+    "downgraded_gating",
+    "downgraded_anchoring",
+    "label_is_fault",
+    "label_fault_type",
+    "label_root_cause",
 )
+_ALERT_SELECT_COLS = ", ".join(_ALERT_SELECT_COL_LIST)
+_ALERT_SELECT_COL_COUNT = len(_ALERT_SELECT_COL_LIST)
+
+
+def check_db_health() -> dict[str, bool]:
+    """Check reachability of ClickHouse and PostgreSQL without raising."""
+    from clickhouse_connect.driver.exceptions import ClickHouseError
+
+    ch_ok = False
+    try:
+        ch = clickhouse.get_client()
+        try:
+            ch.query("SELECT 1")
+            ch_ok = True
+        finally:
+            ch.close()
+    except (ClickHouseError, OSError, RuntimeError):
+        ch_ok = False
+
+    pg_ok = False
+    try:
+        with pg_connect(timeout_seconds=2) as conn:
+            conn.execute("SELECT 1").fetchone()
+            pg_ok = True
+    except (psycopg.Error, OSError):
+        pg_ok = False
+    return {"clickhouse": ch_ok, "postgres": pg_ok}
+
+
+def _safe_run_dir(run_id: str) -> Path | None:
+    """Resolve `RESULTS_DIR / run_id` while rejecting path traversal attempts."""
+    if not run_id or "/" in run_id or "\\" in run_id or run_id in {".", ".."}:
+        return None
+    root = RESULTS_DIR.resolve()
+    candidate = (root / run_id).resolve()
+    if candidate.parent != root:
+        return None
+    return candidate
 
 
 def pg_connect(timeout_seconds: int = 5) -> psycopg.Connection[dict[str, Any]]:
@@ -126,6 +222,10 @@ def _normalize_origin(raw: str) -> EvidenceOrigin:
 
 
 def _row_to_alert(row: Sequence[Any]) -> AlertResponse:
+    if len(row) != _ALERT_SELECT_COL_COUNT:
+        raise ValueError(
+            f"expected {_ALERT_SELECT_COL_COUNT} columns from fact_alert_evaluation, got {len(row)}"
+        )
     (
         run_id,
         window_id,
@@ -361,7 +461,9 @@ def list_runs() -> list[RunResponse]:
 
 
 def get_run_metrics(run_id: str) -> RunMetricsResponse | None:
-    run_dir = RESULTS_DIR / run_id
+    run_dir = _safe_run_dir(run_id)
+    if run_dir is None:
+        return None
     rca_path = run_dir / "rca.json"
     ctav_path = run_dir / "ctav.json"
     metrics_path = run_dir / "metrics.json"

@@ -19,7 +19,6 @@ export type FaultType =
 export type RetrievalStrategy =
   | "bm25_hybrid"
   | "temporal"
-  | "cross_modal"
   | "graph"
   | "hybrid_bm25_graph";
 

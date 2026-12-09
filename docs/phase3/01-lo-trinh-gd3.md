@@ -55,18 +55,20 @@ Các ngưỡng chấp nhận ($\delta_1$, $\delta_2$, $X\%$) được chốt c�
 
 Đánh số cột mốc nối tiếp GĐ2 (`M13..M22`) để giữ liền mạch `QĐ` trong `docs/experiment-log.md`, tổ chức thành **5 Pha (T1–T20)** với **5 cổng nghiệm thu bắt buộc**: **`G-parity`**, **`G-data`**, **`G-stream`**, **`G-reg`**, **`G-test2`**.
 
-| Pha | Mốc | Tên | Cổng nghiệm thu (Gate) | Tuần |
-|---|---|---|---|---|
-| **Pha 1** | **M13** | Khởi động GĐ3, trả nợ kỹ thuật & đóng gói lõi (`core-v1.0.0`) | **`G-parity`** (T1): khớp 100% GĐ2 | T1 |
-| **Pha 1** | **M14** | Testbed OpenTelemetry Demo (Astronomy Shop) + bộ dữ liệu mới | **`G-data`** (T5): nhãn đạt kiểm định; `test` niêm phong SHA-256 | T2–T5 |
-| **Pha 2** | **M15** | Đường ống luồng trực tuyến (Redpanda, watermark, đồ thị động) | **`G-stream`** (T7): replay = stream 100% + $p_{50}/p_{95}$ từng tầng | T6–T7 |
-| **Pha 3** | **M16** | `C3-Online` chống nhiễm bẩn + reranking + cổng tiền lọc 2 tín hiệu + nâng cấp RCA (trên `val`) | Ablation CI 95% trên `val` | T8–T10 |
-| **Pha 3** | **M17** *(mở rộng)* | Judge thứ hai khác họ trên `val` (chỉ chạy nếu đủ ngân sách & tiến độ) | Quyết định có đưa LLM 2 vào `test` không | T10–T11 |
-| **Pha 3** | **M18** | Đóng băng cấu hình & tiền đăng ký giả thuyết H6–H9 | **`G-reg`** (T11): commit riêng chốt config & $\delta_1, \delta_2, X\%$ | T11 |
-| **Pha 4** | **M19** | Kiểm định một lần trên `test` niêm phong cho H6–H8 | **`G-test2`** (T13): 0 đổi tham số sau mở `test` | T12–T13 |
-| **Pha 4** | **M20** | RCA nâng cấp trên `test` (H9) + Dashboard SSE trực tuyến song song offline | H9 có kết luận; demo 2 chế độ | T14–T15 |
-| **Pha 4** | **M21** | Chấm mù **2 người độc lập (Cohen's $\kappa$)** + phân tích ca sai (gối đầu T15–T16) | Bảng chấm mù + Cohen's $\kappa$ | T15–T16 |
-| **Pha 5** | **M22** | Chốt số liệu, báo cáo Đồ án tốt nghiệp, kiểm tái lập sạch, slide & bảo vệ | Khớp 100% số liệu + tái lập sạch | T17–T20 |
+**Mốc thời gian đã chốt (`P1`, người dùng xác nhận 2026-12-09):** GĐ3 bắt đầu từ **tháng 01/2027** (mốc tham chiếu `T0 = 2027-01-04`, kết thúc T20 vào `2027-05-23`). Phần kỹ thuật **M13 (`G-parity`)** đã hoàn tất sớm trong tháng 12/2026 để mở đường chạy sớm M14 & né tuần nghỉ Tết Nguyên đán (đầu tháng 02/2027).
+
+| Pha | Mốc | Tên | Cổng nghiệm thu (Gate) | Tuần | Hạn mềm (`T0 = 2027-01-04`) |
+|---|---|---|---|---|---|
+| **Pha 1** | **M13** | Khởi động GĐ3, trả nợ kỹ thuật & đóng gói lõi (`core-v1.0.0`) | **`G-parity`** (T1): khớp 100% GĐ2 | T1 *(làm sớm 12/2026)* | `2027-01-10` *(đạt kỹ thuật 2026-12-09)* |
+| **Pha 1** | **M14** | Testbed OpenTelemetry Demo (Astronomy Shop) + bộ dữ liệu mới | **`G-data`** (T5): nhãn đạt kiểm định; `test` niêm phong SHA-256 | T2–T5 | `2027-02-07` |
+| **Pha 2** | **M15** | Đường ống luồng trực tuyến (Redpanda, watermark, đồ thị động) | **`G-stream`** (T7): replay = stream 100% + $p_{50}/p_{95}$ từng tầng | T6–T7 | `2027-02-21` |
+| **Pha 3** | **M16** | `C3-Online` chống nhiễm bẩn + reranking + cổng tiền lọc 2 tín hiệu + nâng cấp RCA (trên `val`) | Ablation CI 95% trên `val` | T8–T10 | `2027-03-14` |
+| **Pha 3** | **M17** *(mở rộng)* | Judge thứ hai khác họ trên `val` (chỉ chạy nếu đủ ngân sách & tiến độ) | Quyết định có đưa LLM 2 vào `test` không | T10–T11 | `2027-03-21` |
+| **Pha 3** | **M18** | Đóng băng cấu hình & tiền đăng ký giả thuyết H6–H9 | **`G-reg`** (T11): commit riêng chốt config & $\delta_1, \delta_2, X\%$ | T11 | `2027-03-21` |
+| **Pha 4** | **M19** | Kiểm định một lần trên `test` niêm phong cho H6–H8 | **`G-test2`** (T13): 0 đổi tham số sau mở `test` | T12–T13 | `2027-04-04` |
+| **Pha 4** | **M20** | RCA nâng cấp trên `test` (H9) + Dashboard SSE trực tuyến song song offline | H9 có kết luận; demo 2 chế độ | T14–T15 | `2027-04-18` |
+| **Pha 4** | **M21** | Chấm mù **2 người độc lập (Cohen's $\kappa$)** + phân tích ca sai (gối đầu T15–T16) | Bảng chấm mù + Cohen's $\kappa$ | T15–T16 | `2027-04-25` |
+| **Pha 5** | **M22** | Chốt số liệu, báo cáo Đồ án tốt nghiệp, kiểm tái lập sạch, slide & bảo vệ | Khớp 100% số liệu + tái lập sạch | T17–T20 | `2027-05-23` *(theo lịch Khoa)* |
 
 Quy trình đóng mốc giữ nguyên `04` §2: DoD có bằng chứng → báo cáo `docs/milestones/M<n>-*.md` 4 phần → người dùng xem → cập nhật `docs/CURRENT-MILESTONE.md`.
 
@@ -188,8 +190,8 @@ Thay vì cắt giảm hạng mục cốt lõi, GĐ3 tách rõ hai tầng phạm 
 
 | # | Vấn đề | Khuyến nghị | Chặn gì |
 |---|---|---|---|
-| **P1** | Ngày bắt đầu `T0` (20 tuần) và mốc bảo vệ Đồ án tốt nghiệp theo lịch Khoa | Xác nhận để gắn ngày cụ thể vào bảng §3 | Không chặn M13 |
-| **P2** | Phần cứng chạy **OpenTelemetry Demo (Astronomy Shop)** + Redpanda + ClickHouse | Đo RAM/CPU/disk máy hiện tại trước khi vào M14; cắt service UI thừa hoặc thuê VM theo giờ lúc thu dữ liệu nếu thiếu RAM | **Chặn M14 (`G-data`)** |
+| ~~**P1**~~ | Ngày bắt đầu `T0` (20 tuần) theo lịch Khoa | **Đã chốt 2026-12-09:** GĐ3 bắt đầu **tháng 01/2027** (`T0 = 2027-01-04` → T20 `2027-05-23`); cập nhật ngày bảo vệ cụ thể khi Khoa thông báo | Đã chốt |
+| ~~**P2**~~ | Phần cứng chạy **OpenTelemetry Demo (Astronomy Shop)** + Redpanda + ClickHouse | **Đã đo 2026-12-09:** 12 CPU logic · 31,3 GB RAM · 306,7 GB ổ C trống · đã cài `docker` & `kubectl` → chạy cục bộ hoàn toàn đủ, không cần thuê VM | Đã chốt |
 | **P3** | Nhà cung cấp cho LLM thứ hai *(nếu kích hoạt nhánh mở rộng M17)* | Chọn model cùng hạng giá với `gemini-2.5-flash` | Chỉ chặn M17 (mở rộng) |
 | **P4** | Ngân sách API GĐ3 (`18–30 USD`, chốt sau `G-data`) | Duyệt khung ngân sách và đặt spend cap AI Studio | Chặn từ Pha 3 (M16) |
 | **P5** | GVHD duyệt kế hoạch trong `KeHoach_ThucHien.tex` | Đã đưa vào quyển Thực tập 2 (`77ab9da`); ghi nhận phản hồi sau buổi bảo vệ GĐ2 | Không chặn M13 |

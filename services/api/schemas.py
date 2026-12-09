@@ -18,6 +18,12 @@ class HealthResponse(BaseModel):
     status: str
 
 
+class ReadinessResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    clickhouse: bool
+    postgres: bool
+
+
 class RunResponse(BaseModel):
     run_id: str
     retrieval_strategy: str
