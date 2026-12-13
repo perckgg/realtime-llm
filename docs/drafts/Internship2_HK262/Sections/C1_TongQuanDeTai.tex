@@ -81,57 +81,57 @@ Mục tiêu tổng quát của đề tài là nghiên cứu, đề xuất và ki
 
 Để đạt mục tiêu tổng quát trên, đề tài thực hiện năm mục tiêu cụ thể:
 \begin{itemize}[label=--]
-    \item \textbf{Xây dựng giao thức đánh giá chống rò rỉ và xác lập bài toán:}
-    chia dữ liệu Nezha theo từng đợt tiêm lỗi, có vùng đệm thời gian giữa các split;
-    trên giao thức đó, kiểm chứng rằng mở rộng ngữ cảnh theo topology làm tăng recall
+    \item \textbf{Xây dựng quy trình đánh giá chống rò rỉ và xác lập bài toán:}
+    phân tách bộ dữ liệu Nezha theo từng đợt tiêm lỗi, có vùng đệm thời gian giữa các tập dữ liệu (\emph{split});
+    trên quy trình đó, kiểm chứng rằng mở rộng ngữ cảnh theo topology làm tăng độ thu hồi (\emph{recall})
     nhưng cũng làm tăng báo động giả so với truy xuất \term{BM25}{BM25}.
 
-    \item \textbf{Phân tích cơ chế báo động giả của judge \term{LLM}{LLM}:}
+    \item \textbf{Phân tích cơ chế báo động giả của bộ thẩm định \term{LLM}{LLM}:}
     can thiệp có kiểm soát vào ngữ cảnh truy xuất (độ gần thời gian, loại bằng chứng,
-    thứ tự trình bày) để xác định yếu tố khiến thẩm định xác nhận nhầm cửa sổ bình thường.
+    thứ tự trình bày) để xác định yếu tố khiến bộ thẩm định xác nhận nhầm cửa sổ bình thường.
 
     \item \textbf{Đề xuất phương pháp \CTAV{}:}
-    kết hợp truy xuất hybrid \term{BM25}{BM25}--topology, ngưỡng tin cậy cho quyết định của judge
+    kết hợp truy xuất lai \term{BM25}{BM25}--topology, ngưỡng tin cậy cho quyết định của bộ thẩm định
     và cơ chế neo bằng chứng, chỉ chấp nhận cảnh báo khi chính service phát cảnh báo
     có tín hiệu bất thường.
 
     \item \textbf{Kiểm định theo giả thuyết đăng ký trước:}
-    đánh giá một lần trên split \texttt{test} niêm phong bằng bootstrap CI~\cite{efron1993bootstrap} và McNemar~\cite{mcnemar1947note},
-    gồm so sánh với các baseline, \textit{ablation} từng thành phần
+    đánh giá một lần trên tập kiểm thử (\splitname{test}) niêm phong bằng khoảng tin cậy bootstrap~\cite{efron1993bootstrap} và kiểm định McNemar~\cite{mcnemar1947note},
+    gồm so sánh với các phương pháp cơ sở (\emph{baseline}), kiểm định loại trừ (\emph{ablation}) từng thành phần
     và hiệu quả theo ngân sách gọi \term{LLM}{LLM}.
 
-    \item \textbf{Xây dựng tác tử \term{RCA}{RCA} và platform end-to-end:}
+    \item \textbf{Xây dựng tác tử \term{RCA}{RCA} và nền tảng hoàn chỉnh từ đầu đến cuối:}
     gom cảnh báo đã thẩm định thành sự cố, lan truyền ngược trên đồ thị phụ thuộc
     để xếp hạng service gốc và sinh báo cáo chẩn đoán có cấu trúc; tích hợp toàn bộ
-    pipeline với dashboard thành một platform chạy được và tái lập được từ \textit{cache}.
+    chuỗi xử lý (\emph{pipeline}) với bảng điều khiển (\emph{dashboard}) thành một nền tảng chạy được và tái lập hoàn toàn từ \textit{cache}.
 \end{itemize}
 
 \subsubsection{Câu hỏi nghiên cứu}
 \label{sec:ch1-rq}
 
-Tương ứng với năm mục tiêu cụ thể ở Mục~\ref{sec:ch1-muc-tieu-cu-the}, đề tài đặt ra và trả lời năm câu hỏi nghiên cứu (\rqref{RQ1}--\rqref{RQ5}). Bảng~\ref{tab:ch1-rq} ánh xạ từng câu hỏi nghiên cứu sang giả thuyết kiểm định đã đăng ký trước (\hyp{H0}--\hyp{H5}) và các chương trình bày phương pháp, bằng chứng thực nghiệm cũng như câu trả lời tổng kết.
+Tương ứng với năm mục tiêu cụ thể ở Mục~\ref{sec:ch1-muc-tieu-cu-the}, đề tài đặt ra và trả lời năm câu hỏi nghiên cứu (\rqref{RQ1}--\rqref{RQ5}). Bảng~\ref{tab:ch1-rq} tổng hợp nội dung từng câu hỏi nghiên cứu cùng các chương trình bày phương pháp, bằng chứng thực nghiệm và câu trả lời tổng kết.
 
 \begin{table}[H]
   \centering
-  \caption[Năm câu hỏi nghiên cứu, giả thuyết tương ứng và chương trả lời]{Năm câu hỏi nghiên cứu (\rqref{RQ1}--\rqref{RQ5}), giả thuyết kiểm định tương ứng và các chương trình bày kết quả.}
+  \caption[Năm câu hỏi nghiên cứu và các chương trình bày]{Năm câu hỏi nghiên cứu (\rqref{RQ1}--\rqref{RQ5}) và các chương trình bày phương pháp, kết quả.}
   \label{tab:ch1-rq}
   \tblfont
   \tblsetup
   \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{|l|Y|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{3.0cm}|}
+  \begin{tabularx}{\linewidth}{|l|Y|>{\raggedright\arraybackslash}p{3.4cm}|}
     \hline
     \rowcolor{gray!15}
-    \textbf{Mã} & \textbf{Câu hỏi nghiên cứu} & \textbf{Giả thuyết} & \textbf{Chương trình bày} \\
+    \textbf{Mã} & \textbf{Câu hỏi nghiên cứu} & \textbf{Chương trình bày} \\
     \hline
-    \xtarget{def:RQ1}\textbf{RQ1} & Trên giao thức chia split chống rò rỉ theo từng đợt tiêm lỗi, mở rộng ngữ cảnh theo topology có làm tăng đồng thời cả recall lẫn báo động giả so với truy xuất từ khóa cục bộ \term{BM25}{BM25} hay không? & \hyp{H0} & Chương~\ref{ch:thuc-nghiem}, \ref{ch:tong-ket} \\
+    \xtarget{def:RQ1}\textbf{RQ1} & Trên quy trình phân tách dữ liệu chống rò rỉ theo từng đợt tiêm lỗi, mở rộng ngữ cảnh theo topology có làm tăng đồng thời cả độ thu hồi (recall) lẫn báo động giả so với truy xuất từ khóa cục bộ \term{BM25}{BM25} hay không? & Chương~\ref{ch:thuc-nghiem}, \ref{ch:tong-ket} \\
     \hline
-    \xtarget{def:RQ2}\textbf{RQ2} & Yếu tố nào trong ngữ cảnh truy xuất (độ gần thời gian, loại bằng chứng log hay trace, thứ tự trình bày) khiến bộ thẩm định \term{LLM}{LLM} xác nhận nhầm các cửa sổ bình thường? & \hyp{H1} & Chương~\ref{ch:thuc-nghiem}, \ref{ch:thao-luan}, \ref{ch:tong-ket} \\
+    \xtarget{def:RQ2}\textbf{RQ2} & Yếu tố nào trong ngữ cảnh truy xuất (độ gần thời gian, loại bằng chứng log hay trace, thứ tự trình bày) khiến bộ thẩm định \term{LLM}{LLM} xác nhận nhầm các cửa sổ bình thường? & Chương~\ref{ch:thuc-nghiem}, \ref{ch:thao-luan}, \ref{ch:tong-ket} \\
     \hline
-    \xtarget{def:RQ3}\textbf{RQ3} & Chính sách hiệu chỉnh \CTAV{} có giảm được báo động giả so với \term{BM25}{BM25} mà vẫn giữ được phần lớn khả năng thu hồi sự cố của truy xuất topology hay không? & \hyp{H2} (chính) & Chương~\ref{ch:de-xuat}, \ref{ch:thuc-nghiem}, \ref{ch:thao-luan}, \ref{ch:tong-ket} \\
+    \xtarget{def:RQ3}\textbf{RQ3} & Chính sách hiệu chỉnh \CTAV{} có giảm được báo động giả so với \term{BM25}{BM25} mà vẫn giữ được phần lớn khả năng thu hồi sự cố của truy xuất topology hay không? & Chương~\ref{ch:de-xuat}, \ref{ch:thuc-nghiem}, \ref{ch:thao-luan}, \ref{ch:tong-ket} \\
     \hline
-    \xtarget{def:RQ4}\textbf{RQ4} & Thành phần nào trong không gian thiết kế của \CTAV{} là thực sự cần thiết khi kiểm định loại trừ từng thành phần, và hiệu quả của phương pháp dưới ngân sách gọi \term{LLM}{LLM} hạn chế ra sao? & \hyp{H3}, \hyp{H4} & Chương~\ref{ch:de-xuat}, \ref{ch:thuc-nghiem}, \ref{ch:thao-luan}, \ref{ch:tong-ket} \\
+    \xtarget{def:RQ4}\textbf{RQ4} & Thành phần nào trong không gian thiết kế của \CTAV{} là thực sự cần thiết khi kiểm định loại trừ từng thành phần, và hiệu quả của phương pháp dưới ngân sách gọi \term{LLM}{LLM} hạn chế ra sao? & Chương~\ref{ch:de-xuat}, \ref{ch:thuc-nghiem}, \ref{ch:thao-luan}, \ref{ch:tong-ket} \\
     \hline
-    \xtarget{def:RQ5}\textbf{RQ5} & Dựa trên luồng cảnh báo đã được \CTAV{} thẩm định, tác tử \term{RCA}{RCA} gom giảm cảnh báo, định vị service gốc và sinh báo cáo chẩn đoán đạt mức nào trên một platform tái lập hoàn toàn từ \textit{cache}? & \hyp{H5} & Chương~\ref{ch:de-xuat}, \ref{ch:thuc-nghiem}, \ref{ch:platform}, \ref{ch:thao-luan}, \ref{ch:tong-ket} \\
+    \xtarget{def:RQ5}\textbf{RQ5} & Dựa trên luồng cảnh báo đã được \CTAV{} thẩm định, tác tử \term{RCA}{RCA} gom giảm cảnh báo, định vị service gốc và sinh báo cáo chẩn đoán đạt mức nào trên một nền tảng tái lập hoàn toàn từ \textit{cache}? & Chương~\ref{ch:de-xuat}, \ref{ch:thuc-nghiem}, \ref{ch:platform}, \ref{ch:thao-luan}, \ref{ch:tong-ket} \\
     \hline
   \end{tabularx}
 \end{table}
@@ -141,7 +141,7 @@ Tương ứng với năm mục tiêu cụ thể ở Mục~\ref{sec:ch1-muc-tieu-
 
 Đề tài mang lại bốn đóng góp chính về phương pháp, thực nghiệm và hệ thống:
 \begin{enumerate}
-    \item \textbf{Giao thức đánh giá chống rò rỉ và đăng ký giả thuyết trước:} Xây dựng quy trình chia dữ liệu Nezha theo từng đợt tiêm lỗi kèm vùng đệm thời gian, chấm chỉ số chính trên tập \term{TelemetryWindow}{cửa sổ có telemetry}, lưu đệm toàn bộ lời gọi \term{LLM}{LLM} theo mã băm và khóa cứng sáu giả thuyết \hyp{H0}--\hyp{H5} trước khi chạy tập \splitname{test} đúng một lần. Giao thức này tái lập hiện tượng đánh đổi của truy xuất đồ thị trên tập kiểm thử độc lập và bảo đảm mọi kết quả, kể cả kết quả âm khi chuyển sang dữ liệu ngoài tập tinh chỉnh, đều được báo cáo trung thực.
+    \item \textbf{Giao thức đánh giá chống rò rỉ và đăng ký giả thuyết trước:} Xây dựng quy trình chia dữ liệu Nezha theo từng đợt tiêm lỗi kèm vùng đệm thời gian, chấm chỉ số chính trên tập \term{TelemetryWindow}{cửa sổ có telemetry}, lưu đệm toàn bộ lời gọi \term{LLM}{LLM} theo mã băm và khóa cứng sáu giả thuyết thực nghiệm trước khi chạy tập \splitname{test} đúng một lần. Giao thức này tái lập hiện tượng đánh đổi của truy xuất đồ thị trên tập kiểm thử độc lập và bảo đảm mọi kết quả, kể cả kết quả âm khi chuyển sang dữ liệu ngoài tập tinh chỉnh, đều được báo cáo trung thực.
     \item \textbf{Làm rõ cơ chế \term{ConfirmationBias}{thiên lệch xác nhận} của bộ thẩm định \term{LLM}{LLM}:} Thông qua thí nghiệm can thiệp có kiểm soát vào ngữ cảnh truy xuất, đề tài chứng minh báo động giả không bắt nguồn từ nhiễu của các service lân cận như giả định ban đầu, mà do bộ thẩm định quá nhạy với các vết thực thi (trace) của chính service phát cảnh báo nằm sát thời điểm cảnh báo. Phát hiện này chuyển hướng thiết kế từ lọc khoảng cách đồ thị sang kiểm định tính bất thường định lượng của bằng chứng cục bộ.
     \item \textbf{Phương pháp \CTAV{} và kiểm chứng loại trừ có bằng chứng:} Đề xuất không gian thiết kế gồm truy xuất lai \term{BM25}{BM25}--topology (\comp{C1}), ngưỡng tin cậy bất đối xứng theo nguồn bằng chứng (\comp{C2}), neo bằng chứng bất thường tại service phát cảnh báo theo ngưỡng nền của tập phát triển (\comp{C3}), định tuyến hai tầng thích nghi (\comp{C4}) và cổng cứu cảnh báo \term{RescueScore}{Rescue Score} (\comp{C5}). Kiểm định loại trừ cho thấy cấu hình tinh gọn giữ \comp{C1} kết hợp \comp{C3} loại bỏ khoảng chín phần mười số báo động giả của truy xuất topology trên cả tập tinh chỉnh lẫn tập kiểm thử, trong khi \comp{C2} và \comp{C4} được loại bỏ có cơ sở và \comp{C5} không mang lại mức tăng thu hồi đáng kể; đồng thời phân tích chỉ rõ hiện tượng mất độ phủ trên các service thiếu ngưỡng nền tĩnh để mở ra hướng cải tiến bằng ngưỡng trượt trực tuyến.
     \item \textbf{Tác tử \term{RCA}{RCA} và platform trình diễn tái lập từ \textit{cache}:} Xây dựng tác tử gom cảnh báo theo thời gian--topology, bỏ phiếu lan truyền ngược một bước và sinh báo cáo chẩn đoán JSON qua bộ kiểm duyệt năm quy tắc, tích hợp cùng cơ sở dữ liệu ClickHouse/PostgreSQL, API chỉ đọc và dashboard bảy màn hình (năm nhóm chức năng) chạy hoàn toàn ngoại tuyến từ \textit{cache}, đồng thời phân tích toàn diện giới hạn độ phủ cảnh báo đầu vào đối với bài toán định vị service gốc.
@@ -167,15 +167,15 @@ Mục này xác định rõ ba nhóm đối tượng nghiên cứu và các gi�
 
 Phạm vi của đề tài được giới hạn ở ba khía cạnh:
 \begin{itemize}[label=--]
-    \item \textbf{Dữ liệu và môi trường:} lớp hệ thống dịch vụ phân tán được khảo sát thông qua kiến trúc microservice trên một bộ dữ liệu công khai là Nezha~\cite{nezha}, thu từ hai hệ microservice mẫu (OnlineBoutique, TrainTicket) với năm loại lỗi tiêm có chủ đích (độ trễ mạng, tranh chấp CPU, tiêu thụ CPU, ngoại lệ, giá trị trả về sai). Dữ liệu được chia theo từng đợt tiêm lỗi để chống rò rỉ; chỉ số chính tính trên các \term{TelemetryWindow}{cửa sổ có telemetry}. Hệ thống chạy bằng cách phát lại dữ liệu và đọc lại từ \textit{cache}, không triển khai trên hạ tầng production và chưa kiểm chứng trên bộ dữ liệu khác.
+    \item \textbf{Dữ liệu và môi trường:} lớp hệ thống dịch vụ phân tán được khảo sát thông qua kiến trúc microservice trên một bộ dữ liệu công khai là Nezha~\cite{nezha}, thu từ hai hệ microservice mẫu (OnlineBoutique, TrainTicket) với năm loại lỗi tiêm có chủ đích (độ trễ mạng, tranh chấp CPU, tiêu thụ CPU, ngoại lệ, giá trị trả về sai). Dữ liệu được phân tách theo từng đợt tiêm lỗi để chống rò rỉ; chỉ số chính tính trên các \term{TelemetryWindow}{cửa sổ có telemetry}. Hệ thống chạy bằng cách phát lại dữ liệu và đọc lại từ \textit{cache}, không triển khai trên môi trường vận hành thực tế (\emph{production}) và chưa kiểm chứng trên bộ dữ liệu khác.
 
-    \item \textbf{Mô hình:} bộ phát hiện bất thường cố định là \term{IF}{Isolation Forest}. Judge và bộ tóm tắt
+    \item \textbf{Mô hình:} bộ phát hiện bất thường cố định là \term{IF}{Isolation Forest}. Bộ thẩm định cảnh báo và bộ tóm tắt
     sự cố dùng một \term{LLM}{LLM} duy nhất qua API (\texttt{gemini-2.5-flash}~\cite{google2026gemini}, temperature bằng 0); đề tài không
-    fine-tuning và không dùng \term{LLM}{LLM} cục bộ.
+    tinh chỉnh tham số mô hình (\emph{fine-tuning}) và không dùng \term{LLM}{LLM} cục bộ.
 
-    \item \textbf{Đánh giá:} chất lượng thẩm định cảnh báo (Precision, Recall, F1, \term{FPR}{FPR}), định vị
+    \item \textbf{Đánh giá:} chất lượng thẩm định cảnh báo (Precision, Recall, F1, tỷ lệ báo động giả \term{FPR}{FPR}), định vị
     dịch vụ gốc (\term{HitK}{Hit@$k$}, tỷ lệ giảm cảnh báo \term{ARR}{ARR}), chi phí gọi \term{LLM}{LLM} theo ngân sách, và độ ổn định
-    của judge khi gọi lặp lại. Mọi so sánh giữa các phương pháp đều kèm khoảng tin cậy bootstrap
+    của bộ thẩm định khi gọi lặp lại. Mọi so sánh giữa các phương pháp đều kèm khoảng tin cậy bootstrap
     và kiểm định McNemar.
 \end{itemize}
 
@@ -187,20 +187,20 @@ Mục này làm rõ giá trị đóng góp của đề tài trên hai phương d
 \subsubsection{Ý nghĩa thực tiễn}
 \label{subsubsec:practical_significance}
 
-Trên hệ thống microservice, bộ phát hiện bất thường dựa trên metric sinh ra nhiều cảnh báo, phần lớn không ứng với sự cố thật. Mỗi cảnh báo sai lấy đi thời gian của đội vận hành và làm giảm niềm tin vào hệ thống giám sát. Đề tài đặt một judge \term{LLM}{LLM} sau bộ phát hiện để đọc bằng chứng log và trace trước khi xác nhận cảnh báo. Kết quả thực nghiệm cho thấy cung cấp thêm ngữ cảnh không tự động làm quyết định tốt hơn: ngữ cảnh theo topology giúp bắt thêm sự cố nhưng cũng kéo theo báo động giả. Vì vậy, khi triển khai cần một chính sách quyết định kiểm soát được nguồn gốc và mức độ bất thường của bằng chứng, chứ không chỉ một bộ truy xuất rộng hơn.
+Trên hệ thống microservice, bộ phát hiện bất thường dựa trên metric sinh ra nhiều cảnh báo, phần lớn không ứng với sự cố thật. Mỗi cảnh báo sai lấy đi thời gian của đội vận hành và làm giảm niềm tin vào hệ thống giám sát. Đề tài đặt một bộ thẩm định \term{LLM}{LLM} sau bộ phát hiện để đọc bằng chứng log và trace trước khi xác nhận cảnh báo. Kết quả thực nghiệm cho thấy cung cấp thêm ngữ cảnh không tự động làm quyết định tốt hơn: ngữ cảnh theo topology giúp bắt thêm sự cố nhưng cũng kéo theo báo động giả. Vì vậy, khi triển khai cần một chính sách quyết định kiểm soát được nguồn gốc và mức độ bất thường của bằng chứng, chứ không chỉ một bộ truy xuất rộng hơn.
 
 Đề tài đo hiệu quả theo số lần gọi \term{LLM}{LLM}, nhờ đó đội vận hành có thể ước lượng chi phí trước khi
-triển khai. Tác tử \term{RCA}{RCA} nối tiếp quá trình này: gom các cảnh báo đã thẩm định thành sự cố, chỉ ra dịch vụ gốc và sinh báo cáo chẩn đoán có cấu trúc, rút ngắn bước chẩn đoán thủ công. Toàn bộ chuỗi xử lý chạy trên một platform tái lập được từ \textit{cache}, có thể dùng làm môi trường thử chính sách thẩm định trước khi áp dụng lên hệ thống thật. Các kết quả này thu được trên dữ liệu phát lại của Nezha; áp dụng cho hệ thống production cần được kiểm chứng thêm.
+triển khai. Tác tử \term{RCA}{RCA} nối tiếp quá trình này: gom các cảnh báo đã thẩm định thành sự cố, chỉ ra dịch vụ gốc và sinh báo cáo chẩn đoán có cấu trúc, rút ngắn bước chẩn đoán thủ công. Toàn bộ chuỗi xử lý chạy trên một nền tảng tái lập được từ \textit{cache}, có thể dùng làm môi trường thử chính sách thẩm định trước khi áp dụng lên hệ thống thật. Các kết quả này thu được trên dữ liệu phát lại của Nezha; áp dụng cho hệ thống vận hành thực tế cần được kiểm chứng thêm.
 
 \subsubsection{Ý nghĩa khoa học}
 \label{subsubsec:scientific_significance}
 
-Về mặt khoa học, đề tài làm rõ vì sao ngữ cảnh topology làm tăng báo động giả của judge \term{LLM}{LLM}.
-Giả thuyết ban đầu cho rằng bằng chứng từ các dịch vụ lân cận gây nhiễu, nhưng thực nghiệm có kiểm soát không ủng hộ giả thuyết này. Nguyên nhân phù hợp hơn là \term{ConfirmationBias}{thiên lệch xác nhận}: judge dễ xác nhận cảnh báo khi gặp bằng chứng cục bộ nằm sát thời điểm cảnh báo, nhất là bằng chứng từ trace. Phát hiện này chuyển trọng tâm từ câu hỏi ``truy xuất gì'' sang câu hỏi ``quyết định thế nào với bằng chứng đã truy xuất'', và là cơ sở thiết kế phương pháp \CTAV{}.
+Về mặt khoa học, đề tài làm rõ vì sao ngữ cảnh topology làm tăng báo động giả của bộ thẩm định \term{LLM}{LLM}.
+Giả thuyết ban đầu cho rằng bằng chứng từ các dịch vụ lân cận gây nhiễu, nhưng thực nghiệm có kiểm soát không ủng hộ giả thuyết này. Nguyên nhân phù hợp hơn là \term{ConfirmationBias}{thiên lệch xác nhận}: bộ thẩm định dễ xác nhận cảnh báo khi gặp bằng chứng cục bộ nằm sát thời điểm cảnh báo, nhất là bằng chứng từ trace. Phát hiện này chuyển trọng tâm từ câu hỏi ``truy xuất gì'' sang câu hỏi ``quyết định thế nào với bằng chứng đã truy xuất'', và là cơ sở thiết kế phương pháp \CTAV{}.
 
 Đề tài cũng đóng góp về phương pháp luận cho việc đánh giá \term{LLM}{LLM} trong AIOps. Dữ liệu được chia theo từng đợt tiêm lỗi để chống rò rỉ; giả thuyết và tiêu chí bác bỏ được đăng ký trước khi tiếp cận tập kiểm thử; mọi so sánh đều kèm khoảng tin cậy bootstrap và kiểm định McNemar thay vì một điểm số đơn lẻ. Các thiết kế không đạt kỳ vọng, như ngưỡng riêng theo nguồn bằng chứng (\comp{C2}), định tuyến hai tầng (\comp{C4}) và cơ chế cứu cảnh báo (\comp{C5}), được báo cáo cùng bằng chứng loại bỏ. Những kết quả âm này giúp các nghiên cứu sau tránh lặp lại các thiết kế đã được kiểm chứng là không hiệu quả.
 
 \subsection{Cấu trúc báo cáo}
 \label{sec:ch1-cau-truc}
 
-Phần còn lại của báo cáo được tổ chức thành tám chương cùng phần phụ lục theo đúng mạch giải quyết bài toán. Chương~\ref{ch:nen-tang} trình bày các kiến thức lý thuyết và công nghệ nền tảng từ dữ liệu quan sát đa phương thức, phát hiện bất thường, truy xuất ngữ cảnh đồ thị, cơ chế \emph{LLM-as-a-Judge}, phân tích nguyên nhân gốc đến khung kiểm định thống kê. Chương~\ref{ch:cong-trinh-lien-quan} khảo sát các nghiên cứu học thuật và các hệ thống AIOps thương mại lẫn mã nguồn mở hiện có, qua đó xác định bốn khoảng trống nghiên cứu. Chương~\ref{ch:de-xuat} mô tả chi tiết thiết kế của \CTAV{} (cùng các thành phần đã kiểm chứng và loại bỏ), tác tử \term{RCA}{RCA} và kiến trúc hiện thực hóa hệ thống. Chương~\ref{ch:thuc-nghiem} trình bày quy trình thực nghiệm ba lớp và kết quả kiểm định sáu giả thuyết đăng ký trước \hyp{H0}--\hyp{H5}. Chương~\ref{ch:platform} mô tả platform trình diễn bảy màn hình chạy ngoại tuyến hoàn toàn từ \textit{cache} và kịch bản demo năm phút. Chương~\ref{ch:thao-luan} thảo luận ý nghĩa cơ chế của kết quả, rà soát các mối đe dọa tính hợp lệ và phân tích chi tiết các ca sai của \CTAV{} cùng tác tử \term{RCA}{RCA}. Chương~\ref{ch:tong-ket} tổng kết câu trả lời cho năm câu hỏi nghiên cứu \rqref{RQ1}--\rqref{RQ5}, hệ thống hóa các hạn chế và đề xuất hướng phát triển tương ứng. Cuối cùng, Chương~\ref{ch:cong-bo} trình bày bài báo khoa học đã được chấp nhận công bố từ đề tài cùng mối quan hệ giữa bài báo với đề tài, tiếp theo là mục Kế hoạch thực hiện Đồ án tốt nghiệp và các phụ lục kỹ thuật.
+Phần còn lại của báo cáo được tổ chức thành tám chương cùng phần phụ lục theo đúng mạch giải quyết bài toán. Chương~\ref{ch:nen-tang} trình bày các kiến thức lý thuyết và công nghệ nền tảng từ dữ liệu quan sát đa phương thức, phát hiện bất thường, truy xuất ngữ cảnh đồ thị, cơ chế \emph{LLM-as-a-Judge}, phân tích nguyên nhân gốc đến khung kiểm định thống kê. Chương~\ref{ch:cong-trinh-lien-quan} khảo sát các nghiên cứu học thuật và các hệ thống AIOps thương mại lẫn mã nguồn mở hiện có, qua đó xác định bốn khoảng trống nghiên cứu. Chương~\ref{ch:de-xuat} mô tả chi tiết thiết kế của \CTAV{} (cùng các thành phần đã kiểm chứng và loại bỏ), tác tử \term{RCA}{RCA} và kiến trúc hiện thực hóa hệ thống. Chương~\ref{ch:thuc-nghiem} trình bày quy trình thực nghiệm ba lớp và kết quả kiểm định sáu giả thuyết thực nghiệm đã đăng ký trước. Chương~\ref{ch:platform} mô tả nền tảng trình diễn bảy màn hình chạy ngoại tuyến hoàn toàn từ \textit{cache} và kịch bản trình diễn năm phút. Chương~\ref{ch:thao-luan} thảo luận ý nghĩa cơ chế của kết quả, rà soát các mối đe dọa tính hợp lệ và phân tích chi tiết các ca sai của \CTAV{} cùng tác tử \term{RCA}{RCA}. Chương~\ref{ch:tong-ket} tổng kết câu trả lời cho năm câu hỏi nghiên cứu \rqref{RQ1}--\rqref{RQ5}, hệ thống hóa các hạn chế và đề xuất hướng phát triển tương ứng. Cuối cùng, Chương~\ref{ch:cong-bo} trình bày bài báo khoa học đã được chấp nhận công bố từ đề tài cùng mối quan hệ giữa bài báo với đề tài, tiếp theo là mục Kế hoạch thực hiện Đồ án tốt nghiệp và các phụ lục kỹ thuật.

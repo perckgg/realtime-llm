@@ -215,7 +215,7 @@ Mức nén cảnh báo trên một tập cảnh báo $S$ (với $\mathcal{I}(S)$
   \mathrm{ARR}(S) = 1 - \frac{|\mathcal{I}(S)|}{|S|}.
   \label{eq:ch2-arr}
 \end{equation}
-Đề tài phân biệt rõ hai phạm vi mẫu số: \textbf{\term{ARR}{ARR} trên mọi cảnh báo} ($S$ gồm toàn bộ cảnh báo phát ra) dùng để tham chiếu mức nén tổng thể, và \textbf{\term{ARR}{ARR} trên sự cố cascade} ($S$ chỉ gồm cảnh báo thuộc các lần tiêm lỗi mà cảnh báo chạm tối thiểu $2$ service) dùng làm tiêu chí kiểm định \hyp{H5}; khi không có lần tiêm cascade nào ($|S| = 0$), $\mathrm{ARR}_{\text{cascade}}$ được ghi nhận là \emph{không tính được} và vế tương ứng của \hyp{H5} không đạt. Baseline định vị là xếp hạng theo điểm bất thường cực đại trong sự cố; ngoài ra tỷ lệ báo cáo JSON hợp lệ cũng được theo dõi (Mục~\ref{sec:ch5-rca}).
+Đề tài phân biệt rõ hai phạm vi mẫu số: \textbf{\term{ARR}{ARR} trên mọi cảnh báo} ($S$ gồm toàn bộ cảnh báo phát ra) dùng để tham chiếu mức nén tổng thể, và \textbf{\term{ARR}{ARR} trên sự cố cascade} ($S$ chỉ gồm cảnh báo thuộc các lần tiêm lỗi mà cảnh báo chạm tối thiểu $2$ service) dùng làm tiêu chí đánh giá nén cảnh báo của tác tử \term{RCA}{RCA}; khi không có lần tiêm cascade nào ($|S| = 0$), $\mathrm{ARR}_{\text{cascade}}$ được ghi nhận là \emph{không tính được} và tiêu chí tương ứng không đạt. Baseline định vị là xếp hạng theo điểm bất thường cực đại trong sự cố; ngoài ra tỷ lệ báo cáo JSON hợp lệ cũng được theo dõi (Mục~\ref{sec:ch5-rca}).
 
 \subsubsection{Bootstrap CI và kiểm định McNemar}
 \label{sec:ch2-thong-ke}
@@ -229,15 +229,15 @@ Do số cửa sổ lỗi mỗi split chỉ ở mức vài trăm, đề tài dùn
     p = \min\!\left(1,\; 2 \sum_{i=0}^{\min(b, c)} \binom{n_{\text{disc}}}{i} 0{,}5^{n_{\text{disc}}}\right).
     \label{eq:ch2-mcnemar}
   \end{equation}
-  Do dữ liệu mất cân bằng mạnh, kiểm định McNemar được áp dụng ở ba phạm vi: chạy \emph{tách riêng trên tập cửa sổ lỗi} để kiểm định khác biệt về Recall, chạy \emph{tách riêng trên tập cửa sổ bình thường} để kiểm định khác biệt về \term{FPR}{FPR} (dùng cho \hyp{H0} và phân tích chi tiết), và chạy \emph{gộp trên toàn tập cửa sổ} (so sánh độ đúng/sai từng cửa sổ, báo đi kèm $\Delta\mathrm{F1}$ ở vế chính của \hyp{H2}).
+  Do dữ liệu mất cân bằng mạnh, kiểm định McNemar được áp dụng ở ba phạm vi: chạy \emph{tách riêng trên tập cửa sổ lỗi} để kiểm định khác biệt về Recall, chạy \emph{tách riêng trên tập cửa sổ bình thường} để kiểm định khác biệt về \term{FPR}{FPR} (dùng khi kiểm chứng đánh đổi Recall--\term{FPR}{FPR} và phân tích chi tiết), và chạy \emph{gộp trên toàn tập cửa sổ} (so sánh độ đúng/sai từng cửa sổ, báo đi kèm $\Delta\mathrm{F1}$ ở phép so sánh chính của \CTAV{}).
 \end{itemize}
-\hyp{H2} là giả thuyết chính; với các giả thuyết phụ, $p$ được báo thô không hiệu chỉnh đa so sánh (Mục~\ref{sec:ch7-hop-le}). Độ dao động lặp lại của judge được đo riêng bằng \code{repeat} $\in \{0, 1, 2\}$ trên mẫu 200 cửa sổ (Mục~\ref{sec:ch5-repeat}).
+Trong khung kiểm định ở Chương~\ref{ch:thuc-nghiem}, đề tài phân định rõ một giả thuyết chính và các giả thuyết phụ; với các giả thuyết phụ, $p$ được báo thô không hiệu chỉnh đa so sánh (Mục~\ref{sec:ch7-hop-le}). Độ dao động lặp lại của judge được đo riêng bằng \code{repeat} $\in \{0, 1, 2\}$ trên mẫu 200 cửa sổ (Mục~\ref{sec:ch5-repeat}).
 
 % -----------------------------------------------------------------------------
 \subsection{Giả thuyết nghiên cứu và đăng ký trước}
 \label{sec:ch2-dang-ky}
 
-\textbf{Đăng ký trước} (\emph{pre-registration}) ghi cố định giả thuyết, phép so sánh và tiêu chí bác bỏ \emph{trước} khi chạy trên tập kiểm định để ngăn tinh chỉnh hậu nghiệm. Đề tài tuân thủ ba quy tắc: mọi chọn lọc tham số chỉ thực hiện trên \splitname{dev} và \splitname{val}; tập \splitname{test} chỉ chạy đúng một lần sau khi khóa bản đăng ký \hyp{H0}--\hyp{H5} (ngày 14/11/2026, với \hyp{H2} là giả thuyết chính có biên $\delta = 0{,}05$, \hyp{H1} chỉ chạy trên mẫu cố định của \splitname{val}); mọi sai lệch phát sinh đều được ghi nhận minh bạch thay vì sửa ngược. Bảng đầy đủ tiêu chí \hyp{H0}--\hyp{H5} đặt tại Bảng~\ref{tab:h0-h5} (Mục~\ref{sec:ch5-hypotheses}).
+\textbf{Đăng ký trước} (\emph{pre-registration}) ghi cố định giả thuyết, phép so sánh và tiêu chí bác bỏ \emph{trước} khi chạy trên tập kiểm định để ngăn tinh chỉnh hậu nghiệm. Đề tài tuân thủ ba quy tắc: mọi chọn lọc tham số chỉ thực hiện trên \splitname{dev} và \splitname{val}; tập \splitname{test} chỉ chạy đúng một lần sau khi khóa bản đăng ký sáu giả thuyết thực nghiệm (ngày 14/11/2026, gồm một giả thuyết chính với biên $\delta = 0{,}05$ cùng năm giả thuyết phụ, trong đó giả thuyết phân tích cơ chế thiên lệch xác nhận chỉ chạy trên mẫu cố định của \splitname{val}); mọi sai lệch phát sinh đều được ghi nhận minh bạch thay vì sửa ngược. Danh mục đầy đủ và tiêu chí chấp nhận của từng giả thuyết đặt tại Bảng~\ref{tab:h0-h5} (Mục~\ref{sec:ch5-hypotheses}).
 
 % -----------------------------------------------------------------------------
 \subsection{Công nghệ nền tảng}

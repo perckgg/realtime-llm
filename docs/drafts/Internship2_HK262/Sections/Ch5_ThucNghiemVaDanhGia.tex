@@ -43,7 +43,7 @@ Thực nghiệm của đề tài hướng tới hai mục tiêu định lượng
 \end{table}
 
 % -----------------------------------------------------------------------------
-\subsection{Dữ liệu và giao thức chia split chống rò rỉ}
+\subsection{Dữ liệu và quy trình phân tách dữ liệu chống rò rỉ}
 \label{sec:ch5-data}
 
 Toàn bộ thí nghiệm sử dụng bộ dữ liệu microservice đa phương thức công khai Nezha~\cite{nezha} (gồm hai hệ thống OnlineBoutique và TrainTicket với năm loại lỗi tiêm có chủ đích: \code{network\_delay}, \code{cpu\_contention}, \code{cpu\_consumed}, \code{exception}, \code{return}). Đồ thị phụ thuộc service dựng từ cặp \code{SpanID}--\code{ParentID} của trace gồm $56$ service và $68$ cạnh có hướng. Dữ liệu được cắt thành các cửa sổ không chồng lấn độ dài $60\,\text{s}$ và gán nhãn theo thời gian thực (\emph{wall-clock}) như trình bày ở Mục~\ref{sec:ch2-du-lieu}.
@@ -54,7 +54,7 @@ Toàn bộ thí nghiệm sử dụng bộ dữ liệu microservice đa phương 
   \centering
   \includegraphics[width=\linewidth]{Images/C1/figures/ch5/h5.1-split-protocol.png}
   \vspace{0.35cm}
-  \caption[Giao thức chia dữ liệu chống rò rỉ theo lần tiêm lỗi]{Giao thức chia split chống rò rỉ trên Nezha: giữ nguyên khối 7 cửa sổ mỗi lần tiêm lỗi, loại vùng đệm 600~s và khóa cứng ba tập \splitname{dev}, \splitname{val}, \splitname{test}. \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
+  \caption[Quy trình phân tách dữ liệu chống rò rỉ theo lần tiêm lỗi]{Quy trình phân tách dữ liệu chống rò rỉ trên Nezha: giữ nguyên khối 7 cửa sổ mỗi lần tiêm lỗi, loại vùng đệm 600~s và khóa cứng ba tập \splitname{dev}, \splitname{val}, \splitname{test}. \emph{(Nguồn: tác giả vẽ, có hỗ trợ công cụ AI~\cite{ai2026assistant}.)}}
   \label{fig:ch5-split}
 \end{figure}
 

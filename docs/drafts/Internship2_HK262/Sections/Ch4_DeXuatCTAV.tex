@@ -138,7 +138,7 @@ Hiện thực hóa mục tiêu~\eqref{eq:ch4-ctav-objective} cùng nhánh \term{
   \item \textbf{T2 — Cơ chế thiên lệch khác giả thuyết trực giác:} Phân tích \hyp{H1} trên \splitname{val} (Mục~\ref{sec:ch5-h1}) cho thấy báo động giả không đến từ nhiễu lân cận như giả định tiền đề~\cite{icaetm2026}, mà từ \term{ConfirmationBias}{thiên lệch xác nhận}~\cite{sharma2024sycophancy} trên trace span cục bộ sát $t_0$, buộc thiết kế chuyển từ lọc khoảng cách đồ thị (\comp{C2}) sang kiểm tra tính bất thường định lượng tại chính $s_0$ (\comp{C3}).
   \item \textbf{T3 — Giới hạn ngân sách và tái lập:} Hệ thống dùng cache bất biến khóa \code{sha256} và tách chính sách quyết định thành hàm thuần trên phán quyết đã lưu cache để chạy ablation với $0$ lượt gọi mới.
   \item \textbf{T4 — Cảnh báo đầu vào thưa ở tầng \term{RCA}{RCA}:} Sau khi \CTAV{} lọc mạnh FP, chuỗi cảnh báo sang \term{RCA}{RCA} thường thưa; tác tử \term{RCA}{RCA} tách tầng thuật toán tất định khỏi tầng tóm tắt LLM có kiểm duyệt để dễ cô lập nguyên nhân sai (Mục~\ref{sec:ch5-rca}).
-  \item \textbf{T5 — Kỷ luật chống rò rỉ:} Chia split theo \code{injection\_id} kèm vùng đệm $600\,\text{s}$, đăng ký trước \hyp{H0}--\hyp{H5} và đóng băng cấu hình trước khi chạy \splitname{test} đúng một lần.
+  \item \textbf{T5 — Kỷ luật chống rò rỉ:} Phân tách dữ liệu theo \code{injection\_id} kèm vùng đệm $600\,\text{s}$, đăng ký trước \hyp{H0}--\hyp{H5} và đóng băng cấu hình trước khi chạy \splitname{test} đúng một lần.
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
