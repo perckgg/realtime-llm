@@ -100,7 +100,7 @@ Mục này rà soát các yếu tố có thể làm kết luận của Chương~
     \hline
     Rò nhãn: truy vấn \term{BM25}{BM25} ban đầu chứa từ khoá loại lỗi; telemetry chỉ có ở khoảng $25\%$ cửa sổ bình thường so với $100\%$ cửa sổ lỗi & Xoá thẻ loại lỗi khỏi truy vấn \term{BM25}{BM25} và \comp{C1}, có kiểm thử tự động chặn; chấm chỉ số chính trên \term{TelemetryWindow}{cửa sổ có telemetry} & Cửa sổ bình thường có telemetry vẫn tập trung quanh các phút tiêm lỗi, khác lưu lượng sản xuất liên tục \\
     \hline
-    Dữ liệu và mô hình: cột \code{PodSuccessRate(\%)} luôn bằng $0$ khiến judge hiểu nhầm; nhà cung cấp có thể đổi ngầm phiên bản mô hình & Loại cột lỗi khỏi bản tóm tắt metric; cố định \code{gemini-2.5-flash}, nhiệt độ $0$, kiểm \code{modelVersion} trong từng bản ghi cache & Quy tắc làm sạch đặc thù cho Nezha; kết quả gắn với một phiên bản mô hình thương mại \\
+    Dữ liệu và mô hình: cột \code{PodSuccessRate(\%)} luôn bằng $0$ khiến judge hiểu nhầm; nhà cung cấp có thể đổi ngầm phiên bản mô hình & Loại cột lỗi khỏi bản tóm tắt metric; cố định \code{gemini-2.5-flash}, \code{temperature = 0}, kiểm \code{modelVersion} trong từng bản ghi cache & Quy tắc làm sạch đặc thù cho Nezha; kết quả gắn với một phiên bản mô hình thương mại \\
     \hline
     Chọn cấu hình sau hai lần nhìn \splitname{val}; detector lệch khi sang \splitname{test}: tỷ lệ \code{candidate} từ $19{,}6\%$ lên $29{,}2\%$ & Đăng ký \hyp{H0}--\hyp{H5} và khoá cấu hình (\code{be2b985}) trước khi chạy \splitname{test} đúng một lần; tách số \splitname{val} (chọn cấu hình) khỏi \splitname{test} (kiểm định) & $32/42$ service của \splitname{test} ($61{,}0\%$ cửa sổ lỗi) không có ngưỡng \splitname{dev}; đây là nguyên nhân trực tiếp làm \hyp{H2} không đạt \\
     \hline

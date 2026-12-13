@@ -49,7 +49,7 @@ Mục này xác lập khung tổng thể của hệ thống đề xuất, địn
   \label{fig:ch4-arch}
 \end{figure}
 
-Để bảo đảm khả năng thay thế và kiểm định từng thành phần mà không phá vỡ luồng xử lý, kiến trúc định nghĩa bốn giao diện lõi (\code{Protocol}) cố định ở tầng lược đồ dùng chung, tóm tắt ở Bảng~\ref{tab:ch4-protocols}. Mọi tham số đặc thù của thuật toán (như số bước nhảy đồ thị, hệ số suy giảm thời gian hay ngưỡng tin cậy) đều được nạp qua hàm khởi tạo từ tệp cấu hình YAML thay vì đưa vào chữ ký phương thức. Đối với mô hình ngôn ngữ lớn đóng vai trò bộ thẩm định, kiến trúc chọn một mô hình API cố định duy nhất là \code{gemini-2.5-flash} ở nhiệt độ $0$, đi qua lớp cache bắt buộc và không dùng mô hình cục bộ dự phòng, nhằm loại bỏ sai lệch do đổi mô hình giữa các lượt chạy thực nghiệm và bảo đảm chế độ trình diễn ngoại tuyến hoàn toàn từ cache.
+Để bảo đảm khả năng thay thế và kiểm định từng thành phần mà không phá vỡ luồng xử lý, kiến trúc định nghĩa bốn giao diện lõi (\code{Protocol}) cố định ở tầng lược đồ dùng chung, tóm tắt ở Bảng~\ref{tab:ch4-protocols}. Mọi tham số đặc thù của thuật toán (như số bước nhảy đồ thị, hệ số suy giảm thời gian hay ngưỡng tin cậy) đều được nạp qua hàm khởi tạo từ tệp cấu hình YAML thay vì đưa vào chữ ký phương thức. Đối với mô hình ngôn ngữ lớn đóng vai trò bộ thẩm định, kiến trúc chọn một mô hình API cố định duy nhất là \code{gemini-2.5-flash} với \code{temperature = 0}, đi qua lớp cache bắt buộc và không dùng mô hình cục bộ dự phòng, nhằm loại bỏ sai lệch do đổi mô hình giữa các lượt chạy thực nghiệm và bảo đảm chế độ trình diễn ngoại tuyến hoàn toàn từ cache.
 
 \begin{table}[H]
   \centering
@@ -347,7 +347,7 @@ trong đó $\langle M \rangle$ là giới hạn \code{max\_output\_tokens}, còn
     \hline
     Truy xuất \comp{C1} & \code{max\_dist}, \code{margin}, \code{top\_k}, $k_{\text{graph}}$ & $2$ hop;\; $\pm 8$m;\; $6$;\; $0$ & Bể \code{bm25\_k = 60}, $20$ sự kiện/service, giới hạn $4.000$ token; $k_{\text{graph}} = 0$ trên \splitname{val} \\
     \hline
-    Judge \& Cache & Mô hình, nhiệt độ, lỗi & \code{gemini-2.5-flash}, $\text{temperature} = 0$ & \code{thinkingBudget = 0}, kiểm \code{modelVersion}, \code{drop\_metrics = ["PodSuccessRate(\%)"]}, retry $5$, $200$ gọi/phút, cache \code{sha256}~\eqref{eq:ch4-cache-key} \\
+    Judge \& Cache & Mô hình, temperature, lỗi & \code{gemini-2.5-flash}, $\text{temperature} = 0$ & \code{thinkingBudget = 0}, kiểm \code{modelVersion}, \code{drop\_metrics = ["PodSuccessRate(\%)"]}, retry $5$, $200$ gọi/phút, cache \code{sha256}~\eqref{eq:ch4-cache-key} \\
     \hline
     \comp{C5} (ablation) & $(\eta_1, \eta_2, \eta_3)$, $\tau_R$, $k_{\text{log}}$, $\sigma$, $T_{\text{active}}$ & $(0;\, 0{,}4;\, 0{,}6)$;\; $0{,}8$;\; $10$;\; $300\,\text{s}$;\; $300\,\text{s}$ & Chọn từ lưới $147$ điểm trên \splitname{val}; chỉ giữ ablation độc lập \\
     \hline
