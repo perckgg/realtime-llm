@@ -89,3 +89,23 @@ Các ràng buộc đang được tuân thủ, đừng phá:
 - **Chưa ai mở bằng mắt.** Smoke test kiểm tra cấu trúc chứ không kiểm tra thị
   giác: nó không thấy nhãn chồng lên nhau, tràn khung hay khoảng cách xấu. Hãy
   chạy `npm run dev` và soi một lượt trước khi dùng ảnh chụp cho báo cáo.
+
+## Build giống hệt bản GitHub Pages ở local
+
+Site: <https://perckgg.github.io/realtime-llm/>. Workflow `.github/workflows/deploy-pages.yml`
+tự deploy mỗi khi push lên `main` (chỉ khi đổi web, API, export script hoặc artifact kết quả).
+Local và CI dùng chung cấu hình `services/web/.env.pages` (`VITE_BASE_PATH`, `VITE_DATA_SOURCE=static`).
+
+```bash
+# 1. Sinh snapshot JSON (từ repo root; Windows dùng `py` thay cho `python`)
+python scripts/export_static_pages_api.py --out services/web/public/static-api
+
+# 2. Build + preview đúng base path của Pages
+cd services/web
+npm ci
+npm run build:pages
+npm run preview:pages   # mở http://localhost:5173/realtime-llm/
+```
+
+`public/static-api/` bị gitignore: snapshot luôn được sinh lại từ `eval/results/` và
+`data/graph/`, nên không commit file JSON đã export.
