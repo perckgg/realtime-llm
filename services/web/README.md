@@ -1,8 +1,6 @@
-# `services/web` — Dashboard 4 màn hình
+# `services/web` — Operations & Evaluation Console (7 màn hình)
 
-Bản MVP dựng trước tiến độ (roadmap xếp việc này vào Tuần 18) để chốt sớm bố cục,
-bảng màu và luồng thao tác. Hiện chạy hoàn toàn trên **dữ liệu giả**: pipeline
-chưa chạy nên ClickHouse và PostgreSQL còn rỗng.
+Giao diện điều hành và đối chiếu thực nghiệm cho nền tảng AIOps RCA / CTAV (5 trang điều hướng: `Operations`, `Incidents`, `Alert Stream`, `Benchmark`, `Methodology` và 2 trang chi tiết: `Alert Detail`, `Incident Detail`), hỗ trợ chế độ API trực tiếp (`VITE_DATA_SOURCE=http`) và bản tĩnh trên GitHub Pages (`VITE_DATA_SOURCE=static`).
 
 ## Chạy
 
