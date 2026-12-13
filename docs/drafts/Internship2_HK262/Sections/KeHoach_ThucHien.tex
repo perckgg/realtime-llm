@@ -63,14 +63,14 @@ Thay ngưỡng tĩnh từ tập phát triển \splitname{dev} bằng ngưỡng n
 Nâng cấp tác tử \term{RCA}{RCA} theo ba hướng: (a)~lan truyền ngược đa bước có hệ số suy giảm trên đồ thị phụ thuộc động từ tầng luồng trực tuyến, (b)~tích hợp điểm bất thường trace của các service lân cận chưa phát cảnh báo (đặc biệt phía service bị gọi) vào xếp hạng ứng viên gốc, và (c)~chuẩn hóa prompt cùng luật phân loại sự cố nhằm loại bỏ thiên lệch nhãn \texttt{cpu\_contention}. Dashboard bổ sung luồng \term{SSE}{SSE} trực tuyến chạy song song chế độ ngoại tuyến ($0$ lượt gọi \term{API}{API}).
 
 % -----------------------------------------------------------------------------
-\subsection*{Lộ trình triển khai (20 tuần) và phân tầng phạm vi}
+\subsection*{Lộ trình triển khai và phân tầng phạm vi}
 \label{sec:ke-hoach-lo-trinh}
 
-Kế hoạch thực hiện kéo dài $20$ tuần, tổ chức thành năm pha nối tiếp với năm cổng nghiệm thu bắt buộc (\texttt{G-parity}, \texttt{G-data}, \texttt{G-stream}, \texttt{G-reg}, \texttt{G-test2}) như trong Bảng~\ref{tab:ke-hoach-datn}.
+Kế hoạch thực hiện được tổ chức thành năm pha nối tiếp với năm cổng nghiệm thu bắt buộc (\texttt{G-parity}, \texttt{G-data}, \texttt{G-stream}, \texttt{G-reg}, \texttt{G-test2}) như trong Bảng~\ref{tab:ke-hoach-datn}.
 
 \begin{table}[H]
   \centering
-  \caption[Lộ trình triển khai Đồ án tốt nghiệp theo 5 pha (20 tuần)]{Lộ trình triển khai Đồ án tốt nghiệp theo năm pha (T1--T20) kèm đầu ra và cổng nghiệm thu.}
+  \caption[Lộ trình triển khai Đồ án tốt nghiệp theo 5 pha]{Lộ trình triển khai Đồ án tốt nghiệp theo năm pha kèm đầu ra và cổng nghiệm thu.}
   \label{tab:ke-hoach-datn}
   \tblfont
   \renewcommand{\arraystretch}{1.10}\setlength{\extrarowheight}{1.1pt}
@@ -78,17 +78,17 @@ Kế hoạch thực hiện kéo dài $20$ tuần, tổ chức thành năm pha n�
   \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.25cm}|Y|>{\raggedright\arraybackslash}p{2.95cm}|>{\raggedright\arraybackslash}p{3.1cm}|}
     \hline
     \rowcolor{gray!15}
-    \textbf{Pha (Tuần)} & \textbf{Nội dung công việc chính} & \textbf{Đầu ra bàn giao} & \textbf{Cổng nghiệm thu (Gate)} \\
+    \textbf{Pha} & \textbf{Nội dung công việc chính} & \textbf{Đầu ra bàn giao} & \textbf{Cổng nghiệm thu (Gate)} \\
     \hline
-    \textbf{Pha~1} (T1--T5) \newline \emph{Chuẩn hóa lõi \& Testbed} & Đóng gói pipeline lõi và đối chiếu kết quả Thực tập~2 (T1). Dựng OpenTelemetry Demo, tiêm lỗi có seed, kiểm nhãn, chia \splitname{dev}/\allowbreak\splitname{val}/\allowbreak\splitname{test} lệch service (đệm $600$~s) và niêm phong \splitname{test} (T2--T5). & Gói lõi chuẩn hóa; hạ tầng testbed dựng lại được và dự toán ngân sách \term{API}{API}. & \textbf{G-parity} (T1): khớp $100\%$ Thực tập~2. \newline \textbf{G-data} (T5): nhãn đạt kiểm định; \splitname{test} niêm phong SHA-256. \\
+    \textbf{Pha~1} \newline \emph{Chuẩn hóa lõi \& Testbed} & Đóng gói pipeline lõi và đối chiếu kết quả Thực tập~2. Dựng OpenTelemetry Demo, tiêm lỗi có seed, kiểm nhãn, chia \splitname{dev}/\allowbreak\splitname{val}/\allowbreak\splitname{test} lệch service (đệm $600$~s) và niêm phong \splitname{test}. & Gói lõi chuẩn hóa; hạ tầng testbed dựng lại được và dự toán ngân sách \term{API}{API}. & \textbf{G-parity}: khớp $100\%$ Thực tập~2. \newline \textbf{G-data}: nhãn đạt kiểm định; \splitname{test} niêm phong SHA-256. \\
     \hline
-    \textbf{Pha~2} (T6--T7) \newline \emph{Luồng trực tuyến} & Tích hợp luồng Redpanda; cắt cửa sổ theo \emph{watermark}; cập nhật đồ thị động từ trace; gắn đo độ trễ phân vị $p_{50}/p_{95}$ cho từng tầng. & Bộ xử lý luồng trực tuyến, đồ thị động và báo cáo độ trễ từng tầng. & \textbf{G-stream} (T7): replay và streaming khớp $100\%$ ứng viên, phán quyết trên cùng dòng sự kiện đã chốt \emph{watermark}; có số $p_{50}/p_{95}$. \\
+    \textbf{Pha~2} \newline \emph{Luồng trực tuyến} & Tích hợp luồng Redpanda; cắt cửa sổ theo \emph{watermark}; cập nhật đồ thị động từ trace; gắn đo độ trễ phân vị $p_{50}/p_{95}$ cho từng tầng. & Bộ xử lý luồng trực tuyến, đồ thị động và báo cáo độ trễ từng tầng. & \textbf{G-stream}: replay và streaming khớp $100\%$ ứng viên, phán quyết trên cùng dòng sự kiện đã chốt \emph{watermark}; có số $p_{50}/p_{95}$. \\
     \hline
-    \textbf{Pha~3} (T8--T11) \newline \emph{Cải tiến \& Ablation} & Hiện thực \comp{C3} trực tuyến + reranking, cổng tiền lọc hai tín hiệu và \term{RCA}{RCA} đa bước; chạy ablation trên \splitname{val} (\term{CI}{CI} 95\%); chốt tham số và tiền đăng ký H6--H9 \emph{(tùy chọn: \term{LLM}{LLM} thứ hai trên \splitname{val})}. & Mô-đun cải tiến, bảng ablation \splitname{val} và bản tiền đăng ký H6--H9 lưu cố định. & \textbf{G-reg} (T11): đóng băng cấu hình và ngưỡng ($\delta_1$, $\delta_2$, $X\%$) trước khi mở \splitname{test}. \\
+    \textbf{Pha~3} \newline \emph{Cải tiến \& Ablation} & Hiện thực \comp{C3} trực tuyến + reranking, cổng tiền lọc hai tín hiệu và \term{RCA}{RCA} đa bước; chạy ablation trên \splitname{val} (\term{CI}{CI} 95\%); chốt tham số và tiền đăng ký H6--H9 \emph{(tùy chọn: \term{LLM}{LLM} thứ hai trên \splitname{val})}. & Mô-đun cải tiến, bảng ablation \splitname{val} và bản tiền đăng ký H6--H9 lưu cố định. & \textbf{G-reg}: đóng băng cấu hình và ngưỡng ($\delta_1$, $\delta_2$, $X\%$) trước khi mở \splitname{test}. \\
     \hline
-    \textbf{Pha~4} (T12--T16) \newline \emph{Kiểm định \& Chấm mù} & Kiểm định một lần trên \splitname{test} niêm phong cho H6--H9 (\term{CI}{CI} 95\%, McNemar, kiểm lặp); tích hợp \term{SSE}{SSE} song song ngoại tuyến lên Dashboard; chấm mù hai người (gối đầu T15--T16) và phân tích ca sai. & Kết quả H6--H9, giao diện hai chế độ, bảng chấm mù kèm Cohen's $\kappa$ và phân tích ca sai. & \textbf{G-test2} (T13): $0$ đổi tham số sau mở \splitname{test}; hoàn tất kết luận H6--H9 và Cohen's $\kappa$ vào T16. \\
+    \textbf{Pha~4} \newline \emph{Kiểm định \& Chấm mù} & Kiểm định một lần trên \splitname{test} niêm phong cho H6--H9 (\term{CI}{CI} 95\%, McNemar, kiểm lặp); tích hợp \term{SSE}{SSE} song song ngoại tuyến lên Dashboard; chấm mù hai người độc lập và phân tích ca sai. & Kết quả H6--H9, giao diện hai chế độ, bảng chấm mù kèm Cohen's $\kappa$ và phân tích ca sai. & \textbf{G-test2}: $0$ đổi tham số sau mở \splitname{test}; hoàn tất kết luận H6--H9 và Cohen's $\kappa$. \\
     \hline
-    \textbf{Pha~5} (T17--T20) \newline \emph{Hoàn thiện \& Tái lập} & Chốt số liệu H6--H9, độ trễ và chi phí; sinh bảng/biểu đồ tự động; hoàn thiện báo cáo Đồ án tốt nghiệp; kiểm chứng tái lập trên môi trường sạch; tổng duyệt demo. & Quyển báo cáo Đồ án tốt nghiệp, kho tái lập và bộ slide bảo vệ. & Khớp $100\%$ số liệu với kho kết quả; tái lập sạch trên môi trường độc lập. \\
+    \textbf{Pha~5} \newline \emph{Hoàn thiện \& Tái lập} & Chốt số liệu H6--H9, độ trễ và chi phí; sinh bảng/biểu đồ tự động; hoàn thiện báo cáo Đồ án tốt nghiệp; kiểm chứng tái lập trên môi trường sạch; tổng duyệt demo. & Quyển báo cáo Đồ án tốt nghiệp, kho tái lập và bộ slide bảo vệ. & Khớp $100\%$ số liệu với kho kết quả; tái lập sạch trên môi trường độc lập. \\
     \hline
   \end{tabularx}
 \end{table}
