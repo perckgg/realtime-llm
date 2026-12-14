@@ -8,7 +8,7 @@
 Chương này kiểm chứng toàn diện đề xuất \CTAV{} và tác tử \term{RCA}{RCA} theo trình tự thực nghiệm ba lớp: kiểm tra tính đúng của pipeline cơ sở và khả năng tái lập hồi quy (Mục~\ref{sec:ch5-gates}), tinh chỉnh và chọn cấu hình trên tập \splitname{val} (Mục~\ref{sec:ch5-val}), cuối cùng kiểm định một lần duy nhất trên tập \splitname{test} đã niêm phong cho cả nhánh thẩm định cảnh báo lẫn nhánh phân tích nguyên nhân gốc (Mục~\ref{sec:ch5-test}--\ref{sec:ch5-rca}). Mở đầu chương, các mục từ~\ref{sec:ch5-hypotheses} đến~\ref{sec:ch5-metrics} trình bày sáu giả thuyết đăng ký trước \hyp{H0}--\hyp{H5}, giao thức chia dữ liệu chống rò rỉ, thiết lập thực nghiệm và hệ thống thước đo. Mục~\ref{sec:ch5-synthesis} tổng hợp các phát hiện thực nghiệm định hình quyết định thiết kế, và Mục~\ref{sec:ch5-ket-chuong} tóm tắt kết luận kiểm định; Chương~\ref{ch:platform} sau đó đưa các kết quả này lên platform demo.
 
 % -----------------------------------------------------------------------------
-\subsection{Mục tiêu thực nghiệm và các giả thuyết \hyp{H0}--\hyp{H5}}
+\subsection{Mục tiêu thực nghiệm và hệ thống giả thuyết}
 \label{sec:ch5-hypotheses}
 
 Thực nghiệm của đề tài hướng tới hai mục tiêu định lượng đã xác lập ở Chương~\ref{ch:mo-dau}: (A) kiểm chứng liệu \CTAV{} có duy trì mức tăng thu hồi (recall) của truy xuất nhận biết topology mà không làm tăng tỷ lệ báo động giả (\term{FPR}{FPR}) so với truy xuất từ khóa cục bộ \term{BM25}{BM25} trong cùng ngân sách gọi LLM hay không; và (B) kiểm chứng liệu tác tử \term{RCA}{RCA} đứng sau \CTAV{} có định vị được service gốc, giảm số cảnh báo qua gom sự cố và sinh báo cáo chẩn đoán hợp lệ hay không.
@@ -184,7 +184,7 @@ Quá trình giải phẫu cổng G-paper đồng thời bộc lộ ba phát hi�
 
 Toàn bộ các quyết định chọn tham số và tinh gọn thành phần của \CTAV{}, cổng \comp{C5} và tác tử \term{RCA}{RCA} đều được thực hiện trên tập \splitname{val} ($7.636$ \term{TelemetryWindow}{cửa sổ có telemetry}, $209$ cửa sổ lỗi, $1.749$ candidate của bộ phát hiện) mà không đọc bất kỳ dữ liệu nào của \splitname{test}.
 
-\subsubsection{Kiểm chứng sơ bộ \hyp{H0} trên \splitname{val}}
+\subsubsection{Kiểm chứng sơ bộ truy xuất topology trên \splitname{val}}
 \label{sec:ch5-val-h0}
 
 Bảng~\ref{tab:ch5-val-h0} trình bày kết quả đối chiếu năm phương pháp trên tập \splitname{val} (bảng đầy đủ các hiệu ghép cặp và kiểm định McNemar đặt tại Bảng~\ref{tab:ch5-val-h0-diff}, Phụ lục~\ref{app:tables}). So với \term{BM25}{BM25}, \comp{C1} không hạn ngạch (\code{k\_graph = 0}) tăng Recall thêm $+0{,}100$ $[+0{,}052;\, +0{,}155]$ ($55$ so với $34$ TP, McNemar $p < 0{,}001$) nhưng đồng thời đẩy \term{FPR}{FPR} tăng $+0{,}0254$ $[+0{,}0204;\, +0{,}0306]$ ($606$ so với $417$ FP, $p < 0{,}001$), còn hiệu $\Delta\text{F1} = +0{,}023$ $[-0{,}004;\, +0{,}052]$ có CI95 chứa $0$. Tuy hiện tượng ``tăng cả recall lẫn \term{FPR}{FPR}'' lặp lại cùng chiều với khảo sát tiền đề, biến thể ép thêm bằng chứng lân cận (\code{C1-quota}, $k_{\text{graph}} = 1$) lại cho kết quả gần như đồng nhất với \code{C1-paper} ($\Delta\text{F1} = -0{,}001$, $p > 0{,}15$). Nguyên nhân thực tế là \comp{C1} chọn nhiều trace span của \emph{chính service phát cảnh báo} nằm sát trung điểm $t_0$ hơn \term{BM25}{BM25} (trung vị $|\Delta t|$ là $66$--$73\,\text{s}$ so với $139$--$167\,\text{s}$, \textbf{Phát hiện 7}).
@@ -214,12 +214,12 @@ Bảng~\ref{tab:ch5-val-h0} trình bày kết quả đối chiếu năm phương
   \end{tabularx}
 \end{table}
 
-\subsubsection{Tinh chỉnh truy xuất \comp{C1}: hạn ngạch \texorpdfstring{$k_{\text{graph}}$}{k\_graph} và trọng số Fusion}
+\subsubsection{Tinh chỉnh truy xuất topology: hạn ngạch \texorpdfstring{$k_{\text{graph}}$}{k\_graph} và trọng số Fusion}
 \label{sec:ch5-val-c1}
 
 Hệ thống khảo sát ngoại tuyến (0 lượt gọi LLM) hai trục tham số của \comp{C1} trên \splitname{val}: quét hạn ngạch $k_{\text{graph}} \in \{0, 1, 2, 3\}$ (chi tiết ở Bảng~\ref{tab:ch5-val-kgraph}, Phụ lục~\ref{app:tables}) và quét lưới $32$ tổ hợp trọng số $(\alpha, \beta, \gamma)$ bước $0{,}25$. Ở mọi mức $k_{\text{graph}}$, số cửa sổ truy xuất trúng bằng chứng của service lỗi đều giữ nguyên $109/109$, trong khi việc tăng $k_{\text{graph}}$ chỉ kéo thêm bằng chứng lân cận vào $1.177$ cửa sổ bình thường và thu hẹp chỗ trống cho bằng chứng cục bộ (từ $99{,}7\%$ xuống $49{,}9\%$). Tương tự, trên lưới trọng số $(\alpha, \beta, \gamma)$, bỏ thành phần đồ thị ($\beta = 1$) làm số ca trúng gốc sụt xuống còn $9/109$, còn thay đổi trọng số khi $k_{\text{graph}} = 0$ hầu như không làm thay đổi tỷ lệ bằng chứng lân cận (\textbf{Phát hiện 6}). Do đó, cấu hình chốt giữ bộ trọng số $(\alpha, \beta, \gamma) = (0{,}35;\, 0{,}25;\, 0{,}40)$ và $k_{\text{graph}} = 0$.
 
-\subsubsection{Kiểm chứng cơ chế \term{ConfirmationBias}{thiên lệch xác nhận} \hyp{H1} trên \splitname{val}}
+\subsubsection{Kiểm chứng cơ chế \term{ConfirmationBias}{thiên lệch xác nhận} trên \splitname{val}}
 \label{sec:ch5-h1}
 
 Để giải thích vì sao \comp{C1} làm tăng mạnh báo động giả trên cửa sổ bình thường, thí nghiệm can thiệp có kiểm soát \hyp{H1} được thực hiện trên mẫu gốc cố định gồm $1.749$ candidate của \splitname{val} ($1.640$ bình thường, $109$ lỗi) dưới chín điều kiện thay đổi trực tiếp ngữ cảnh đầu vào gửi tới judge (độ gần thời gian $0\%$, $33\%$, $67\%$, $100\%$; loại bằng chứng trace cục bộ, log cục bộ, trace lân cận; thứ tự trình bày và điểm hiển thị). Mỗi điều kiện chỉ được chấm trên tập con candidate dựng được ngữ cảnh tương ứng: điều kiện tham chiếu \code{ref} dùng $1.177$ cửa sổ bình thường có ngữ cảnh \comp{C1} khác rỗng (cùng $109$ cửa sổ lỗi), còn các điều kiện can thiệp dùng các tập con nhỏ hơn; cỡ mẫu từng dòng ghi trong Bảng~\ref{tab:ch5-h1}. Mốc độ gần thời gian $100\%$ chính là điều kiện \code{near\_trace} (chỉ đưa trace span của $s_0$ sát $t_0$). Hình~\ref{fig:ch5-h1} biểu diễn xu hướng tỷ lệ \code{TRUE\_ALERT} theo tỷ lệ bằng chứng trace nằm sát thời điểm $t_0$, còn Bảng~\ref{tab:ch5-h1} tổng hợp các điều kiện đại diện.
@@ -265,14 +265,14 @@ Hệ thống khảo sát ngoại tuyến (0 lượt gọi LLM) hai trục tham s
 
 \textbf{\hyp{H1} được giữ một phần trên tập \splitname{val} (không chạy lại trên \splitname{test}).} Thứ tự liệt kê bằng chứng không tạo khác biệt đo được và điểm hiển thị chỉ có tác động nhỏ ($+0{,}020$, $p = 0{,}062$). Ngược lại, hai yếu tố tác động mạnh nhất là \emph{độ gần thời gian} (độ dốc dương ở cả hai nhãn: $+0{,}094$ $[+0{,}050;\, +0{,}134]$ trên bình thường và $+0{,}230$ $[+0{,}086;\, +0{,}370]$ trên lỗi; đây là hệ số góc tuyến tính của tỷ lệ \code{TRUE\_ALERT} theo tỷ lệ trace sát $t_0$ trên đoạn $[0, 1]$, tức mức tăng ước lượng khi đi từ mốc $0\%$ lên $100\%$, tính trên tập con ghép cặp $563$ / $56$ cửa sổ) và \emph{loại bằng chứng} (trace của chính $s_0$ kích hoạt \code{TRUE\_ALERT} tới $60{,}8\%$ trên cửa sổ bình thường, gấp hơn ba lần so với log cục bộ $18{,}1\%$ và hơn gấp đôi trace lân cận $27{,}7\%$). Điểm quan trọng về mặt phương pháp: vì các yếu tố này làm tăng tỷ lệ xác nhận trên cả hai nhãn (độ nhạy chung của judge với bằng chứng trace sát $t_0$), \hyp{H1} không cung cấp đặc trưng hồ sơ bằng chứng nào phân tách sạch cửa sổ bình thường khỏi cửa sổ lỗi cho \comp{C2} — đây là cơ sở trực tiếp dẫn đến việc chuyển trục thiết kế sang neo bằng chứng bất thường \comp{C3}.
 
-\subsubsection{Chọn cấu hình \CTAV{} (\comp{C3}) và loại bỏ \comp{C2}, \comp{C4} trên \splitname{val}}
+\subsubsection{Chọn cấu hình \CTAV{} và loại bỏ thành phần trên \splitname{val}}
 \label{sec:ch5-val-ctav}
 
 Áp dụng hàm thuần chính sách lên phán quyết đã lưu cache trên \splitname{val} (bảng so sánh chi tiết năm biến thể đặt tại Bảng~\ref{tab:ch5-val-h3}, Phụ lục~\ref{app:tables}), cấu hình \CTAV{} chốt (\comp{C1} + $\theta_{\text{local}} = 0{,}80$ + \comp{C3} dùng ngưỡng nền \splitname{dev} $p_{90}$) đạt $29$ TP / $51$ FP, F1 sơ bộ cao nhất toàn bảng ($0{,}201$ $[0{,}138;\, 0{,}264]$ so với $0{,}103$ của \term{BM25}{BM25}, $\Delta\text{F1} = +0{,}098$ $[+0{,}046;\, +0{,}149]$) và giảm \term{FPR}{FPR} gấp $8$ lần so với \term{BM25}{BM25} ($0{,}0069$ vs $0{,}0561$). Bỏ \comp{C3} làm cảnh báo sai tăng gần $12$ lần ($51 \to 606$ FP) và F1 tụt $-0{,}074$ $[-0{,}124;\, -0{,}027]$; ngược lại, thêm \comp{C2} ($\theta_{\text{topo}} = 0{,}85$) chỉ bớt $2$ FP ($\Delta\text{FPR} = -0{,}0003$, CI chạm $0$), còn thêm \comp{C4} làm chi phí tăng từ $3{,}28$ lên $5{,}14$ USD do tầng 1 \term{BM25}{BM25} sinh $261$ FP / $15$ TP và tỷ lệ leo thang cao (\textbf{Phát hiện 9}), trong khi F1 giảm nhẹ ($0{,}188$ so với $0{,}201$).
 
 Tuy vậy, hai giới hạn quan trọng đã được ghi nhận ngay trước khi khóa cấu hình: (i)~Recall của \CTAV{} giảm xuống $0{,}139$ so với $0{,}263$ của \comp{C1} ($\Delta\text{Recall} = -0{,}124$, \textbf{Phát hiện 10}), và (ii)~ngưỡng nền \splitname{dev} $p_{90}$ chỉ phủ $31{,}8\%$--$33{,}2\%$ span trên \splitname{val} do $15$ service không có cửa sổ bình thường trong \splitname{dev} (\textbf{Phát hiện 8}), khiến ưu thế của ngưỡng tĩnh \splitname{dev} một phần đến từ việc im lặng có cấu trúc ở nhóm service thiếu ngưỡng (\textbf{Phát hiện 11}). Theo quy tắc lựa chọn đã ghi trước, cấu hình chốt giữ \splitname{dev} $p_{90}$ và đưa biến thể ngưỡng trượt 60 phút (\code{c3\_rolling\_baseline}, phủ $93\%$ span, F1 $= 0{,}137$ trên \splitname{val}) vào diện theo dõi bắt buộc trong \hyp{H3} trên \splitname{test}.
 
-\subsubsection{Khảo sát cổng cứu cảnh báo \comp{C5} trên \splitname{val}}
+\subsubsection{Khảo sát cổng cứu cảnh báo trên \splitname{val}}
 \label{sec:ch5-c5}
 
 Trên tập \splitname{val}, hệ thống tính ngoại tuyến $147$ điểm lưới $(\eta_1, \eta_2, \eta_3, \tau_R)$ của \comp{C5} (\code{Rescue Score}) với tập cảnh báo kích hoạt nhân quả $A_{\text{act}}$ là $80$ cảnh báo của \CTAV{} trong cửa sổ $300\,\text{s}$ và chấm một lần $1.459$ cửa sổ được cứu ($1{,}03$ USD theo token). Điểm tối ưu trên \splitname{val} là $\eta = (0;\, 0{,}4;\, 0{,}6)$ và $\tau_R = 0{,}8$ (thành phần log lỗi $\Lambda_{\text{log}}$ bằng $0$ ở hầu hết cửa sổ). Như tổng hợp chung cùng tập \splitname{test} ở Bảng~\ref{tab:ch5-test-c5}, \comp{C5} tốn thêm $52$ lượt gọi LLM nhưng chỉ thu thêm $2$ TP trong khi tăng $16$ FP ($\Delta\text{F1} = +0{,}001$ $[-0{,}014;\, +0{,}022]$, $\Delta\text{FPR} = +0{,}0022$ $[+0{,}0011;\, +0{,}0034]$, McNemar $p = 0{,}0013$). Nút thắt nằm ở chính bộ thẩm định LLM ($16/21$ cửa sổ lỗi được cứu bị \comp{C1} trả \code{FALSE\_POSITIVE}, $3$ ca khác bị \comp{C3} hạ, \textbf{Phát hiện 12}); vì vậy \comp{C5} bị loại khỏi cấu hình \CTAV{} chính và chỉ giữ một điểm cố định cho phép kiểm tra ablation trên \splitname{test}.
@@ -374,7 +374,7 @@ Bảng~\ref{tab:ch5-test-overview} và Hình~\ref{fig:ch5-operating} đặt năm
   \end{tabularx}
 \end{table}
 
-\subsubsection{Kiểm định \hyp{H0}: topology chưa hiệu chỉnh tăng recall và \term{FPR}{FPR}}
+\subsubsection{Kiểm định đánh đổi recall và \term{FPR}{FPR} của truy xuất topology}
 \label{sec:ch5-test-h0}
 
 \textbf{\hyp{H0} được chấp nhận trên tập \splitname{test} (đạt 4/4 vế; chi tiết trong Bảng~\ref{tab:ch5-test-h0}).} So với \term{BM25}{BM25}, \comp{C1} bắt thêm $62$ cửa sổ lỗi ($96$ so với $34$ TP; McNemar $p < 0{,}001$, \comp{C1} đúng/\term{BM25}{BM25} sai: $65$, ngược lại: $3$) nhưng tạo thêm $866$ cảnh báo sai ($1.235$ so với $369$ FP; \term{FPR}{FPR} tăng gấp $3{,}3$ lần, McNemar $p < 0{,}001$). Hiện tượng lặp lại cùng chiều với \splitname{val} nhưng ở biên độ lớn hơn, trong khi CI95 của $\Delta\text{F1}$ tiếp tục chứa $0$ ($[-0{,}001;\, +0{,}052]$). \hyp{H0} kiểm định hiện tượng đầu ra; cơ chế gây nhiễu đã được khảo sát ở \hyp{H1} trên \splitname{val} và không chạy lại trên \splitname{test}.
@@ -404,7 +404,7 @@ Bảng~\ref{tab:ch5-test-overview} và Hình~\ref{fig:ch5-operating} đặt năm
   \end{tabularx}
 \end{table}
 
-\subsubsection{Kiểm định \hyp{H2}: \CTAV{} so với \term{BM25}{BM25} và \comp{C1} (giả thuyết chính)}
+\subsubsection{Kiểm định hiệu quả \CTAV{} so với \term{BM25}{BM25} và truy xuất topology (giả thuyết chính)}
 \label{sec:ch5-test-h2}
 
 Hình~\ref{fig:ch5-forest} trực quan hóa các hiệu ghép cặp kèm CI95 trên cả hai split, và Bảng~\ref{tab:ch5-test-h2} đối chiếu toàn bộ các vế tiêu chí đã đăng ký của giả thuyết chính \hyp{H2}.
@@ -450,7 +450,7 @@ Hình~\ref{fig:ch5-forest} trực quan hóa các hiệu ghép cặp kèm CI95 tr
 
 \textbf{\hyp{H2} không được chấp nhận trên tập \splitname{test}.} Vế (ii) đạt rất rõ rệt: \CTAV{} loại $305$ cảnh báo sai so với \term{BM25}{BM25} ($369 \to 64$ FP, giảm $5{,}8$ lần) và loại $1.171$ cảnh báo sai so với \comp{C1} ($1.235 \to 64$ FP, giảm $94{,}8\%$), nâng Precision hơn gấp đôi so với \term{BM25}{BM25} ($0{,}179$ so với $0{,}084$). Tuy nhiên, bộ lọc \comp{C3} dùng ngưỡng tĩnh \splitname{dev} đồng thời làm rơi $82 / 96$ TP của \comp{C1} (còn $14$ TP, thấp hơn $34$ TP của \term{BM25}{BM25}; McNemar riêng trên cửa sổ lỗi $p = 0{,}004$), khiến cả vế (iii) lẫn vế (i) (CI chứa $0$) đều không đạt, chuyển kết luận từ ``đạt một phần'' trên \splitname{val} thành ``không được chấp nhận'' trên \splitname{test}. Nguyên nhân cốt lõi được định lượng chi tiết ở Mục~\ref{sec:ch5-finding11}.
 
-\subsubsection{Kiểm định \hyp{H3}: đóng góp của từng thành phần}
+\subsubsection{Kiểm định đóng góp của từng thành phần}
 \label{sec:ch5-test-h3}
 
 \textbf{\hyp{H3} được chấp nhận trên tập \splitname{test} (đạt cả ba tiêu chí thành phần; Bảng~\ref{tab:ch5-test-h3}).} Bỏ \comp{C3} làm báo động sai nhảy từ $64$ lên $1.235$ FP khiến Precision tụt $0{,}107$; thêm lại \comp{C2} không thay đổi một phán quyết cuối nào ($0$ TP, $0$ FP đổi vì toàn bộ $54$ ca bị \comp{C2} hạ đều đã bị \comp{C3} chặn từ trước); còn thêm lại \comp{C4} tốn thêm $3.286$ lượt gọi LLM ($13{,}56$ vs $8{,}16$ USD quy đổi cả cache) và thêm $4$ FP mà không tăng TP. Cả ba quyết định giữ \comp{C3} và loại \comp{C2}, \comp{C4} đều nhất quán tuyệt đối giữa \splitname{val} và \splitname{test}; điểm đảo chiều duy nhất là \code{C3-trượt} 60 phút tăng thêm $33$ TP ($14 \to 47$ TP) và nâng F1 thêm $+0{,}054$ $[+0{,}017;\, +0{,}091]$ lên $0{,}120$, khẳng định sự khác biệt nằm ở nguồn ngưỡng nền.
@@ -480,7 +480,7 @@ Hình~\ref{fig:ch5-forest} trực quan hóa các hiệu ghép cặp kèm CI95 tr
   \end{tabularx}
 \end{table}
 
-\subsubsection{Kiểm định \hyp{H4}: hiệu quả ở ngân sách nhỏ 120 lần gọi}
+\subsubsection{Kiểm định hiệu quả ở ngân sách nhỏ 120 lần gọi}
 \label{sec:ch5-h4}
 
 \textbf{\hyp{H4} được chấp nhận trên tập \splitname{test} (Bảng~\ref{tab:ch5-test-h4}).} Trong $120$ candidate đầu tiên theo thứ tự thời gian, \CTAV{} bắt $6$ TP với $0$ FP ($\text{Precision} = 1{,}000$, $\text{F1} = 0{,}034$), gấp đôi TP của LLM-không-\term{RAG}{RAG} và \term{BM25}{BM25} (cùng $3$ TP / $3$ FP, $\text{F1} = 0{,}017$), trùng chiều trên \splitname{val} ($0{,}028$ vs $0{,}000$). Ở cùng mốc, \comp{C1} đạt F1 cao hơn \CTAV{} ($0{,}058$ $[0{,}026;\, 0{,}092]$ so với $0{,}034$) nhờ bắt $11$ TP so với $6$ TP, nhưng phải trả giá bằng $23$ FP (Precision $0{,}324$), trong khi \CTAV{} giữ $0$ FP (Precision $1{,}000$); \hyp{H4} chỉ đăng ký so sánh với LLM-không-\term{RAG}{RAG} nên dòng \comp{C1} được báo để tham chiếu. Cần đọc kèm hai giới hạn: $120$ lượt gọi chỉ bằng $0{,}9\%$ tổng số candidate của \splitname{test} khiến CI95 chồng nhau rộng, và toàn bộ $120$ candidate đầu rơi vào đầu ngày OnlineBoutique nơi \code{frontend} có sẵn ngưỡng \splitname{dev}.
@@ -508,7 +508,7 @@ Hình~\ref{fig:ch5-forest} trực quan hóa các hiệu ghép cặp kèm CI95 tr
   \end{tabularx}
 \end{table}
 
-\subsubsection{Bảng tổng hợp kết quả kiểm định \hyp{H0}--\hyp{H5}}
+\subsubsection{Bảng tổng hợp kết quả kiểm định các giả thuyết}
 \label{sec:ch5-test-summary}
 
 Bảng~\ref{tab:ch5-verdict-summary} tổng hợp toàn bộ kết luận kiểm định chính thức của sáu giả thuyết \hyp{H0}--\hyp{H5} trên \splitname{test} đặt cạnh kết quả sơ bộ trên \splitname{val} (kết quả chi tiết \hyp{H5} được trình bày ở Mục~\ref{sec:ch5-rca}).
@@ -591,7 +591,7 @@ Bảng~\ref{tab:ch5-ablation-both} đối chiếu đầy đủ các biến thể
 \subsubsection{Độ phủ ngưỡng nền \splitname{dev} và sự sụt giảm recall (Phát hiện 11)}
 \label{sec:ch5-finding11}
 
-Vì sao \comp{C3} (\splitname{dev} $p_{90}$) chỉ làm rơi $26/55$ TP trên \splitname{val} nhưng làm rơi tới $82/96$ TP trên \splitname{test}? Bảng~\ref{tab:ch5-finding11} và Hình~\ref{fig:ch5-finding11} tách toàn bộ \term{TelemetryWindow}{cửa sổ có telemetry} của hai split thành hai nhóm: service có ít nhất một ngưỡng thao tác hợp lệ trong \code{span\_baseline.parquet} (dựng từ $14$ service có cửa sổ bình thường sạch trong \splitname{dev}) và service không có ngưỡng nào. Do phần lớn service trên Nezha không ghi log \code{ERROR}/\code{WARN} trực tiếp lên pod có cửa sổ metric, mọi cảnh báo trên nhóm service thiếu ngưỡng nền \splitname{dev} đều bị \comp{C3} hạ về $0$.
+Vì sao \comp{C3} (\splitname{dev} $p_{90}$) chỉ làm rơi $26/55$ TP trên \splitname{val} nhưng làm rơi tới $82/96$ TP trên \splitname{test}? Bảng~\ref{tab:ch5-finding11} và Hình~\ref{fig:ch5-finding11} tách toàn bộ \term{TelemetryWindow}{cửa sổ có telemetry} của hai split thành hai nhóm: service có ít nhất một ngưỡng thao tác hợp lệ trong \code{span\_baseline.parquet} (dựng từ $14$ service có cửa sổ bình thường sạch trong \splitname{dev}) và service không có ngưỡng nào. Do phần lớn service trên Nezha không ghi log \code{ERROR}/\code{WARN} trực tiếp lên pod có cửa sổ metric, mọi cảnh báo trên nhóm service thiếu ngưỡng nền \splitname{dev} đều bị \comp{C3} hạ về $0$ (phân rã chi tiết $20$ service có lỗi trên \splitname{test} đặt tại Bảng~\ref{tab:app-finding11-services}, Phụ lục~\ref{app:tables}).
 
 \begin{figure}[htbp]
   \centering
@@ -645,7 +645,7 @@ Hình~\ref{fig:ch5-budget} theo dõi F1 dọc theo các mốc ngân sách $\{120
   \label{fig:ch5-budget}
 \end{figure}
 
-\subsubsection{Đánh giá \comp{C5} (Rescue) một điểm trên \splitname{test}}
+\subsubsection{Đánh giá cổng cứu cảnh báo một điểm trên \splitname{test}}
 \label{sec:ch5-test-c5}
 
 Giữ nguyên điểm tham số đã chốt trên \splitname{val} ($\eta = (0;\, 0{,}4;\, 0{,}6)$, $\tau_R = 0{,}8$), cổng Rescue vớt lên $61$ cửa sổ trên \splitname{test} ($3$ lỗi trong $122$ lỗi bị detector bỏ sót và $58$ bình thường; chi phí $0{,}09$ USD). Khi qua \comp{C1} và judge, cả $3$ cửa sổ lỗi đều bị judge trả \code{FALSE\_POSITIVE} trước khi tới \comp{C3}, còn $58$ cửa sổ bình thường phát sinh $1$ FP cuối cùng (Bảng~\ref{tab:ch5-test-c5}; $\Delta\text{F1} = 0{,}000$, McNemar $p = 1{,}000$), xác nhận lại Phát hiện 12 trên dữ liệu độc lập.
@@ -686,17 +686,17 @@ Theo quy tắc này, tỷ lệ sự kiện liên quan trong top-6 là $0{,}087$ 
 Con số này chỉ là chỉ số gần đúng và \textbf{không} được dùng để khẳng định ngữ cảnh của \comp{C1} tốt hơn \term{BM25}{BM25}. Quy tắc thưởng cho ``span chậm gần cửa sổ'', đúng thứ mà thành phần độ gần thời gian của \term{FusionScore}{Fusion Score} tối ưu: $76\%$ sự kiện của \comp{C1} nằm trong $\pm 180$~s, so với $58\%$ của \term{BM25}{BM25}. Quy tắc cũng dùng một ngưỡng tuyệt đối cho mọi thao tác, nên coi một thao tác vốn chậm là liên quan và bỏ qua một thao tác nhanh bị chậm đi nhiều lần. Giới hạn này được bàn thêm ở Mục~\ref{sec:ch7-hop-le}; điều chắc chắn rút ra được là tỷ lệ tuyệt đối thấp ở cả hai phương pháp, tức phần lớn bằng chứng đưa cho judge không mang tín hiệu lỗi rõ ràng.
 
 % -----------------------------------------------------------------------------
-\subsection{Đánh giá tác tử \term{RCA}{RCA} (\hyp{H5})}
+\subsection{Đánh giá tác tử \term{RCA}{RCA}}
 \label{sec:ch5-rca}
 
 Mục này trình bày kết quả lựa chọn tham số tác tử \term{RCA}{RCA} trên \splitname{val} và kiểm định chính thức giả thuyết \hyp{H5} trên tập \splitname{test}.
 
-\subsubsection{Chọn tham số trên \splitname{val} và thiết lập kiểm định \hyp{H5}}
+\subsubsection{Chọn tham số trên \splitname{val} và thiết lập kiểm định \term{RCA}{RCA}}
 \label{sec:ch5-rca-setup}
 
 Trên $80$ cảnh báo của \CTAV{} trên \splitname{val}, hệ thống quét $T_{\text{group}} \in \{180, 300, 600\}\,\text{s}$ theo quy tắc định trước (ưu tiên tối thiểu số sự cố đa lỗi nhập nhằng \code{ambiguous} rồi đến \term{ARR}{ARR}). Mức $T_{\text{group}} = 180\,\text{s}$ được chọn vì tạo $1$ sự cố \code{ambiguous} so với $2$ sự cố ở $300\,\text{s}$ và $600\,\text{s}$ (\term{ARR}{ARR} mọi cảnh báo đạt $0{,}675$; \term{HitK}{Hit@1} mức 1 (lan truyền ngược 1~hop, Mục~\ref{sec:ch4-propagation}) trên sự cố có nhãn đơn lỗi bằng baseline $= 7/11 = 0{,}636$; JSON valid rate $26/26 = 1{,}000$; riêng \term{ARR}{ARR} trên \code{network\_delay} chỉ đạt $0{,}250$ do thiếu cảnh báo đầu vào). Cấu hình chốt của tác tử \term{RCA}{RCA} (dấu vân tay \code{b0c54fa68ef65535}) được sao nguyên sang \splitname{test} để chạy một lần lên đúng $78$ cảnh báo của \CTAV{} đóng băng. Ngoài kết quả đăng ký chính thức, một dòng \emph{độ nhạy ngoài bản đăng ký} được chạy trên $438$ cảnh báo của \code{c3\_rolling\_baseline} để tách ảnh hưởng của độ phủ cảnh báo đầu vào khỏi bản thân thuật toán định vị; dòng độ nhạy chỉ mang tính phân tích và không dùng thay đổi kết luận \hyp{H5}.
 
-\subsubsection{Kết quả kiểm định \hyp{H5} trên \splitname{test}}
+\subsubsection{Kết quả kiểm định tác tử \term{RCA}{RCA} trên \splitname{test}}
 \label{sec:ch5-rca-results}
 
 Bảng~\ref{tab:ch5-h5} đối chiếu bốn vế đã đăng ký của \hyp{H5} trên \splitname{test} ($78$ cảnh báo $\to$ $38$ sự cố, gồm $17$ sự cố có nhãn đơn lỗi, $3$ sự cố \code{ambiguous} và $18$ sự cố không ứng với lỗi nào), còn Bảng~\ref{tab:ch5-rca-compare} đặt song song ba lượt chạy (\splitname{val}, \splitname{test} đăng ký và \splitname{test} độ nhạy); bảng phân rã theo năm loại lỗi tiêm đặt tại Bảng~\ref{tab:ch5-rca-by-fault}, Phụ lục~\ref{app:tables}.

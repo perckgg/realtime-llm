@@ -142,7 +142,7 @@ Hiện thực hóa mục tiêu~\eqref{eq:ch4-ctav-objective} cùng nhánh \term{
 \end{enumerate}
 
 % -----------------------------------------------------------------------------
-\subsection{Isolation Forest và cổng Rescue (\comp{C5})}
+\subsection{Isolation Forest và cổng cứu cảnh báo}
 \label{sec:ch4-detector}
 
 Mục này trình bày tầng đầu tiên của pipeline: bộ phát hiện bất thường chuỗi thời gian Isolation Forest tạo tập ứng viên cho \CTAV{}, cùng cơ chế cổng cứu cảnh báo \comp{C5} (\code{Rescue Score}) dùng để kiểm chứng khả năng thu hồi các cửa sổ bị bộ phát hiện metric bỏ sót.
@@ -223,7 +223,7 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
 
 \textbf{Vai trò và dẫn chiếu.} \code{bm25\_hybrid} là baseline khoa học cho \hyp{H0}, \hyp{H2} và tầng 1 của nhánh loại trừ \comp{C4}; \code{no\_retrieval} là baseline không \term{RAG}{RAG} cho \hyp{H4} (kết quả ở Mục~\ref{sec:ch5-val}, \ref{sec:ch5-test} và \ref{sec:ch5-budget}).
 
-\subsubsection{Truy xuất nhận biết topology \comp{C1}}
+\subsubsection{Truy xuất nhận biết topology}
 \label{sec:ch4-c1}\xtarget{def:C1}
 
 \textbf{Vấn đề giải quyết.} Khi sự cố lan truyền qua nhiều microservice, bằng chứng trực tiếp trong cửa sổ của $s_0$ có thể thưa hoặc chỉ thể hiện độ trễ tăng, trong khi lỗi gốc xuất hiện rõ ở service được gọi hoặc ở các sự kiện diễn ra sát $t_0$ nhưng ít trùng khớp từ khóa với truy vấn metric. Thành phần \textbf{\comp{C1}} (bộ truy xuất lai từ khóa--đồ thị \code{HybridBm25GraphRetriever}) mở rộng phạm vi truy xuất theo đồ thị phụ thuộc và kết hợp ba tín hiệu từ khóa, thời gian và khoảng cách đồ thị.
@@ -250,7 +250,7 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
 
 \textbf{Tham số, cách chọn và vai trò hiện tại.} Các tham số của \comp{C1} được tổng hợp trong Bảng~\ref{tab:ch4-pipeline-params}. Sau khi khảo sát hạn ngạch $k_{\text{graph}} \in \{0, 1, 2, 3\}$ và 32 tổ hợp trọng số trên \splitname{val} (Mục~\ref{sec:ch5-val-c1}), cấu hình chốt giữ $(\alpha, \beta, \gamma) = (0{,}35;\, 0{,}25;\, 0{,}40)$, $\tau_F = 300\,\text{s}$ và \code{k\_graph = 0} vì ép thêm bằng chứng lân cận không cải thiện độ trúng gốc hay F1. \textbf{\comp{C1} đang dùng} làm chiến lược truy xuất duy nhất của \CTAV{} (bằng chứng ở Mục~\ref{sec:ch5-val} và Mục~\ref{sec:ch5-test}).
 
-\subsubsection{Chính sách quyết định: neo bằng chứng (\comp{C3}) và ngưỡng bất đối xứng (\comp{C2}, đã loại)}
+\subsubsection{Chính sách quyết định: neo bằng chứng và ngưỡng bất đối xứng (đã loại)}
 \label{sec:ch4-policy}
 
 \textbf{Vấn đề giải quyết.} Khi đưa ngữ cảnh từ \comp{C1} vào \emph{LLM-as-a-Judge}, mô hình ngôn ngữ có xu hướng xác nhận \code{TRUE\_ALERT} với điểm tin cậy cao ($0{,}85$--$0{,}90$) ngay cả trên các cửa sổ bình thường chỉ vì thấy các trace span nằm sát mốc $t_0$ (khảo sát \hyp{H1} trên \splitname{val}, Mục~\ref{sec:ch5-h1}). Thay vì chỉ dựa vào nhãn thô hoặc câu nhắc prompt vốn khó kiểm soát độ ổn định, tầng chính sách quyết định đặt các quy tắc định lượng tường minh sau bộ thẩm định để chặn báo động giả có hệ thống.
@@ -308,7 +308,7 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
 
 \textbf{Vai trò hiện tại và dẫn chiếu.} \textbf{\comp{C3} đang dùng} và là đóng góp quyết định hiệu quả kìm báo động giả của \CTAV{}; \textbf{\comp{C2} đã loại} sau kiểm định \hyp{H3} trên \splitname{val}. Nhờ lưu song song phán quyết thô và phán quyết sau chính sách, mọi lần quét ngưỡng hay phân tích loại trừ đều tiêu tốn $0$ lần gọi API mới. Bằng chứng chi tiết nằm tại Mục~\ref{sec:ch5-val}, Mục~\ref{sec:ch5-test} và Mục~\ref{sec:ch5-ablation}.
 
-\subsubsection{Định tuyến hai tầng thích nghi (\comp{C4}, đã loại)}
+\subsubsection{Định tuyến hai tầng thích nghi (đã loại)}
 \label{sec:ch4-c4}\xtarget{def:C4}
 
 \textbf{Vấn đề giải quyết.} Thành phần định tuyến hai tầng \textbf{\comp{C4}} được thiết kế ban đầu nhằm giảm chi phí gọi LLM của ngữ cảnh topology: chỉ chạy truy xuất cục bộ \term{BM25}{BM25} ở tầng 1 cho mọi ứng viên, và chỉ leo thang sang tầng 2 (\comp{C1}) đối với những ứng viên mà tầng 1 chưa đủ cơ sở kết luận.
@@ -320,7 +320,7 @@ Trên tập \splitname{val}, kiểm định loại trừ dẫn đến hai quyế
 \subsubsection{Bộ thẩm định LLM: prompt, đầu ra có cấu trúc và cache}
 \label{sec:ch4-judge}
 
-\textbf{Thiết kế prompt và đầu ra JSON.} Bộ đóng gói ngữ cảnh chuẩn hóa đầu vào thành chuỗi JSON nén xác định gồm \code{alert\_candidate} (định danh, cửa sổ thời gian, pod, service, điểm bất thường làm tròn 4 chữ số, \code{metric\_snapshot}, ba \code{top\_features}, danh sách đóng \code{allowed\_evidence\_ids}) và \code{related\_logs\_events} (mỗi thông điệp cắt tối đa $240$ ký tự). Cột \code{PodSuccessRate(\%)} luôn bằng $0$ do cách ghi đo trên Nezha được loại qua \code{drop\_metrics} để tránh gây báo động giả hàng loạt. Mô hình thẩm định duy nhất là \code{gemini-2.5-flash}~\cite{google2026gemini} ($\text{temperature} = 0$, \code{thinkingBudget = 0}, kiểm \code{modelVersion} mọi phản hồi), bị ràng buộc trả đúng sáu khóa JSON: \code{label} (\code{true\_alert} $\mid$ \code{false\_positive} $\mid$ \code{uncertain}), \code{severity} (\code{P1}--\code{P3} $\mid$ \code{none}), \code{confidence} $\in [0, 1]$, \code{evidence} (chỉ lấy từ \code{allowed\_evidence\_ids}), \code{reason} ($\le 25$ từ) và \code{recommended\_action} ($\le 20$ từ). Các lỗi mạng tạm thời được thử lại tối đa $5$ lần kèm giới hạn tốc độ; quá ngưỡng sẽ chuyển sang \code{manual\_review}.
+\textbf{Thiết kế prompt và đầu ra JSON.} Bộ đóng gói ngữ cảnh chuẩn hóa đầu vào thành chuỗi JSON nén xác định gồm \code{alert\_candidate} (định danh, cửa sổ thời gian, pod, service, điểm bất thường làm tròn 4 chữ số, \code{metric\_snapshot}, ba \code{top\_features}, danh sách đóng \code{allowed\_evidence\_ids}) và \code{related\_logs\_events} (mỗi thông điệp cắt tối đa $240$ ký tự; khung prompt đầy đủ trình bày tại Phụ lục~\ref{app:prompts-judge}). Cột \code{PodSuccessRate(\%)} luôn bằng $0$ do cách ghi đo trên Nezha được loại qua \code{drop\_metrics} để tránh gây báo động giả hàng loạt. Mô hình thẩm định duy nhất là \code{gemini-2.5-flash}~\cite{google2026gemini} ($\text{temperature} = 0$, \code{thinkingBudget = 0}, kiểm \code{modelVersion} mọi phản hồi), bị ràng buộc trả đúng sáu khóa JSON: \code{label} (\code{true\_alert} $\mid$ \code{false\_positive} $\mid$ \code{uncertain}), \code{severity} (\code{P1}--\code{P3} $\mid$ \code{none}), \code{confidence} $\in [0, 1]$, \code{evidence} (chỉ lấy từ \code{allowed\_evidence\_ids}), \code{reason} ($\le 25$ từ) và \code{recommended\_action} ($\le 20$ từ). Các lỗi mạng tạm thời được thử lại tối đa $5$ lần kèm giới hạn tốc độ; quá ngưỡng sẽ chuyển sang \code{manual\_review}.
 
 \textbf{Cơ chế cache bất biến.} Mọi lời gọi đều đi qua lớp cache JSONL chỉ ghi nối tiếp với khóa băm:
 \begin{equation}
@@ -406,7 +406,7 @@ Tính phiếu theo \emph{mỗi service có cảnh báo} thay vì theo từng c�
 
 \textbf{Vấn đề giải quyết.} Một danh sách xếp hạng tên service đơn thuần chưa đủ giúp kỹ sư trực nắm bắt loại sự cố, bằng chứng hậu thuẫn và hướng kiểm tra tiếp theo; tuy nhiên, để LLM tự do viết văn bản chẩn đoán dễ dẫn đến bịa định danh bằng chứng hoặc sinh lệnh can thiệp hệ thống nguy hiểm.
 
-\textbf{Thiết kế và bộ kiểm duyệt.} Bộ tóm tắt chẩn đoán gọi đúng một lần API \code{gemini-2.5-flash} cho mỗi sự cố (dùng chung lớp cache JSONL với bộ thẩm định, giới hạn tối đa $1.024$ token đầu ra, truyền tối đa $12$ sự kiện bằng chứng với mỗi đoạn trích tối đa $240$ ký tự). Thiết kế tách chặt trách nhiệm: tên \code{root\_cause\_service} do hạng 1 của bước~\eqref{eq:ch4-rca-vote} ấn định và mô hình không được phép thay đổi; LLM chỉ sinh năm trường có cấu trúc theo lược đồ ở Bảng~\ref{tab:ch4-report-schema}. Để ngăn prompt thay đổi âm thầm giữa các lượt chạy, cấu hình khóa cứng mã băm dấu vân tay \code{prompt\_fingerprint = 8c1d50e6ba757ee6}. Mọi câu trả lời JSON đi qua bộ kiểm duyệt năm bước tuần tự trước khi xuất bản vào bảng \code{diagnostic\_reports}; nếu vi phạm bất kỳ quy tắc từ chối nào, bản ghi được ghi sang bảng \code{diagnostic\_rejected} kèm lý do cụ thể thay vì bỏ qua âm thầm. Tỷ lệ JSON hợp lệ được định nghĩa là số báo cáo xuất bản chia cho tổng số lần gọi LLM.
+\textbf{Thiết kế và bộ kiểm duyệt.} Bộ tóm tắt chẩn đoán gọi đúng một lần API \code{gemini-2.5-flash} cho mỗi sự cố (dùng chung lớp cache JSONL với bộ thẩm định, giới hạn tối đa $1.024$ token đầu ra, truyền tối đa $12$ sự kiện bằng chứng với mỗi đoạn trích tối đa $240$ ký tự). Thiết kế tách chặt trách nhiệm: tên \code{root\_cause\_service} do hạng 1 của bước~\eqref{eq:ch4-rca-vote} ấn định và mô hình không được phép thay đổi; LLM chỉ sinh năm trường có cấu trúc theo lược đồ ở Bảng~\ref{tab:ch4-report-schema}. Để ngăn prompt thay đổi âm thầm giữa các lượt chạy, cấu hình khóa cứng mã băm dấu vân tay \code{prompt\_fingerprint = 8c1d50e6ba757ee6} (khung prompt và ví dụ báo cáo hợp lệ đặt tại Phụ lục~\ref{app:prompts-rca}). Mọi câu trả lời JSON đi qua bộ kiểm duyệt năm bước tuần tự trước khi xuất bản vào bảng \code{diagnostic\_reports}; nếu vi phạm bất kỳ quy tắc từ chối nào, bản ghi được ghi sang bảng \code{diagnostic\_rejected} kèm lý do cụ thể thay vì bỏ qua âm thầm. Tỷ lệ JSON hợp lệ được định nghĩa là số báo cáo xuất bản chia cho tổng số lần gọi LLM.
 
 \begin{table}[H]
   \centering
@@ -442,9 +442,9 @@ Lưu ý về phạm vi kiểm duyệt và danh mục lỗi: các giới hạn đ
 
 Các công nghệ thành phần đã được giới thiệu lý do lựa chọn ở Mục~\ref{sec:ch2-cong-nghe}; mục này mô tả cách tổ chức mã nguồn, lắp ráp hạ tầng lưu trữ--giao diện và vận hành harness thực nghiệm để mọi kết quả ở Chương~\ref{ch:thuc-nghiem} và kịch bản trình diễn ở Chương~\ref{ch:platform} đều tái lập được.
 
-\textbf{Tổ chức kiến trúc mô-đun và lưu trữ hai nhánh.} Hệ thống được phân tách thành ba tầng rõ ràng: (i)~tầng thư viện lõi chứa mô hình dữ liệu Pydantic, bốn giao diện lõi, đồ thị \code{ServiceGraph} và lớp lưu trữ; (ii)~tầng dịch vụ chứa chuỗi xử lý luồng (phát lại dữ liệu, phát hiện bất thường, truy xuất ngữ cảnh, thẩm định LLM, tác tử \term{RCA}{RCA}), máy chủ API FastAPI chỉ đọc gồm tám endpoint và ứng dụng web React + TypeScript bảy màn hình (năm nhóm chức năng); (iii)~tầng thực nghiệm chứa cấu hình YAML, harness chạy thử nghiệm và kho kết quả bất biến. Toàn bộ hạ tầng đóng gói trong bốn container Docker Compose (\code{clickhouse}, \code{postgres}, \code{api}, \code{web}) hỗ trợ chạy ngoại tuyến từ cache (\code{DEMO\_OFFLINE=1}). Pipeline hợp nhất ghi đồng thời sang ClickHouse (bảng sự kiện \code{fact\_alert\_evaluation}, \code{fact\_retrieval\_trace}) và PostgreSQL (bảng quan hệ \code{run\_registry}, \code{incidents}, \code{diagnostic\_reports}, \code{diagnostic\_rejected}), kèm kiểm tra tự động \code{check\_parity} khớp $100\%$ với kết quả harness.
+\textbf{Tổ chức kiến trúc mô-đun và lưu trữ hai nhánh.} Hệ thống được phân tách thành ba tầng rõ ràng: (i)~tầng thư viện lõi chứa mô hình dữ liệu Pydantic, bốn giao diện lõi, đồ thị \code{ServiceGraph} và lớp lưu trữ; (ii)~tầng dịch vụ chứa chuỗi xử lý luồng (phát lại dữ liệu, phát hiện bất thường, truy xuất ngữ cảnh, thẩm định LLM, tác tử \term{RCA}{RCA}), máy chủ API FastAPI chỉ đọc gồm tám endpoint và ứng dụng web React + TypeScript bảy màn hình (năm nhóm chức năng); (iii)~tầng thực nghiệm chứa cấu hình YAML, harness chạy thử nghiệm và kho kết quả bất biến. Toàn bộ hạ tầng đóng gói trong bốn container Docker Compose (\code{clickhouse}, \code{postgres}, \code{api}, \code{web}) hỗ trợ chạy ngoại tuyến từ cache (\code{DEMO\_OFFLINE=1}). Pipeline hợp nhất ghi đồng thời sang ClickHouse (bảng sự kiện \code{fact\_alert\_evaluation}, \code{fact\_retrieval\_trace}) và PostgreSQL (bảng quan hệ \code{run\_registry}, \code{incidents}, \code{diagnostic\_reports}, \code{diagnostic\_rejected}; lược đồ tóm tắt sáu bảng đặt tại Bảng~\ref{tab:app-db-schema}, Phụ lục~\ref{app:config-db}), kèm kiểm tra tự động \code{check\_parity} khớp $100\%$ với kết quả harness.
 
-\textbf{Harness điều khiển bằng cấu hình và kỷ luật tái lập.} Toàn bộ thực nghiệm đều được điều khiển tập trung từ tệp cấu hình YAML thay vì gán cứng tham số trong mã nguồn; mỗi lượt chạy gắn \code{run\_id} bất biến và xuất đầy đủ tệp chứng cứ tái lập (chi tiết các lệnh vận hành và bộ kiểm thử tự động liệt kê tại Bảng~\ref{tab:ch4-harness}, Phụ lục~\ref{app:config}). Trước khi mở cổng kiểm định một lần duy nhất trên \splitname{test} (G-test), pipeline bắt buộc vượt qua hai cổng kỹ thuật G-port (Mục~\ref{sec:ch5-gport}) và G-paper (Mục~\ref{sec:ch5-gpaper}).
+\textbf{Harness điều khiển bằng cấu hình và kỷ luật tái lập.} Toàn bộ thực nghiệm đều được điều khiển tập trung từ tệp cấu hình YAML thay vì gán cứng tham số trong mã nguồn; mỗi lượt chạy gắn \code{run\_id} bất biến và xuất đầy đủ tệp chứng cứ tái lập (chi tiết lệnh vận hành, trích đoạn cấu hình YAML đóng băng và bộ kiểm thử tự động liệt kê tại Phụ lục~\ref{app:config}, Bảng~\ref{tab:ch4-harness}). Trước khi mở cổng kiểm định một lần duy nhất trên \splitname{test} (G-test), pipeline bắt buộc vượt qua hai cổng kỹ thuật G-port (Mục~\ref{sec:ch5-gport}) và G-paper (Mục~\ref{sec:ch5-gpaper}).
 
 % -----------------------------------------------------------------------------
 \subsection{Kết chương}

@@ -50,7 +50,7 @@ Bảng~\ref{tab:ke-hoach-datn-rq} trình bày bốn câu hỏi nghiên cứu (\t
 
 Đồ án tốt nghiệp triển khai bốn trục cải tiến kỹ thuật sau để xử lý trực tiếp các hạn chế đã định lượng ở Chương~\ref{ch:tong-ket}.
 
-\subsubsection*{Nâng cấp \comp{C3} trực tuyến và xếp hạng ngữ cảnh theo ngưỡng}
+\subsubsection*{Nâng cấp neo bằng chứng trực tuyến và xếp hạng ngữ cảnh theo ngưỡng}
 Thay ngưỡng tĩnh từ tập phát triển \splitname{dev} bằng ngưỡng nền trượt $60$ phút theo cặp \texttt{service--\allowbreak operation} tích hợp hai cơ chế chống nhiễm bẩn nền: (a)~cập nhật nền chọn lọc (chỉ nạp cửa sổ không gắn cờ hoặc dùng thống kê bền vững Median/MAD chặn ngoại lai khi tiêm lỗi kéo dài làm phình $p_{90}$), và (b)~dự phòng phân cấp \texttt{service--\allowbreak operation} $\to$ \texttt{service} khi khởi động lạnh. Luật neo mở rộng sang đa span và mức \texttt{WARN}, kết hợp \emph{anomaly-aware reranking} đẩy các span vượt ngưỡng lên top-6 trước judge để tháo gỡ nút thắt bác $128$ cửa sổ lỗi.
 
 \subsubsection*{Xây dựng testbed mới và đường ống luồng trực tuyến}

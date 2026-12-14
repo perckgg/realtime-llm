@@ -1,69 +1,208 @@
 % =============================================================================
-% Phu luc: Cau hinh bo sung, lenh van hanh va cac bang thuc nghiem bo tro
+% Phu luc: Lenh van hanh, cau hinh dong bang, luoc do CSDL, bang bo tro,
+%          khung prompt JSON va thang cham chat luong bao cao chan doan
 % =============================================================================
 
-\section{Phụ lục: Lệnh vận hành harness và cấu hình kỹ thuật}
+\lstdefinestyle{appcode}{
+  language={},
+  keywords={},
+  otherkeywords={},
+  deletekeywords={},
+  aboveskip=3mm,
+  belowskip=3mm,
+  columns=flexible,
+  keepspaces=true,
+  backgroundcolor=\color{backcolour},
+  frame=single,
+  rulecolor=\color{black!20},
+  basicstyle=\ttfamily\fontsize{8.5pt}{11pt}\selectfont,
+  keywordstyle={},
+  commentstyle={},
+  stringstyle={},
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  numbersep=5pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2
+}
+
+\section{Lệnh vận hành, cấu hình đóng băng và lược đồ lưu trữ}
 \label{app:config}
 
-Phụ lục này tập hợp các lệnh dòng lệnh vận hành harness thực nghiệm, pipeline hợp nhất và bộ kiểm thử tự động (liên quan đến Mục~\ref{sec:ch4-impl}).
+Phụ lục này tập hợp các lệnh dòng lệnh vận hành harness thực nghiệm, trích đoạn hai tệp cấu hình YAML đóng băng cho lượt kiểm định chính thức trên tập \splitname{test}, và lược đồ tóm tắt của sáu bảng cơ sở dữ liệu phục vụ tái lập và trực quan hóa (liên quan đến Mục~\ref{sec:ch4-impl} và Mục~\ref{sec:ch6-luong}).
+
+\subsection{Lệnh vận hành harness và bộ kiểm thử tự động}
+\label{app:config-cli}
+
+Bảng~\ref{tab:ch4-harness} liệt kê năm lớp thành phần hiện thực hóa chính, lệnh vận hành tương ứng và bộ tệp đầu ra bất biến cho mỗi lượt chạy.
 
 \begin{table}[H]
   \centering
-  \caption{Các thành phần hiện thực hóa chính, lệnh vận hành và bộ tệp đầu ra bảo đảm tái lập.}
+  \caption[Các thành phần hiện thực hóa, lệnh vận hành và đầu ra tái lập]{Các thành phần hiện thực hóa chính, lệnh vận hành và bộ tệp đầu ra bảo đảm tái lập.}
   \label{tab:ch4-harness}
   \tblfont
   \tblsetup
   \setlength{\tabcolsep}{4pt}
-  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.0cm}|Y|Y|}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.9cm}|Y|Y|}
     \hline
     \rowcolor{gray!15}
     \textbf{Lớp / Thành phần} & \textbf{Lệnh hoặc giao diện chính} & \textbf{Đầu ra bất biến \& kiểm chứng} \\
     \hline
-    Harness thẩm định \& loại trừ & \code{py -m eval run|ctav|compare|rescue --config ...} & \code{metrics.json}, \code{per\_window.csv}, \code{retrieval.jsonl}, \code{config.snapshot.yaml}, \code{git\_commit.txt}, \code{runtime.json} \\
+    Harness thẩm định \& loại trừ & \code{py -m eval run|ctav|compare|rescue --config eval/configs/\allowbreak ctav\_final\_test.yaml} & \code{metrics.json}, \code{per\_window.csv}, \code{retrieval.jsonl}, \code{config.snapshot.yaml}, \code{git\_commit.txt}, \code{runtime.json} \\
     \hline
-    Harness \term{RCA}{RCA} & \code{py -m eval rca --config eval/configs/rca\_final.yaml} & Bảng kiểm định \hyp{H5}, \code{reports.jsonl}, dấu vân tay phương pháp, ghi PostgreSQL \\
+    Harness \term{RCA}{RCA} & \code{py -m eval rca --config eval/configs/\allowbreak rca\_final.yaml} (\splitname{val}) và \code{rca\_final\_test.yaml} (\splitname{test}) & Bảng kiểm định \hyp{H5}, \code{reports.jsonl}, dấu vân tay phương pháp, ghi PostgreSQL \\
     \hline
     Pipeline hợp nhất & \code{py -m services.rca\_agent.pipeline --config ...} & Nạp đồng thời ClickHouse \& PostgreSQL từ cache; kiểm parity 100\% với harness \\
     \hline
-    API \& Dashboard & \code{docker compose --profile dev up -d} (8 endpoint chỉ đọc + 7 màn hình web; kèm chế độ tĩnh \code{VITE\_DATA\_SOURCE=static}) & Truy vấn trực tiếp ClickHouse/PostgreSQL; hỗ trợ chạy ngoại tuyến \code{DEMO\_OFFLINE=1} \\
+    \term{API}{API} \& Dashboard & \code{docker compose --profile dev up -d} (8 endpoint chỉ đọc + 7 màn hình web; kèm chế độ tĩnh \code{VITE\_DATA\_SOURCE=static}) & Truy vấn trực tiếp ClickHouse/PostgreSQL; hỗ trợ chạy ngoại tuyến \code{DEMO\_OFFLINE=1} \\
     \hline
-    Kiểm thử tự động & \code{py -m pytest}, \code{py -m mypy packages services}, \code{py -m ruff check .} & Kiểm tra đơn vị cho Rescue, Fusion, policy, grouping, propagation, summarizer, API và parity \\
+    Kiểm thử tự động & \code{py -m pytest}, \code{py -m mypy packages services}, \code{py -m ruff check .} & Kiểm tra đơn vị cho Rescue, Fusion, policy, grouping, propagation, summarizer, \term{API}{API} và parity \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Cấu hình YAML đóng băng cho kiểm định trên tập \splitname{test}}
+\label{app:config-yaml}
+
+Mọi tham số của \CTAV{} và tác tử \term{RCA}{RCA} được chốt trên tập \splitname{val} và sao chép nguyên vẹn sang hai tệp cấu hình kiểm định trên tập \splitname{test} (chỉ đổi \code{run\_id}, \code{split} và các khóa đầu vào) trước khi mở cổng G-test.
+
+\begin{lstlisting}[style=appcode,caption={Trích đoạn tệp cấu hình đóng băng \code{eval/configs/ctav\_final\_test.yaml} dùng cho kiểm định \hyp{H2}--\hyp{H4} trên tập \splitname{test} (replay 0 lượt gọi \term{API}{API} mới).},label={lst:app-ctav-yaml}]
+kind: ctav
+run_id: ctav_final_test_v1
+split: test
+g_test: true
+subset: telemetry
+model: gemini-2.5-flash
+tiers:
+  local: h0_test_bm25_v1
+  topology: h0_test_c1_k0_v1
+anchor_features: m8_anchor_features_test_v1
+policy:
+  theta_local: 0.80
+  theta_topo: 0.85   # only active when gating=true (C2 dropped on val)
+  gating: false
+  anchoring: true    # C3 enabled
+  require_evidence: true
+  anchor:
+    baseline: dev    # static p90 from clean dev spans (min 30 spans)
+    percentile: 90
+    log_levels: [ERROR, WARN]
+routing:
+  enabled: false     # C4 dropped on val; re-enabled only in H3 ablation
+  escalate_on: [no_context, uncertain, weak_fp]
+  fp_confidence: 0.95
+baselines:
+  bm25: h0_test_bm25_v1
+  c1: h0_test_c1_k0_v1
+  norag: h0_test_norag_v2
+budgets: [120, 250, 500, 1000, 2000, 4000]
+n_boot: 1000
+seed: 42
+\end{lstlisting}
+
+\begin{lstlisting}[style=appcode,caption={Trích đoạn tệp cấu hình đóng băng \code{eval/configs/rca\_final\_test.yaml} dùng cho kiểm định \hyp{H5} trên tập \splitname{test} (khóa cứng dấu vân tay phương pháp và dấu vân tay prompt).},label={lst:app-rca-yaml}]
+kind: rca
+run_id: rca_final_test_v1
+split: test
+h5_test: true
+input:
+  alerts_run: ctav_final_test_v1
+  evidence_run: h0_test_c1_k0_v1
+grouping:
+  t_group_seconds: 180
+propagation:
+  level: 1           # backward 1-hop deterministic voting
+  sign: alert        # only CTAV-confirmed services count as abnormal
+  sign_pad_seconds: 60
+labels:
+  window_seconds: 60
+  cascade_min_services: 2
+summarizer:
+  enabled: true
+  backend: gemini
+  model: gemini-2.5-flash
+  max_output_tokens: 1024
+  max_calls_per_minute: 60
+  require_evidence: true
+  max_evidence: 12
+  excerpt_chars: 240
+  prompt_version: rca-summary-v1
+  prompt_fingerprint: 8c1d50e6ba757ee6
+postgres:
+  write: true
+n_boot: 1000
+seed: 42
+\end{lstlisting}
+
+\subsection{Lược đồ kho lưu trữ hai nhánh (ClickHouse và PostgreSQL)}
+\label{app:config-db}
+
+Bảng~\ref{tab:app-db-schema} tổng hợp sáu bảng dữ liệu của nền tảng triển khai trong hai hệ quản trị ClickHouse (lưu sự kiện chuỗi thời gian và bằng chứng số lượng lớn) và PostgreSQL (lưu danh mục lượt chạy, sự cố và báo cáo chẩn đoán có khóa ngoại).
+
+\begin{table}[H]
+  \centering
+  \caption[Lược đồ tóm tắt sáu bảng lưu trữ trong ClickHouse và PostgreSQL]{Lược đồ tóm tắt hai bảng phân tích trong ClickHouse và bốn bảng quan hệ trong PostgreSQL của nền tảng.}
+  \label{tab:app-db-schema}
+  \tblfont
+  \tblsetup
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.0cm}|Y|}
+    \hline
+    \rowcolor{gray!15}
+    \textbf{Hệ CSDL} & \textbf{Tên bảng} & \textbf{Khóa chính / sắp xếp} & \textbf{Nhóm cột cốt lõi và vai trò} \\
+    \hline
+    ClickHouse & \code{fact\_alert\_\allowbreak evaluation} & \code{MergeTree}, \code{ORDER BY (run\_id, window\_ts, window\_id)}, phân vùng \code{run\_id} & Điểm \term{IF}{IF}, \code{candidate\_source}, thành phần \comp{C5}, chiến lược truy xuất, \code{verdict}, \code{raw\_verdict}, \code{routing\_tier}, \code{evidence\_origin}, \code{threshold\_applied}, \code{confidence}, cờ hạ bậc (\comp{C2}/\comp{C3}), \code{cache\_hit} và nhãn đối chiếu \\
+    \hline
+    ClickHouse & \code{fact\_retrieval\_\allowbreak trace} & \code{MergeTree}, \code{ORDER BY (run\_id, window\_id, rank)}, TTL 180 ngày & Danh sách sự kiện bằng chứng truy xuất cho từng cửa sổ: \code{event\_id}, \code{modality}, \code{service}, \code{event\_ts}, \code{score}, \code{rank}, \code{origin}, \code{graph\_distance}, \code{debug\_json} \\
+    \hline
+    PostgreSQL & \code{run\_registry} & \code{PRIMARY KEY (run\_id)} & Khóa bất biến mỗi lượt chạy: \code{config\_yaml}, \code{git\_commit}, \code{split}, \code{seed}, mốc thời gian, \code{status} (\code{running|done|failed}) \\
+    \hline
+    PostgreSQL & \code{incidents} & \code{PRIMARY KEY (incident\_id)}, FK \code{run\_id} & Sự cố sau gom nhóm: \code{alert\_ids} (JSONB), \code{services} (JSONB), \code{start\_ts}, \code{end\_ts}, \code{grouping\_reason} (JSONB) \\
+    \hline
+    PostgreSQL & \code{diagnostic\_\allowbreak reports} & \code{PRIMARY KEY (incident\_id)}, FK \code{incidents} & Báo cáo vượt bộ kiểm duyệt năm quy tắc: \code{report} (JSONB), \code{schema\_version}, \code{valid}, \code{validation\_error} (cờ \code{suspicious}), \code{llm\_backend}, \code{e2e\_latency\_ms} \\
+    \hline
+    PostgreSQL & \code{diagnostic\_\allowbreak rejected} & \code{BIGSERIAL PK (id)} & Nhật ký mọi phản hồi bị bộ kiểm duyệt từ chối: \code{incident\_id}, \code{run\_id}, \code{raw\_output}, \code{reject\_reason} \\
     \hline
   \end{tabularx}
 \end{table}
 
 \newpage
-\section{Phụ lục: Các bảng thực nghiệm bổ trợ và danh sách lượt chạy}
+\section{Các bảng thực nghiệm bổ trợ và danh sách lượt chạy}
 \label{app:tables}
 
-Phụ lục này lưu trữ các bảng chi tiết bổ trợ cho Chương~\ref{ch:thuc-nghiem}: hiệu ghép cặp \hyp{H0}, quét hạn ngạch $k_{\text{graph}}$ và bảng ablation đầy đủ trên tập \splitname{val}; danh sách các lượt chạy chính thức của cổng G-test; bảng giá trị F1 theo ngân sách gọi LLM; và phân rã định vị \term{RCA}{RCA} theo năm loại lỗi tiêm trên \splitname{test}.
+Phụ lục này lưu trữ các bảng chi tiết bổ trợ cho Chương~\ref{ch:thuc-nghiem}: hiệu ghép cặp \hyp{H0}, quét hạn ngạch $k_{\text{graph}}$ và bảng ablation đầy đủ trên tập \splitname{val}; danh sách các lượt chạy chính thức của cổng G-test; phân rã độ phủ ngưỡng nền \splitname{dev} trên $20$ service có lỗi của tập \splitname{test}; bảng giá trị F1 theo ngân sách gọi \term{LLM}{LLM}; và phân rã định vị \term{RCA}{RCA} theo năm loại lỗi tiêm trên \splitname{test}.
 
 \begin{table}[H]
   \centering
   \caption[Hiệu ghép cặp và kiểm định McNemar cho H0 trên tập val]{Hiệu ghép cặp và giá trị $p$ của kiểm định McNemar trên tập \splitname{val} ($7.636$ \term{TelemetryWindow}{cửa sổ có telemetry}, $209$ lỗi).}
   \label{tab:ch5-val-h0-diff}
-  \fontsize{8.5pt}{11.5pt}\selectfont
+  \tblfontwide
   \tblsetup
-  \setlength{\tabcolsep}{2pt}
-  \begin{tabularx}{\linewidth}{|Y|c|c|c|c|}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\linewidth}{|Y|>{\centering\arraybackslash}p{2.75cm}|>{\centering\arraybackslash}p{2.95cm}|>{\centering\arraybackslash}p{2.75cm}|>{\centering\arraybackslash}p{2.55cm}|}
     \hline
     \rowcolor{gray!15}
-    \textbf{Cặp so sánh} & \textbf{$\Delta$Recall [CI95]} & \textbf{$\Delta$\term{FPR}{FPR} [CI95]} & \textbf{$\Delta$F1 [CI95]} & \textbf{McNemar $p$ (lỗi/b.thường)} \\
+    \textbf{Cặp so sánh} & \textbf{$\Delta$Recall \newline [CI95]} & \textbf{$\Delta$\term{FPR}{FPR} \newline [CI95]} & \textbf{$\Delta$F1 \newline [CI95]} & \textbf{McNemar $p$ \newline (lỗi / b.thường)} \\
     \hline
-    \comp{C1}-paper $-$ \term{BM25}{BM25} & $+0{,}100$ $[+0{,}052;\, +0{,}155]$ & $+0{,}0254$ $[+0{,}0204;\, +0{,}0306]$ & $+0{,}023$ $[-0{,}004;\, +0{,}052]$ & $< 0{,}001$ / $< 0{,}001$ \\
+    \comp{C1}-paper $-$ \term{BM25}{BM25} & $+0{,}100$ \newline $[+0{,}052;\, +0{,}155]$ & $+0{,}0254$ \newline $[+0{,}0204;\, +0{,}0306]$ & $+0{,}023$ \newline $[-0{,}004;\, +0{,}052]$ & $< 0{,}001$ / \newline $< 0{,}001$ \\
     \hline
-    \comp{C1}-quota $-$ \term{BM25}{BM25} & $+0{,}091$ $[+0{,}040;\, +0{,}145]$ & $+0{,}0226$ $[+0{,}0177;\, +0{,}0277]$ & $+0{,}022$ & $0{,}001$ / $< 0{,}001$ \\
+    \comp{C1}-quota $-$ \term{BM25}{BM25} & $+0{,}091$ \newline $[+0{,}040;\, +0{,}145]$ & $+0{,}0226$ \newline $[+0{,}0180;\, +0{,}0276]$ & $+0{,}022$ \newline $[-0{,}004;\, +0{,}051]$ & $0{,}001$ / \newline $< 0{,}001$ \\
     \hline
-    \comp{C1}-quota $-$ \comp{C1}-paper & $-0{,}010$ $[-0{,}044;\, +0{,}028]$ & $-0{,}0028$ & $-0{,}001$ & $0{,}790$ / $0{,}160$ \\
+    \comp{C1}-quota $-$ \comp{C1}-paper & $-0{,}010$ \newline $[-0{,}044;\, +0{,}028]$ & $-0{,}0028$ \newline $[-0{,}0063;\, +0{,}0011]$ & $-0{,}001$ \newline $[-0{,}017;\, +0{,}015]$ & $0{,}791$ / \newline $0{,}158$ \\
     \hline
-    Không-\term{RAG}{RAG} $-$ \term{BM25}{BM25} & $-0{,}077$ & $-0{,}0338$ & $-0{,}011$ & $0{,}003$ / $< 0{,}001$ \\
+    Không-\term{RAG}{RAG} $-$ \term{BM25}{BM25} & $-0{,}077$ \newline $[-0{,}124;\, -0{,}034]$ & $-0{,}0338$ \newline $[-0{,}0395;\, -0{,}0280]$ & $-0{,}011$ \newline $[-0{,}050;\, +0{,}022]$ & $0{,}002$ / \newline $< 0{,}001$ \\
     \hline
   \end{tabularx}
 \end{table}
 
 \begin{table}[H]
   \centering
-  \caption[Kết quả quét hạn ngạch k\_graph trên tập val]{Ảnh hưởng của hạn ngạch $k_{\text{graph}}$ trên tập \splitname{val} (đánh giá ở tầng truy xuất, 0 lượt gọi LLM).}
+  \caption[Kết quả quét hạn ngạch k\_graph trên tập val]{Ảnh hưởng của hạn ngạch $k_{\text{graph}}$ trên tập \splitname{val} (đánh giá ở tầng truy xuất, 0 lượt gọi \term{LLM}{LLM}).}
   \label{tab:ch5-val-kgraph}
   \tblfont
   \tblsetup
@@ -94,7 +233,7 @@ Phụ lục này lưu trữ các bảng chi tiết bổ trợ cho Chương~\ref{
   \begin{tabularx}{\linewidth}{|Y|r|r|r|r|c|r|r|}
     \hline
     \rowcolor{gray!15}
-    \textbf{Biến thể trên \splitname{val}} & \textbf{TP} & \textbf{FP} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1 [CI95]} & \textbf{\term{FPR}{FPR}} & \textbf{USD} \\
+    \textbf{Biến thể trên \splitname{val}} & \textbf{\term{TP}{TP}} & \textbf{\term{FP}{FP}} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1 [CI95]} & \textbf{\term{FPR}{FPR}} & \textbf{USD} \\
     \hline
     \textbf{\CTAV{}} (chốt: \comp{C1} + $\theta = 0{,}80$ + \comp{C3} \splitname{dev} $p_{90}$) & 29 & 51 & 0,363 & 0,139 & 0,201 [0,138; 0,264] & 0,0069 & 3,28 \\
     \hline
@@ -119,7 +258,7 @@ Phụ lục này lưu trữ các bảng chi tiết bổ trợ cho Chương~\ref{
   \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{5.0cm}|Y|r|r|r|r|}
     \hline
     \rowcolor{gray!15}
-    \textbf{Mã lượt chạy (\code{run\_id})} & \textbf{Nội dung} & \textbf{Lượt gọi LLM} & \textbf{API mới} & \textbf{Lỗi} & \textbf{USD mới} \\
+    \textbf{Mã lượt chạy (\code{run\_id})} & \textbf{Nội dung} & \textbf{Lượt gọi \term{LLM}{LLM}} & \textbf{\term{API}{API} mới} & \textbf{Lỗi} & \textbf{USD mới} \\
     \hline
     \code{m8\_test\_detector\_count\_v1} & Chỉ detector (đếm candidate) & 0 & 0 & -- & 0,00 \\
     \hline
@@ -127,7 +266,7 @@ Phụ lục này lưu trữ các bảng chi tiết bổ trợ cho Chương~\ref{
     \hline
     \code{h0\_test\_c1\_k0\_v1} & \comp{C1} + judge & 13.699 & 3.299 & 0 & 4,71 \\
     \hline
-    \code{h0\_test\_norag\_v2} & LLM-không-\term{RAG}{RAG} (kế tiếp cache \code{\_v1}) & 13.699 & 3.287 & 0 & 1,10 \\
+    \code{h0\_test\_norag\_v2} & \term{LLM}{LLM}-không-\term{RAG}{RAG} (kế tiếp cache \code{\_v1}) & 13.699 & 3.287 & 0 & 1,10 \\
     \hline
     \code{h0\_test\_*\_b120\_v1} & Ba lượt ngân sách 120 lần gọi & $3 \times 120$ & 0 & 0 & 0,00 \\
     \hline
@@ -137,14 +276,53 @@ Phụ lục này lưu trữ các bảng chi tiết bổ trợ cho Chương~\ref{
     \hline
     \code{h0\_test\_*\_rep\{1,2\}\_v1} & Đo phương sai judge ($4 \times 200$ cửa sổ) & 800 & 748 & 0 & 1,08 \\
     \hline
-    \textbf{Tổng G-test} & & & \textbf{21.094} & \textbf{0} & \textbf{15,85} \\
+    \textbf{Tổng G-test} & & \textbf{--} & \textbf{21.094} & \textbf{0} & \textbf{15,85} \\
     \hline
   \end{tabularx}
 \end{table}
 
 \begin{table}[H]
   \centering
-  \caption[Giá trị F1 theo ngân sách lần gọi LLM trên test]{F1 của bốn phương pháp theo các mốc ngân sách lượt gọi LLM trên \splitname{test} ($11.985$ \term{TelemetryWindow}{cửa sổ có telemetry}, $346$ lỗi; mức đủ $= 13.699$ candidate).}
+  \caption[Phân rã 20 service có lỗi trên tập test theo độ phủ ngưỡng dev]{Phân rã $20$ service có cửa sổ lỗi trên tập \splitname{test} ($346$ cửa sổ lỗi) theo trạng thái ngưỡng nền \splitname{dev} $p_{90}$ (bổ trợ Phát hiện 11, Mục~\ref{sec:ch5-finding11}).}
+  \label{tab:app-finding11-services}
+  \tblfont
+  \tblsetup
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\linewidth}{|Y|r|r|r|Y|r|r|r|}
+    \hline
+    \rowcolor{gray!15}
+    \textbf{Có ngưỡng \splitname{dev} (9 svc)} & \textbf{Lỗi} & \textbf{\comp{C1}} & \textbf{\CTAV{}} & \textbf{Thiếu ngưỡng \splitname{dev} (11 svc)} & \textbf{Lỗi} & \textbf{\comp{C1}} & \textbf{\CTAV{}} \\
+    \hline
+    \code{frontend} & 50 & 15 & 7 & \code{checkoutservice} & 35 & 17 & 0 \\
+    \hline
+    \code{ts-travel-service} & 29 & 8 & 2 & \code{ts-basic-service} & 32 & 5 & 0 \\
+    \hline
+    \code{cartservice} & 14 & 1 & 1 & \code{adservice} & 21 & 9 & 0 \\
+    \hline
+    \code{ts-travel2-service} & 7 & 4 & 3 & \code{currencyservice} & 21 & 10 & 0 \\
+    \hline
+    \code{shippingservice} & 7 & 1 & 1 & \code{emailservice} & 21 & 2 & 0 \\
+    \hline
+    \code{paymentservice} & 7 & 0 & 0 & \code{ts-verification-\allowbreak code-service} & 21 & 0 & 0 \\
+    \hline
+    \code{recommendation\allowbreak service} & 7 & 0 & 0 & \code{ts-food-service} & 18 & 9 & 0 \\
+    \hline
+    \code{ts-price-service} & 7 & 0 & 0 & \code{productcatalog\allowbreak service} & 14 & 8 & 0 \\
+    \hline
+    \code{ts-security-service} & 7 & 0 & 0 & \code{ts-route-service} & 14 & 0 & 0 \\
+    \hline
+    \emph{(1 svc không lỗi có ngưỡng:} & -- & -- & -- & \code{ts-preserve-service} & 7 & 7 & 0 \\
+    \cline{5-8}
+    \code{ts-train-food-\allowbreak service}\emph{)} & -- & -- & -- & \code{ts-contacts-service} & 7 & 0 & 0 \\
+    \hline
+    \textbf{Tổng nhóm có ngưỡng} & \textbf{135} & \textbf{29} & \textbf{14} & \textbf{Tổng nhóm thiếu ngưỡng} & \textbf{211} & \textbf{67} & \textbf{0} \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption[Giá trị F1 theo ngân sách lần gọi LLM trên test]{F1 của bốn phương pháp theo các mốc ngân sách lượt gọi \term{LLM}{LLM} trên \splitname{test} ($11.985$ \term{TelemetryWindow}{cửa sổ có telemetry}, $346$ lỗi; mức đủ $= 13.699$ candidate).}
   \label{tab:ch5-budget}
   \tblfont
   \tblsetup
@@ -160,7 +338,7 @@ Phụ lục này lưu trữ các bảng chi tiết bổ trợ cho Chương~\ref{
     \hline
     \comp{C1} & 0,058 & 0,072 & 0,115 & 0,142 & 0,142 & 0,142 & 0,114 \\
     \hline
-    LLM-không-\term{RAG}{RAG} & 0,017 & 0,017 & 0,049 & 0,073 & 0,073 & 0,073 & 0,098 \\
+    \term{LLM}{LLM}-không-\term{RAG}{RAG} & 0,017 & 0,017 & 0,049 & 0,073 & 0,073 & 0,073 & 0,098 \\
     \hline
   \end{tabularx}
 \end{table}
@@ -191,3 +369,283 @@ Phụ lục này lưu trữ các bảng chi tiết bổ trợ cho Chương~\ref{
     \hline
   \end{tabularx}
 \end{table}
+
+\newpage
+\section{Khung prompt chuẩn hóa và ví dụ đầu ra JSON}
+\label{app:prompts}
+
+Phụ lục này trình bày nguyên văn cấu trúc prompt \term{JSON}{JSON} gửi tới \code{gemini-2.5-flash} ở hai khâu thẩm định cảnh báo (Mục~\ref{sec:ch4-judge}) và sinh báo cáo chẩn đoán \term{RCA}{RCA} (Mục~\ref{sec:ch4-report}), đi kèm hai ví dụ đầu ra thực tế đối ứng với các màn hình minh họa ở Chương~\ref{ch:platform}.
+
+\subsection{Khung prompt bộ thẩm định cảnh báo và ví dụ ca bị neo bằng chứng hạ bậc}
+\label{app:prompts-judge}
+
+Prompt bộ thẩm định được tuần tự hóa thành chuỗi \term{JSON}{JSON} nén xác định (không chèn nhãn lỗi hay thông tin tương lai) để khóa băm cache~\eqref{eq:ch4-cache-key} nhất quán tuyệt đối giữa mọi lượt chạy.
+
+\begin{lstlisting}[style=appcode,caption={Cấu trúc khung prompt \term{JSON}{JSON} của bộ thẩm định cảnh báo (\code{services/judge/prompt.py}).},label={lst:app-judge-prompt}]
+{
+  "role": "SRE alert validation judge",
+  "task": "Classify whether this candidate is a true operational alert. Return only JSON. Evidence must be selected from allowed_evidence_ids.",
+  "alert_candidate": {
+    "alert_id": "<candidate_id>",
+    "time_window": {"start": "<iso_utc>", "end": "<iso_utc>"},
+    "node_id": "<pod_or_service>",
+    "service_id": "<service>",
+    "anomaly_score": 0.9901,
+    "metric_snapshot": {"<metric_name>": 0.0},
+    "top_features": ["<feat_1>", "<feat_2>", "<feat_3>"],
+    "allowed_evidence_ids": ["<doc_id_1>", "..."]
+  },
+  "related_logs_events": [
+    {
+      "doc_id": "<event_id>",
+      "timestamp": "<iso_utc>",
+      "source": "trace | log",
+      "severity": "INFO | WARN | ERROR",
+      "event_type": "<service_or_op>",
+      "score": 0.0,
+      "message": "<truncated_to_240_chars>"
+    }
+  ],
+  "output_schema": {
+    "label": "true_alert | false_positive | uncertain",
+    "severity": "P1 | P2 | P3 | none",
+    "confidence": 0.0,
+    "evidence": ["log_id_or_event_id"],
+    "reason": "one short sentence, max 25 words",
+    "recommended_action": "one short action, max 20 words"
+  },
+  "rules": [
+    "Use true_alert only when metrics and context support the same incident.",
+    "Use false_positive when context explains the anomaly as benign.",
+    "Use uncertain when evidence is weak or unrelated.",
+    "Do not invent evidence IDs.",
+    "Use exactly these keys: label, severity, confidence, evidence, reason, recommended_action.",
+    "Do not use alternative keys such as classification, verdict, or explanation."
+  ]
+}
+\end{lstlisting}
+
+Đoạn mã~\ref{lst:app-c3-example} trích bản ghi thực tế của ứng viên \code{cand-ad327c0b162f6198} trên \code{productcatalogservice} (tương ứng Hình~\ref{fig:ch6-alert}): bộ thẩm định trả \code{TRUE\_ALERT} với độ tin cậy $0{,}90$, vượt ngưỡng $\theta = 0{,}80$, nhưng bị \comp{C3} hạ xuống \code{UNCERTAIN} do các span trích dẫn không vượt phân vị nền $p_{90}$ của \splitname{dev}.
+
+\begin{lstlisting}[style=appcode,caption={Ví dụ phán quyết thực tế bị \comp{C3} hạ bậc trên tập \splitname{test} (\code{pipeline\_test\_v2}, ứng viên minh họa tại Hình~\ref{fig:ch6-alert}).},label={lst:app-c3-example}]
+{
+  "run_id": "pipeline_test_v2",
+  "window_id": "ad327c0b162f6198",
+  "alert_id": "cand-ad327c0b162f6198:hybrid_bm25_graph:r0",
+  "service": "productcatalogservice",
+  "ts": "2022-08-23T13:54:28+00:00",
+  "anomaly_score": 0.9901,
+  "raw_verdict": "TRUE_ALERT",
+  "verdict": "UNCERTAIN",
+  "confidence": 0.9,
+  "threshold_applied": 0.8,
+  "evidence_origin": "local",
+  "evidence_event_count": 2,
+  "downgraded_by_anchoring": true,
+  "reasoning": "Increased workload and syscalls on productcatalogservice, with corresponding trace spans showing increased latency for product catalog operations."
+}
+\end{lstlisting}
+
+\subsection{Khung prompt bộ tóm tắt \term{RCA}{RCA} và ví dụ báo cáo \code{DiagnosticReport}}
+\label{app:prompts-rca}
+
+Khung prompt tóm tắt phiên bản \code{rca-summary-v1} được băm cố định với dấu vân tay \code{prompt\_fingerprint = 8c1d50e6ba757ee6}. Mô hình nhận sẵn \code{root\_cause\_service} do thuật toán lan truyền ngược ấn định và chỉ sinh năm trường theo lược đồ \code{responseSchema} bắt buộc.
+
+\begin{lstlisting}[style=appcode,caption={Cấu trúc khung prompt \term{JSON}{JSON} của bộ tóm tắt \term{RCA}{RCA} (\code{services/rca\_agent/summarizer.py}, \code{prompt\_fingerprint = 8c1d50e6ba757ee6}).},label={lst:app-rca-prompt}]
+{
+  "role": "SRE incident diagnosis writer",
+  "task": "Write the diagnostic report of one incident. The alerts were already validated and grouped, and the root cause service was already located.",
+  "incident": {
+    "incident_id": "<inc_id>",
+    "start": "<iso_utc>",
+    "end": "<iso_utc>",
+    "services": ["<svc_1>", "<svc_2>"],
+    "root_cause_service": "<rank_1_service>",
+    "root_cause_ranking": [{"service": "<svc>", "score": 1.0, "alerted": true}],
+    "propagation_path_hint": ["<svc_1>", "<svc_2>"],
+    "call_edges": ["<caller> -> <callee>"]
+  },
+  "alerts": [{"service": "<svc>", "ts": "<iso_utc>", "confidence": 0.9, "judge_reason": "<240_chars>"}],
+  "evidence": [{"event_id": "<id>", "modality": "trace|log", "service": "<svc>", "ts": "<iso_utc>", "content": "<240_chars>"}],
+  "allowed_evidence_ids": ["<id_1>", "..."],
+  "allowed_fault_types": ["network_delay", "cpu_contention", "exception", "unknown"],
+  "output_schema": {
+    "fault_type": "network_delay | cpu_contention | exception | unknown",
+    "confidence": 0.0,
+    "evidence": ["event_id"],
+    "propagation_path": ["service"],
+    "suggested_actions": [{"description": "one sentence, max 25 words", "priority": "high | medium | low"}]
+  },
+  "rules": [
+    "root_cause_service is given: it was located by an algorithm, do not change or question it.",
+    "fault_type must be one of the allowed values; use unknown when the evidence does not decide.",
+    "evidence must list 1 to 4 ids taken from allowed_evidence_ids, the ones that best support the diagnosis. Never invent an id.",
+    "propagation_path lists services from the root cause outwards, using only services named in this prompt.",
+    "suggested_actions: 1 to 3 short descriptions of what an engineer should inspect or change. Plain English sentences only: no shell commands, no code, no backticks.",
+    "confidence is a number between 0 and 1.",
+    "Return only JSON."
+  ]
+}
+\end{lstlisting}
+
+Đoạn mã~\ref{lst:app-rca-example} trích nguyên văn một báo cáo \code{DiagnosticReport} đã vượt qua toàn bộ năm quy tắc kiểm duyệt cho sự cố lan truyền hai service (\code{ts-basic-service} $\to$ \code{ts-preserve-service}) trên luồng độ nhạy ngoài đăng ký \code{rca\_sens\_test\_c3rolling\_v1} (đối ứng trực tiếp ca minh họa tại Hình~\ref{fig:ch6-incident}).
+
+\begin{lstlisting}[style=appcode,caption={Ví dụ báo cáo \code{DiagnosticReport} hợp lệ thực tế cho sự cố lan truyền hai service (\code{inc-e2971be81e643728}, luồng độ nhạy ngoài đăng ký \code{rca\_sens\_test\_c3rolling\_v1}).},label={lst:app-rca-example}]
+{
+  "incident_id": "inc-e2971be81e643728",
+  "run_id": "rca_sens_test_c3rolling_v1",
+  "root_cause_service": "ts-basic-service",
+  "fault_type": "cpu_contention",
+  "confidence": 0.95,
+  "evidence": [
+    {
+      "event_id": "trace-2023-01-30-6ea175022f48dd4ec27bec3877976429-4c97e8654879488e",
+      "modality": "trace",
+      "service": "ts-basic-service",
+      "ts": "2023-01-30T12:01:52.938837Z",
+      "excerpt": "Trace span BasicController.queryForTravel on ts-basic-service-5dc8d4f9fd-llznp duration_ms=500.470"
+    },
+    {
+      "event_id": "trace-2023-01-30-8b9d5954e6cbef08cf9cb9b4e2989ecd-be31fa3f140863e1",
+      "modality": "trace",
+      "service": "ts-preserve-service",
+      "ts": "2023-01-30T12:01:37.956000Z",
+      "excerpt": "Trace span /api/v1/preserveservice/preserve on ts-preserve-service-b5ccf8557-l5l4p duration_ms=2320.663"
+    }
+  ],
+  "propagation_path": ["ts-basic-service", "ts-preserve-service"],
+  "suggested_actions": [
+    {"description": "Investigate CPU utilization and resource allocation for ts-basic-service.", "priority": "high"},
+    {"description": "Analyze the performance of BasicController.queryForTravel method in ts-basic-service.", "priority": "high"},
+    {"description": "Review recent deployments or configuration changes in ts-basic-service for performance regressions.", "priority": "medium"}
+  ],
+  "llm_backend": "gemini-2.5-flash",
+  "schema_version": "1.0"
+}
+\end{lstlisting}
+
+\newpage
+\section{Thang chấm chất lượng báo cáo chẩn đoán và phân rã kết quả}
+\label{app:rubric}
+
+Phụ lục này bổ sung thang chấm chi tiết (\emph{rubric}) mức $0$--$2$ và bảng phân rã kết quả theo nhóm trạng thái nhãn thật cho phép đánh giá nội dung $30$ báo cáo chẩn đoán của lượt chạy đăng ký \code{rca\_final\_test\_v1} trình bày ở Mục~\ref{sec:ch7-human}.
+
+\subsection{Thang chấm mù ba tiêu chí (mức 0--2)}
+\label{app:rubric-table}
+
+Bảng~\ref{tab:app-rubric} ghi nguyên văn tiêu chuẩn gán điểm cho từng báo cáo trên bảng chấm mù (đã ẩn toàn bộ nhãn lỗi chuẩn, trạng thái sự cố và danh sách mã bằng chứng bị lọc). Quy tắc phụ trợ cố định: bằng chứng cách cửa sổ sự cố quá $180\,\text{s}$ không được tính là chứng minh trực tiếp cho sự cố.
+
+\begin{table}[H]
+  \centering
+  \caption[Thang chấm mù 0--2 cho chất lượng nội dung báo cáo chẩn đoán]{Thang chấm mù mức $0$--$2$ áp dụng cho mẫu $30$ báo cáo chẩn đoán của \code{rca\_final\_test\_v1} (\code{seed = 42}).}
+  \label{tab:app-rubric}
+  \tblfont
+  \tblsetup
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.3cm}|Y|Y|Y|}
+    \hline
+    \rowcolor{gray!15}
+    \textbf{Tiêu chí} & \textbf{Mức 0 (Không đạt)} & \textbf{Mức 1 (Đạt một phần)} & \textbf{Mức 2 (Đạt đầy đủ)} \\
+    \hline
+    \textbf{Đúng nguyên nhân gốc} (\code{root\_cause\_\allowbreak score}) & \textbf{Sai:} service kết luận không liên quan hoặc telemetry/bằng chứng hoàn toàn bình thường (không có lỗi thật). & \textbf{Gần đúng (liền kề 1-hop):} chỉ vào service gọi phát cảnh báo, nhưng span/log trích dẫn cho thấy độ trễ hay lỗi phát sinh trực tiếp ở một cuộc gọi hạ nguồn. & \textbf{Đúng:} bằng chứng metric/trace/log cục bộ ủng hộ rõ sự cố nằm ngay tại service kết luận và phù hợp loại lỗi dự đoán. \\
+    \hline
+    \textbf{Bằng chứng hợp lệ} (\code{evidence\_\allowbreak score}) & \textbf{Bịa hoặc không liên quan:} danh sách bằng chứng rỗng, mã vô nghĩa, vượt biên $\pm 180\,\text{s}$ hoặc toàn span \code{INFO} vài ms không giải thích được bất thường. & \textbf{Liên quan một phần:} trích đúng ngữ cảnh quanh sự cố nhưng pha trộn span bình thường hoặc thiếu tín hiệu giải thích nguyên nhân/loại lỗi. & \textbf{Đúng và đủ:} các mục trích dẫn khớp thời điểm, chỉ ra span chậm vượt nền hoặc log lỗi chứng minh trực tiếp cho nhận định. \\
+    \hline
+    \textbf{Gợi ý xử lý dùng được} (\code{action\_\allowbreak score}) & \textbf{Vô nghĩa hoặc rủi ro:} gợi ý sai ngữ cảnh, quá mơ hồ không thực hiện được hoặc chứa lệnh thực thi nguy hiểm. & \textbf{Chung chung:} đúng hướng nhưng mang tính mẫu chung cho mọi ca (ví dụ: kiểm tra CPU và log của service X, xem lại triển khai gần đây). & \textbf{Cụ thể, khả thi:} gắn trực tiếp với triệu chứng, thao tác/endpoint hoặc service bị gọi cụ thể xuất hiện trong bằng chứng. \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Phân rã điểm chất lượng theo trạng thái nhãn thật}
+\label{app:rubric-results}
+
+Sau khi hoàn tất rà soát bảng chấm mù và mở tệp khóa đối chiếu, Bảng~\ref{tab:app-human-by-status} phân rã điểm chất lượng của $30$ báo cáo theo ba nhóm trạng thái sự cố (\code{labelled}, \code{no\_fault}, \code{ambiguous}). Trên $15$ sự cố có nhãn đơn lỗi, điểm chấm nguyên nhân gốc đạt trung bình $1{,}000$ so với $1{,}333$ của thang khách quan theo đồ thị ($2$ điểm nếu khớp đúng service gốc, $1$ điểm nếu cách đúng $1$ cạnh gọi trực tiếp, $0$ điểm nếu xa hơn), trùng khớp chính xác ở $8/15$ ca ($53{,}3\%$).
+
+\begin{table}[H]
+  \centering
+  \caption[Phân rã điểm chất lượng báo cáo chẩn đoán theo nhóm sự cố]{Phân rã điểm chất lượng nội dung $30$ báo cáo chẩn đoán (\code{rca\_final\_test\_v1}) theo trạng thái nhãn thật sau khi mở tệp khóa (trung bình, CI95 bootstrap và phân bố $0/1/2$).}
+  \label{tab:app-human-by-status}
+  \tblfont
+  \tblsetup
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\linewidth}{|Y|r|>{\centering\arraybackslash}p{3.4cm}|>{\centering\arraybackslash}p{3.4cm}|>{\centering\arraybackslash}p{3.4cm}|}
+    \hline
+    \rowcolor{gray!15}
+    \textbf{Nhóm sự cố} & \textbf{$n$} & \textbf{Nguyên nhân gốc} & \textbf{Bằng chứng} & \textbf{Gợi ý xử lý} \\
+    \hline
+    Đơn lỗi (\code{labelled}) & 15 & $1{,}000$ $[0{,}600;\, 1{,}400]$ \newline ($0/1/2$: $5/5/5$) & $1{,}200$ $[0{,}733;\, 1{,}600]$ \newline ($0/1/2$: $5/2/8$) & $1{,}133$ $[1{,}000;\, 1{,}333]$ \newline ($0/1/2$: $0/13/2$) \\
+    \hline
+    Không ứng lỗi (\code{no\_fault}) & 13 & $0{,}692$ $[0{,}308;\, 1{,}154]$ \newline ($0/1/2$: $7/3/3$) & $0{,}923$ $[0{,}462;\, 1{,}385]$ \newline ($0/1/2$: $6/2/5$) & $1{,}077$ $[1{,}000;\, 1{,}231]$ \newline ($0/1/2$: $0/12/1$) \\
+    \hline
+    Mơ hồ (\code{ambiguous}) & 2 & $1{,}500$ $[1{,}000;\, 2{,}000]$ \newline ($0/1/2$: $0/1/1$) & $2{,}000$ $[2{,}000;\, 2{,}000]$ \newline ($0/1/2$: $0/0/2$) & $2{,}000$ $[2{,}000;\, 2{,}000]$ \newline ($0/1/2$: $0/0/2$) \\
+    \hline
+    \textbf{Toàn mẫu} & \textbf{30} & $\mathbf{0{,}900}$ $[0{,}600;\, 1{,}200]$ \newline ($0/1/2$: \textbf{12/9/9}) & $\mathbf{1{,}133}$ $[0{,}800;\, 1{,}500]$ \newline ($0/1/2$: \textbf{11/4/15}) & $\mathbf{1{,}167}$ $[1{,}033;\, 1{,}300]$ \newline ($0/1/2$: \textbf{0/25/5}) \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\newpage
+\section{Ảnh chụp bổ sung giao diện nền tảng và giải thích vận hành}
+\label{app:screenshots}
+
+Phụ lục này bổ sung bốn ảnh chụp giao diện thực tế từ lượt chạy kiểm thử chính thức \code{pipeline\_test\_v2} nhằm phủ trọn toàn bộ bảy màn hình cùng các chế độ tương tác đã mô tả ở Chương~\ref{ch:platform}: ca lỗi thật \code{network\_delay} vượt qua bước neo bằng chứng (đối xứng với Hình~\ref{fig:ch6-alert}), hai màn hình chưa đặt ảnh trong thân bài (\code{Incidents} và \code{Methodology}), và chế độ nền tối vận hành kết hợp bộ lọc vùng lỗi hoạt động trên \code{Operations}.
+
+\subsection{Chi tiết cảnh báo lỗi trễ mạng được giữ lại sau bước neo bằng chứng}
+\label{app:ui-topo-rescue}
+
+Hình~\ref{fig:app-topo-rescue} minh họa màn hình \emph{Alert Detail} của ứng viên \code{cand-fa85e82f02f08574} trên \code{cartservice} (bật \emph{Eval Overlay: ON}) trong lượt chạy \code{pipeline\_test\_v2}. Khác với Hình~\ref{fig:ch6-alert} ở Chương~\ref{ch:platform} (báo động giả bị bước neo bằng chứng hạ xuống \code{UNCERTAIN}), đây là một trong hai ca lỗi thật \code{network\_delay} trên tập \splitname{test} mà nhánh truy xuất từ khóa \term{BM25}{BM25} bác nhầm thành \code{FALSE\_POSITIVE} nhưng \CTAV{} giữ lại đúng nhãn \code{TRUE\_ALERT}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{Images/C1/figures/m10-alert-topo-rescue.png}
+  \par\vspace{0.4cm}
+  \caption[Màn hình Alert Detail của ca lỗi network\_delay được CTAV giữ lại]{Màn hình Alert Detail minh họa ca lỗi \code{network\_delay} trên \code{cartservice} vượt qua cả ba cổng quyết định của \CTAV{} trên tập \splitname{test} (\code{pipeline\_test\_v2}).}
+  \label{fig:app-topo-rescue}
+\end{figure}
+
+Ở cột phải của Hình~\ref{fig:app-topo-rescue}, thẻ \emph{\CTAV{} Decision Policy \& Evidence Origin} cho thấy cả ba quy tắc hậu kiểm đều đạt: luật trích dẫn bằng chứng hợp lệ (\code{passed (cited)}), ngưỡng tin cậy $\theta = 0{,}80$ (\code{passed threshold} với độ tin cậy $0{,}90$) và bước neo bằng chứng định lượng (\code{anchored}) nhờ span \code{CartService/GetCart} vượt phân vị nền $p_{90}$ của \splitname{dev}. Ở nửa dưới, thẻ \emph{How \comp{C1} built this context} cho thấy vùng mở rộng 2-hop bao phủ thêm $9$ service lân cận ($2$ ở khoảng cách $d = 1$ và $7$ ở $d = 2$), đồng thời cả $6$ sự kiện vào top-6 đều thuộc chính \code{cartservice} ($d = 0$) nhờ điểm hợp nhất \term{FusionScore}{Fusion Score} ($0{,}80$--$0{,}84$), với sự kiện hạng 2 được bộ thẩm định trích dẫn trực tiếp.
+
+\subsection{Hàng đợi sự cố chuyên biệt sau gom cụm cảnh báo}
+\label{app:ui-incidents}
+
+Hình~\ref{fig:app-incidents} là màn hình \emph{Incident Queue} (\code{/incidents}) trên lượt chạy đăng ký \code{pipeline\_test\_v2} ở chế độ vận hành (\emph{Ops View}), sắp xếp giảm dần theo số lượng cảnh báo đã gom (\emph{Sort: Most alerts}). Màn hình này là bản mở rộng đầy đủ của khung tóm lược \emph{Priority Incident Feed} trên Hình~\ref{fig:ch6-overview} (Mục~\ref{sec:ch6-timeline}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{Images/C1/figures/m10-incidents-queue.png}
+  \par\vspace{0.4cm}
+  \caption[Màn hình hàng đợi sự cố Incidents trên tập test]{Màn hình Incident Queue hiển thị $38$ sự cố đã gom từ $78$ cảnh báo xác nhận và thanh lọc đơn/đa service trên tập \splitname{test} (\code{pipeline\_test\_v2}).}
+  \label{fig:app-incidents}
+\end{figure}
+
+Hàng bốn thẻ phía trên cho thấy bức tranh cô đọng của nhánh \term{RCA}{RCA} trên luồng đăng ký: $78$ cảnh báo xác nhận được gom theo cửa sổ thời gian $T_{\text{group}} = 180\,\text{s}$ kết hợp thành phần liên thông đồ thị thành $38$ sự cố trên $5$ service gốc dự đoán (\term{ARR}{ARR} $= 51{,}3\%$), với $0$ sự cố lan truyền đa service (\emph{Multi-Service Cascades: 0}) — phản ánh trực tiếp nút thắt độ phủ ngưỡng \splitname{dev} ở Mục~\ref{sec:ch5-rca}. Thanh công cụ phía trên cho phép kỹ sư tìm theo tên service hoặc mã sự cố, lọc riêng cụm đa service (\emph{Multi-service}) hay đơn service (\emph{Single-service}), và bấm \emph{Open \term{RCA}{RCA}} trên từng dòng (chẳng hạn \code{inc-739fe0b0dfa1f166} gom $9$ cảnh báo của \code{ts-travel-service} hay \code{inc-ec6c21f500d55cc9} gom $7$ cảnh báo của \code{frontend}) để mở màn hình chẩn đoán chi tiết.
+
+\subsection{Sổ tay phương pháp tích hợp phục vụ thẩm định}
+\label{app:ui-methodology}
+
+Hình~\ref{fig:app-methodology} trình bày màn hình \emph{Methodology} (\code{/guide}), là màn hình thứ hai trong phân khu \emph{Evaluation} đi kèm \emph{Benchmark} (Mục~\ref{sec:ch6-compare}), đóng vai trò tài liệu tra cứu ngay trong ứng dụng phục vụ phiên trình bày và hỏi đáp trước hội đồng.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{Images/C1/figures/m10-methodology-guide.png}
+  \par\vspace{0.4cm}
+  \caption[Màn hình sổ tay phương pháp Methodology trong giao diện đánh giá]{Màn hình Methodology tổng hợp kết quả kiểm định \hyp{H0}--\hyp{H5}, các chỉ số chính và lối tắt điều hướng sáu bước trình diễn trên tập \splitname{test} (\code{pipeline\_test\_v2}).}
+  \label{fig:app-methodology}
+\end{figure}
+
+Màn hình mở đầu bằng dải sáu nút dẫn lối nhanh theo kịch bản trình diễn (từ \emph{1.~Operations} tới \emph{6.~\hyp{H0}--\hyp{H5} Results}) và bốn thẻ chỉ số chủ chốt trên tập \splitname{test}: mức giảm \term{FPR}{FPR} $19{,}3\times$ từ truy xuất topology sang \CTAV{} ($0{,}1061 \to 0{,}0055$), mức tăng Precision ($0{,}072 \to 0{,}179$), tổng hợp trạng thái sáu giả thuyết (\emph{3 Pass, 1 Part, 2 Rej}) và kết quả \term{RCA}{RCA} ($8/17$ sự cố có nhãn, $38/38$ báo cáo JSON hợp lệ). Bên dưới bảng trạng thái \hyp{H0}--\hyp{H5}, trang tiếp tục trình bày trọn vẹn bốn công thức toán học của từng khâu, lý do thực nghiệm khi loại các thành phần không đạt hiệu quả trên tập \splitname{val} cùng bảng chú giải thuật ngữ thống kê, giúp mọi kết luận âm lẫn dương đều minh bạch tại chỗ.
+
+\subsection{Trung tâm điều hành ở chế độ nền tối và bộ lọc vùng lỗi hoạt động}
+\label{app:ui-dark-active}
+
+Hình~\ref{fig:app-dark-active} minh họa màn hình \emph{Operations} (\code{/overview}) trên \code{pipeline\_test\_v2} khi chuyển sang chế độ nền tối vận hành (\emph{Dark Mode}), bật bộ lọc vùng lỗi đang hoạt động (\emph{Active Faults}) và nhấp chọn nút \code{frontend} để mở ngăn tra cứu phụ thuộc.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{Images/C1/figures/m10-overview-dark-active.png}
+  \par\vspace{0.4cm}
+  \caption[Màn hình Operations nền tối với bộ lọc Active Faults và ngăn tra cứu]{Màn hình Operations ở chế độ nền tối khi bật bộ lọc vùng lỗi hoạt động ($17$ nút, $31$ cạnh) và tra cứu service \code{frontend} trên tập \splitname{test} (\code{pipeline\_test\_v2}).}
+  \label{fig:app-dark-active}
+\end{figure}
+
+So với toàn cảnh $56$ service ở Hình~\ref{fig:ch6-overview}, bộ lọc \emph{Active Faults} thu hẹp đồ thị xuống đúng $17$ nút và $31$ cạnh lân cận 1-hop quanh các service đang phát cảnh báo, giữ nổi bật cụm OnlineBoutique phía trên và làm mờ các nút khỏe mạnh không liên quan để giảm nhiễu thị giác cho ca trực. Khi nhấp vào nút \code{frontend}, các cạnh gọi trực tiếp được tô sáng đồng thời ngăn tra cứu bên dưới hiển thị đầy đủ chỉ số tức thời ($46$ cảnh báo giữ lại, $23$ ca bị \CTAV{} lọc, $20$ sự cố, điểm bất thường cực đại $1{,}000$), xác nhận vai trò điểm vào (\emph{Upstream callers: 0}) cùng $7$ service bị gọi phía sau (\emph{Downstream callees}), đi kèm nút \emph{Filter Alert Stream} chuyển thẳng sang dòng cảnh báo của riêng \code{frontend}.
