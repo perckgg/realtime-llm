@@ -2,166 +2,156 @@
 
 Đề tài: Thẩm định cảnh báo và chẩn đoán sự cố trên hệ thống dịch vụ phân tán bằng mô hình ngôn ngữ lớn.
 
-Tổng khoảng 1.500 tiếng, nhịp nói vừa phải (~150 tiếng/phút). Mốc thời gian là thời điểm kết thúc slide; nếu trễ quá 15 giây ở slide 11 (Kết quả), rút gọn slide 14–15 (Platform, Đóng góp).
+Tổng khoảng 1.263 tiếng trong 9:45, còn 0:15 dự phòng (~130 tiếng/phút). Mốc thời gian là thời điểm kết thúc slide; nếu tới slide 13 (Kết quả) đã trễ quá 15 giây, nói gọn slide 15–16 (Phân tích lỗi, Kết luận).
+
+Cấu trúc: bối cảnh → động cơ → mục tiêu, ý nghĩa, phạm vi → công trình liên quan → khoảng trống → bài toán → giải pháp → thí nghiệm sơ bộ → kết luận → kế hoạch → tài liệu tham khảo.
 
 ## Phần trình bày
 
-### 1. Mở đầu · 0:00 → 0:15 (15 giây)
+### 1. Mở đầu · 0:00 → 0:10 (10 giây)
 
-Kính chào Quý Thầy Cô trong hội đồng. Em là Nguyễn Văn Hoàng Khang, xin trình bày đề tài thẩm định cảnh báo và chẩn đoán sự cố bằng mô hình ngôn ngữ lớn. Em xin bắt đầu bằng một tình huống quen thuộc.
+Kính chào Quý Thầy Cô trong hội đồng. Em là Nguyễn Văn Hoàng Khang, xin trình bày đề tài thẩm định cảnh báo và chẩn đoán sự cố bằng mô hình ngôn ngữ lớn.
 
-### 2. Tình huống: đêm sale 11.11 · 0:15 → 0:50 (35 giây)
+### 2. Bối cảnh đề tài · 0:10 → 0:40 (30 giây)
 
-Hãy hình dung chín giờ tối đêm sale 11.11 trên một sàn thương mại điện tử. Service thanh toán bắt đầu chậm vì nghẽn mạng. Vài phút sau, frontend và checkout đồng loạt báo đỏ, vì chúng phải chờ thanh toán. Cùng lúc, giỏ hàng và quy đổi tiền tệ cũng báo — nhưng chỉ vì lượng truy cập tăng vọt, không hề có lỗi.
+Hãy hình dung chín giờ tối đêm sale 11.11 trên một sàn thương mại điện tử. Service thanh toán chậm vì nghẽn mạng; vài phút sau, frontend và checkout đồng loạt báo đỏ. Giỏ hàng và quy đổi tiền tệ cũng báo — nhưng chỉ vì tải tăng vọt.
 
-Kỹ sư trực lúc đó chỉ cần trả lời hai câu: cảnh báo nào là thật, và lỗi bắt đầu từ đâu? Đó chính là hai bài toán của đề tài. Và cửa hàng trực tuyến OnlineBoutique trong bộ dữ liệu em dùng có đúng kiến trúc như vậy.
+Kỹ sư trực cần trả lời hai câu: cảnh báo nào là thật, và lỗi bắt đầu từ đâu? Đó là bối cảnh của đề tài. Bộ dữ liệu em dùng có đúng kiến trúc cửa hàng này.
 
-### 3. Bối cảnh · 0:50 → 1:20 (30 giây)
+### 3. Động cơ hình thành đề tài · 0:40 → 1:10 (30 giây)
 
-Tình huống đó gói gọn ba khó khăn. Một, bộ phát hiện trên metric sinh quá nhiều báo giả — trên tập test của em là hơn ba nghìn bốn trăm. Hai, nhờ LLM xác nhận từng cảnh báo thì tốn kém, chậm, và LLM dễ gật đầu theo cảnh báo. Ba, kỹ sư cần biết lỗi gốc ở đâu.
+Động cơ trực tiếp đến từ bài báo của em tại ICAETM 2026. Khi cho LLM xem thêm log và trace của các service lân cận trên đồ thị, hệ thống bắt được lỗi lan truyền như ca thanh toán vừa rồi — nhưng báo giả tăng từ 7 lên 137 ca. Bài báo chưa giải thích được vì sao. Đề tài này đi tìm nguyên nhân, và cách sửa.
 
-Nên mục tiêu của em là một nền tảng khép kín: thẩm định cảnh báo bằng LLM có hiệu chỉnh, rồi chẩn đoán nguyên nhân gốc.
+### 4. Mục tiêu, ý nghĩa, phạm vi · 1:10 → 1:45 (35 giây)
 
-### 4. Hiện tượng xuất phát · 1:20 → 1:55 (35 giây)
+Mục tiêu của đề tài là đề xuất và kiểm chứng một giải pháp khép kín: thẩm định cảnh báo bằng LLM có hiệu chỉnh, rồi chẩn đoán nguyên nhân gốc, trên một nền tảng tái lập được.
 
-Điểm xuất phát là bài báo của em tại ICAETM 2026. Chỉ tìm log theo từ khóa ở service báo lỗi thì LLM thấy ít bằng chứng, hay bác bỏ. Mở rộng sang service lân cận trên đồ thị thì bắt thêm được lỗi lan truyền — như ca thanh toán vừa rồi — nhưng báo giả tăng từ 7 lên 137 ca.
+Về thực tiễn, nó giúp giảm báo giả, và ước lượng được chi phí gọi LLM trước khi triển khai. Về khoa học, nó làm rõ vì sao thêm ngữ cảnh lại khiến LLM nhầm.
 
-Vậy: vì sao LLM xác nhận nhầm, và sửa thế nào mà không mất phần lỗi bắt thêm được?
+Phạm vi: bộ dữ liệu công khai Nezha, chạy phát lại, một LLM cố định qua API.
 
-### 5. Câu hỏi nghiên cứu · 1:55 → 2:30 (35 giây)
+### 5. Công trình liên quan · 1:45 → 2:30 (45 giây)
 
-Từ đó em đặt năm câu hỏi nghiên cứu, ứng với sáu giả thuyết. Giả thuyết chính là: CTAV giảm được báo giả mà vẫn giữ được recall.
+Đề tài nằm ở giao điểm của bảy hướng nghiên cứu. Các bộ phát hiện bất thường trên metric thì nhanh, nhưng chỉ nhìn tín hiệu số. Các hệ dùng LLM cho log và RCA thì mạnh, nhưng giả định sự cố đã được xác nhận, và tốn nhiều lượt gọi. Các kiến trúc lai dùng LLM làm giám khảo chưa nối với đồ thị phụ thuộc. Các phương pháp RCA theo đồ thị chỉ xếp hạng trên sự cố biết trước. Còn các nghiên cứu về thiên lệch của LLM chủ yếu cho bài toán hỏi đáp, chưa cho thẩm định cảnh báo.
 
-Điều em muốn nhấn mạnh là kỷ luật đánh giá: mọi tiêu chí được khóa trong kho mã trước khi em chạm vào tập test, và tập test chỉ chạy đúng một lần. Nên lát nữa, giả thuyết nào không đạt, em cũng báo cáo đúng như vậy.
+### 6. Khoảng trống và định vị · 2:30 → 3:05 (35 giây)
 
-### 6. Kiến trúc · 2:30 → 3:05 (35 giây)
+Từ đó em rút ra bốn khoảng trống. Một, thiếu cầu nối giữa phát hiện nhanh và thẩm định chính xác trong ngân sách LLM. Hai, đánh đổi của ngữ cảnh đồ thị chưa được kiểm soát. Ba, thiếu cơ chế hiệu chỉnh theo bằng chứng, và thiếu kiểm định từng thành phần một cách nghiêm ngặt. Bốn, thẩm định và chẩn đoán còn tách rời.
 
-Kiến trúc gồm bốn khâu. Đầu tiên, Isolation Forest quét metric và đánh dấu các cửa sổ nghi vấn — đây là lớp lọc rẻ, chỉ cửa sổ nghi vấn mới phải gọi LLM. Thứ hai là CTAV, đóng góp chính, thẩm định từng cảnh báo. Thứ ba, tác tử RCA nhận cảnh báo đã thẩm định để tìm service gốc. Cuối cùng là platform để kỹ sư theo dõi và tái lập kết quả.
+Đề tài định vị ở đúng chỗ nối các mảnh này: CTAV đứng giữa bộ phát hiện và tác tử RCA.
 
-### 7. Phương pháp CTAV · 3:05 → 3:55 (50 giây)
+### 7. Bài toán nghiên cứu · 3:05 → 3:40 (35 giây)
 
-CTAV theo một nguyên tắc: truy xuất rộng, nhưng quyết định chặt.
+Bài toán phát biểu như sau. Đầu vào là các cửa sổ metric, log, trace cùng đồ thị phụ thuộc service. Với mỗi cửa sổ nghi vấn, hệ thống phải quyết định cảnh báo thật hay giả, kèm bằng chứng; rồi gom cảnh báo thật thành sự cố và chỉ ra service gốc. Ràng buộc: ít báo giả, giữ được recall, trong ngân sách lượt gọi hữu hạn.
 
-Bước một, em giữ lợi thế của đồ thị: lấy log và trace của service báo lỗi và các service cách nó hai bước gọi, trong khoảng tám phút, rồi chọn ra sáu bằng chứng liên quan nhất.
+Từ đó em đặt năm câu hỏi, mỗi câu một giả thuyết, khóa trước khi mở tập test.
 
-Bước hai, LLM chỉ được xác nhận khi trích dẫn bằng chứng hợp lệ và tự tin từ 0,8 trở lên.
+### 8. Giải pháp đề xuất · 3:40 → 4:05 (25 giây)
 
-Bước ba, quan trọng nhất — neo bằng chứng: trace mà LLM trích ra phải thực sự chậm bất thường, tức là vượt mức nền phân vị 90. Không đạt thì hạ cảnh báo.
+Giải pháp gồm bốn khâu. Isolation Forest lọc rẻ trên metric — chỉ cửa sổ nghi vấn mới phải gọi LLM. CTAV thẩm định từng cảnh báo. Tác tử RCA tìm service gốc. Và platform để theo dõi, tái lập.
 
-Thiết kế ban đầu còn hai thành phần nữa, nhưng thí nghiệm loại trừ cho thấy chúng không giúp gì, nên em đã bỏ.
+### 9. Phương pháp CTAV · 4:05 → 4:45 (40 giây)
 
-### 8. Tác tử RCA · 3:55 → 4:20 (25 giây)
+CTAV theo nguyên tắc: truy xuất rộng, quyết định chặt. Bước một lấy log, trace của service báo lỗi và các service cách hai bước gọi, chọn sáu bằng chứng tốt nhất. Bước hai, LLM chỉ được xác nhận khi trích dẫn hợp lệ và tự tin từ 0,8. Bước ba, quan trọng nhất — neo bằng chứng: trace được trích phải thật sự chậm hơn mức nền phân vị 90.
 
-Tác tử RCA làm ba việc. Gom các cảnh báo gần nhau trong 180 giây thành một sự cố. Lan truyền ngược trên đồ thị gọi dịch vụ để bỏ phiếu chọn service gốc. Rồi nhờ LLM viết báo cáo chẩn đoán dạng JSON, có bộ kiểm duyệt — trên test, 38 trên 38 báo cáo đều hợp lệ.
+Hai thành phần khác của thiết kế ban đầu bị loại vì không giúp gì.
 
-### 9. Giao thức đánh giá · 4:20 → 4:50 (30 giây)
+### 10. Tác tử RCA · 4:45 → 5:05 (20 giây)
 
-Dữ liệu là bộ Nezha, gồm hai hệ thống microservice. Em chia dev, val, test theo từng đợt tiêm lỗi, có vùng đệm mười phút để không rò rỉ. Nezha chỉ lưu log và trace quanh thời điểm lỗi, nên một mô hình có thể “thắng giả” nhờ bác hết cửa sổ thiếu dữ liệu — vì vậy em chỉ chấm trên cửa sổ có telemetry. Mọi lời gọi LLM đều được cache để tái lập.
+Tác tử RCA gom cảnh báo gần nhau thành sự cố, lan truyền ngược trên đồ thị để chọn service gốc, rồi sinh báo cáo chẩn đoán JSON có kiểm duyệt — 38 trên 38 báo cáo hợp lệ.
 
-### 10. Cơ chế báo giả · 4:50 → 5:30 (40 giây)
+### 11. Thí nghiệm: giao thức · 5:05 → 5:30 (25 giây)
 
-Trước khi sửa, em cần biết LLM nhầm vì đâu. Em làm thí nghiệm can thiệp: giữ nguyên cửa sổ, chỉ thay loại bằng chứng đưa cho LLM.
+Thí nghiệm dùng bộ Nezha, chia dev, val, test theo từng đợt tiêm lỗi, có vùng đệm để chống rò rỉ. Chỉ chấm trên cửa sổ có telemetry, để tránh thắng giả. Mọi lời gọi LLM được cache nên tái lập được.
 
-Kết quả khá bất ngờ. Trace của service lân cận chỉ gây xác nhận nhầm khoảng 28%. Thủ phạm thật là trace của chính service đang báo lỗi, sát thời điểm cảnh báo: tỷ lệ nhầm lên tới 61%. Tức là LLM cứ thấy có hoạt động gần lúc cảnh báo là xác nhận, dù đó chỉ là hoạt động bình thường. Đây chính là lý do em thiết kế bước neo bằng chứng.
+### 12. Thí nghiệm: cơ chế báo giả · 5:30 → 6:00 (30 giây)
 
-### 11. Kết quả trên test · 5:30 → 6:20 (50 giây)
+Thí nghiệm đầu tiên tìm nguyên nhân báo giả. Giữ nguyên cửa sổ, chỉ đổi loại bằng chứng: trace của service lân cận gây nhầm khoảng 28%; còn trace của chính service báo lỗi, sát thời điểm cảnh báo, gây nhầm tới 61%. LLM cứ thấy hoạt động gần lúc cảnh báo là xác nhận — đó là lý do có bước neo bằng chứng.
 
-Đây là kết quả chạy một lần trên tập test niêm phong.
+### 13. Thí nghiệm: kết quả trên test · 6:00 → 6:45 (45 giây)
 
-Thứ nhất, hiện tượng của bài báo được tái lập: so với BM25, truy xuất đồ thị tăng recall khoảng 18 điểm phần trăm, nhưng báo giả cũng tăng theo — khác biệt có ý nghĩa thống kê.
+Trên tập test niêm phong, chạy đúng một lần. So với BM25, truy xuất đồ thị tăng recall khoảng 18 điểm phần trăm nhưng báo giả cũng tăng — hiện tượng của bài báo được tái lập.
 
-Thứ hai, CTAV loại được 94,8% báo giả của truy xuất đồ thị, và có tỷ lệ báo giả thấp nhất, chỉ 0,55%.
+CTAV loại 94,8% báo giả, đạt tỷ lệ báo giả thấp nhất, 0,55%. Nhưng em nói thẳng: recall chỉ còn 4%, F1 thấp hơn BM25. CTAV lọc rất sạch, nhưng lọc quá tay.
 
-Nhưng em nói thẳng: recall của CTAV chỉ còn 4%, bắt đúng 14 lỗi, F1 thấp hơn BM25. Tức là CTAV lọc rất sạch, nhưng lọc quá tay.
+### 14. Thí nghiệm: kết luận kiểm định · 6:45 → 7:10 (25 giây)
 
-### 12. Kết luận giả thuyết · 6:20 → 6:50 (30 giây)
+Ba giả thuyết được chấp nhận: đánh đổi của đồ thị, neo bằng chứng là cần thiết, và hiệu quả khi ít lượt gọi. Cơ chế xác nhận nhầm đạt một phần. Giả thuyết chính về CTAV và giả thuyết về RCA không đạt — em giữ nguyên theo tiêu chí đã đăng ký.
 
-Tổng kết lại: ba giả thuyết được chấp nhận — đồ thị đúng là có đánh đổi, neo bằng chứng là thành phần cần thiết, và CTAV hiệu quả khi ít lượt gọi. Cơ chế xác nhận nhầm đạt một phần. Còn giả thuyết chính về CTAV, và giả thuyết về tác tử RCA, thì không đạt. Em giữ nguyên các kết luận này theo đúng tiêu chí đã đăng ký, không chỉnh lại sau khi thấy kết quả. Slide tiếp theo em giải thích vì sao.
+### 15. Thí nghiệm: phân tích lỗi · 7:10 → 7:45 (35 giây)
 
-### 13. Phân tích lỗi · 6:50 → 7:35 (45 giây)
+Nguyên nhân đo được rõ. 32 trên 42 service của test không có mức nền từ dev, nên CTAV loại luôn cảnh báo đúng ở nhóm này. 128 lỗi bị LLM bác vì bằng chứng bất thường không nằm ở đầu. Và 29 trên 50 lần tiêm lỗi không có cảnh báo nào tới tác tử RCA.
 
-Có ba nguyên nhân, và đều đo được.
+Thay mức nền tĩnh bằng mức nền trượt 60 phút, F1 tăng gần gấp đôi — nền móng cho giai đoạn sau.
 
-Một: neo bằng chứng cần mức nền học từ tập dev, nhưng 32 trên 42 service của tập test không có mức nền đó. Ở nhóm này, CTAV loại luôn cả cảnh báo đúng.
+### 16. Kết luận · 7:45 → 8:15 (30 giây)
 
-Hai: 128 lỗi bị LLM bác dù đủ ngữ cảnh, vì bằng chứng bất thường không được xếp lên đầu.
+Kết luận lại: với LLM thẩm định cảnh báo, cách quyết định trên bằng chứng quan trọng hơn lượng ngữ cảnh đưa vào. Đề tài có bốn đóng góp, và phần truy xuất đồ thị đã được công bố tại ICAETM 2026. Hạn chế chính là ngưỡng nền tĩnh, RCA mới lan truyền một bước, và chỉ trên một bộ dữ liệu, một LLM.
 
-Ba: với RCA, 29 trên 50 lần tiêm lỗi không có cảnh báo nào tới được tác tử, nên không có gì để chẩn đoán.
+### 17. Kế hoạch thực hiện · 8:15 → 8:50 (35 giây)
 
-Tin tốt là: chỉ cần thay mức nền tĩnh bằng mức nền trượt 60 phút, F1 tăng gần gấp đôi, từ 0,066 lên 0,120. Đây là phân tích ngoài đăng ký, nhưng là nền móng cho giai đoạn sau.
+Kế hoạch Đồ án tốt nghiệp đi thẳng vào các hạn chế đó. Trọng tâm là neo bằng chứng trực tuyến với mức nền trượt, kèm xếp hạng lại ngữ cảnh. Thêm cổng lọc trước LLM để giảm lượt gọi, RCA lan truyền nhiều bước, và kiểm lại toàn bộ trên một testbed mới.
 
-### 14. Platform · 7:35 → 7:55 (20 giây)
+### 18. Lộ trình 20 tuần · 8:50 → 9:25 (35 giây)
 
-Toàn bộ pipeline được đóng gói thành platform bảy màn hình, theo đúng việc của kỹ sư trực trong đêm sale lúc đầu: nhìn toàn cảnh, lọc cảnh báo, xem vì sao giữ hay hạ, rồi lần ra service gốc. Tất cả chạy từ cache, tái lập được.
+Lộ trình 20 tuần, năm giai đoạn, mỗi giai đoạn có cổng nghiệm thu: đóng gói lõi và dựng testbed OpenTelemetry Demo; chuyển sang luồng trực tuyến; hiện thực cải tiến và khóa cấu hình; chạy test mới đúng một lần, có hai người chấm mù; rồi hoàn thiện báo cáo. Ngân sách API dự kiến 18 đến 30 đô.
 
-### 15. Đóng góp · 7:55 → 8:15 (20 giây)
+### 19. Tài liệu tham khảo · 9:25 → 9:30 (5 giây)
 
-Tóm lại có bốn đóng góp: giao thức đánh giá nghiêm ngặt; cơ chế khiến LLM xác nhận nhầm; phương pháp CTAV cùng kiểm định loại trừ; và tác tử RCA kèm platform. Phần truy xuất đồ thị đã công bố tại ICAETM 2026.
+Đây là các tài liệu tham khảo chính; danh mục đầy đủ có trong báo cáo.
 
-### 16. Kế hoạch Đồ án tốt nghiệp · 8:15 → 9:00 (45 giây)
+### 20. Cảm ơn · 9:30 → 9:45 (15 giây)
 
-Từ các nút thắt đã đo được, em lên kế hoạch cho Đồ án tốt nghiệp — mỗi nút thắt ứng với một hướng cải tiến.
-
-Trọng tâm là đưa neo bằng chứng lên chạy trực tuyến, với mức nền trượt theo từng service và thao tác, có cơ chế chống nhiễu khi lỗi kéo dài; đồng thời xếp hạng lại ngữ cảnh để đưa bằng chứng bất thường lên đầu.
-
-Bên cạnh đó là cổng lọc trước LLM để giảm lượt gọi, RCA lan truyền nhiều bước, và kiểm lại toàn bộ trên một testbed mới, độc lập với Nezha.
-
-### 17. Lộ trình 20 tuần · 9:00 → 9:45 (45 giây)
-
-Lộ trình kéo dài 20 tuần, chia năm pha, mỗi pha kết thúc bằng một cổng nghiệm thu.
-
-Pha một, đóng gói lõi, khớp 100% kết quả hiện tại, và dựng testbed OpenTelemetry Demo — cũng là một cửa hàng trực tuyến. Pha hai, chuyển sang xử lý luồng trực tuyến. Pha ba, hiện thực các cải tiến, thử trên val, rồi khóa cấu hình và tiêu chí trước khi mở test. Pha bốn, chạy test mới đúng một lần, có hai người chấm mù. Pha năm, hoàn thiện báo cáo và tái lập.
-
-Ngân sách API dự kiến từ 18 đến 30 đô.
-
-### 18. Cảm ơn · 9:45 → 10:00 (15 giây)
-
-Quay lại đêm sale lúc đầu: điều em hướng tới là kỹ sư trực nhận ít cảnh báo hơn, đúng hơn, và được chỉ thẳng tới service gốc. Em cảm ơn Quý Thầy Cô đã lắng nghe, và mong nhận được câu hỏi, góp ý của hội đồng.
+Quay lại đêm sale lúc đầu: em hướng tới để kỹ sư trực nhận ít cảnh báo hơn, đúng hơn, và được chỉ thẳng tới service gốc. Em cảm ơn Quý Thầy Cô đã lắng nghe.
 
 ## Câu hỏi dự kiến
 
 Mỗi câu trả lời 15–30 giây; số trong ngoặc là slide phụ lục để mở kèm.
 
-**Chỉ dùng bộ phát hiện có F1 0,112, cao hơn CTAV — vậy CTAV có ích gì?** (slide 26, 27)
+**Chỉ dùng bộ phát hiện có F1 0,112, cao hơn CTAV — vậy CTAV có ích gì?** (slide 30, 31)
 
 Bộ phát hiện có recall cao vì giữ mọi cửa sổ nghi vấn, nhưng kèm 3.435 báo giả — kỹ sư trực không dùng được. CTAV đưa báo giả xuống còn 64. Vấn đề của CTAV là recall, và em đã chỉ ra nguyên nhân cụ thể.
 
-**Thấy test kém, sao em không chỉnh lại cấu hình?** (slide 31, 34)
+**Thấy test kém, sao em không chỉnh lại cấu hình?** (slide 35, 38)
 
 Vì tiêu chí đã khóa trước khi mở test. Chỉnh sau khi xem test là tinh chỉnh hậu nghiệm, con số sẽ không còn đáng tin. Hướng sửa (mức nền trượt) em ghi rõ là ngoài đăng ký và sẽ kiểm định lại trên test mới ở Đồ án tốt nghiệp.
 
-**Mức nền trượt 60 phút có dùng thông tin của tập test không?** (slide 24)
+**Mức nền trượt 60 phút có dùng thông tin của tập test không?** (slide 28)
 
 Không dùng nhãn lỗi, chỉ dùng chính dữ liệu trace. Dù vậy em vẫn coi đây là kết quả ngoài đăng ký, không dùng để đổi kết luận của giả thuyết chính.
 
-**Vì sao chọn phân vị 90?** (slide 22)
+**Vì sao chọn phân vị 90?** (slide 26)
 
 Chọn trên tập dev, không nhìn test. Mỗi cặp service–thao tác cần ít nhất 30 span sạch mới có ngưỡng — đây cũng là lý do nhiều service của test thiếu ngưỡng.
 
-**Vì sao bỏ hai thành phần của thiết kế ban đầu?** (slide 23, 24)
+**Vì sao bỏ hai thành phần của thiết kế ban đầu?** (slide 27, 28)
 
 Ngưỡng theo nguồn bằng chứng không chặn thêm ca nào ngoài những gì neo bằng chứng đã chặn (McNemar p = 1,000). Định tuyến hai tầng làm chi phí tăng từ 8,16 lên 13,56 USD, thêm 4 báo giả, F1 không tăng.
 
-**Vì sao giả thuyết về cơ chế xác nhận nhầm chỉ đạt một phần?** (slide 28)
+**Vì sao giả thuyết về cơ chế xác nhận nhầm chỉ đạt một phần?** (slide 32)
 
 Trace sát thời điểm cảnh báo làm tăng xác nhận trên cả cửa sổ bình thường lẫn cửa sổ lỗi, nên đặc trưng này không tách sạch hai nhãn.
 
-**Vì sao RCA không vượt baseline?** (slide 32)
+**Vì sao RCA không vượt baseline?** (slide 36)
 
 Nút thắt nằm ở đầu vào: 29/50 lần tiêm lỗi không có cảnh báo nào tới tác tử, service gốc hiếm khi tự phát cảnh báo. Cỡ mẫu cũng nhỏ, 17 sự cố có nhãn. Đồ án tốt nghiệp sẽ dùng cả trace bất thường của service chưa cảnh báo.
 
-**Chi phí thực nghiệm bao nhiêu?** (slide 34)
+**Chi phí thực nghiệm bao nhiêu?** (slide 38)
 
 Lượt chạy test tốn 15,85 USD, cả chiến dịch khoảng 35,53 USD, quy đổi theo token. Mọi phân tích lại đều 0 USD nhờ cache.
 
-**Chỉ một bộ dữ liệu, một LLM — kết quả có tổng quát không?** (slide 34, 20)
+**Chỉ một bộ dữ liệu, một LLM — kết quả có tổng quát không?** (slide 38, 21)
 
 Đó là giới hạn em đã nêu trong báo cáo. Đồ án tốt nghiệp sẽ kiểm lại trên testbed OpenTelemetry Demo, và trên LLM khác họ nếu đủ ngân sách.
 
-**Các mức cho phép trong giả thuyết mới là bao nhiêu?** (slide 20)
+**Các mức cho phép trong giả thuyết mới là bao nhiêu?** (slide 21)
 
 Chưa chốt. Các mức này sẽ khóa ở tuần 11, sau khi thử trên val và trước khi mở test mới — đúng kỷ luật như Thực tập 2.
 
-**Bài báo và đề tài khác nhau thế nào?** (slide 21, 31)
+**Bài báo và đề tài khác nhau thế nào?** (slide 25, 35)
 
 Bài báo là khảo sát bước đầu trên 500 cửa sổ mẫu và đề xuất hướng hiệu chỉnh. Đề tài hiện thực các hướng đó, kiểm định bằng thí nghiệm loại trừ trên test độc lập, và bổ sung tác tử RCA cùng platform.
+
+**Đề tài khác gì các hệ thống AIOps thương mại?** (slide 22)
+
+Datadog, Dynatrace, PagerDuty đã có gom cảnh báo và tác tử điều tra AI, nhưng là hộp đen — không kiểm định độc lập được tác động lên báo giả. Đề tài là nền tảng mở, tái lập từ cache, đo được từng thành phần.
