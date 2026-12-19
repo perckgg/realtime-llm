@@ -2,7 +2,7 @@
 
 Đề tài: Thẩm định cảnh báo và chẩn đoán sự cố trên hệ thống dịch vụ phân tán bằng mô hình ngôn ngữ lớn.
 
-Tổng khoảng 1.263 tiếng trong 9:45, còn 0:15 dự phòng (~130 tiếng/phút). Mốc thời gian là thời điểm kết thúc slide; nếu tới slide 13 (Kết quả) đã trễ quá 15 giây, nói gọn slide 15–16 (Phân tích lỗi, Kết luận).
+Tổng khoảng 1.278 tiếng trong 9:45, còn 0:15 dự phòng (~130 tiếng/phút). Mốc thời gian là thời điểm kết thúc slide; nếu tới slide 13 (Kết quả) đã trễ quá 15 giây, nói gọn slide 15–16 (Phân tích lỗi, Kết luận).
 
 Cấu trúc: bối cảnh → động cơ → mục tiêu, ý nghĩa, phạm vi → công trình liên quan → khoảng trống → bài toán → giải pháp → thí nghiệm sơ bộ → kết luận → kế hoạch → tài liệu tham khảo.
 
@@ -20,7 +20,7 @@ Kỹ sư trực cần trả lời hai câu: cảnh báo nào là thật, và l�
 
 ### 3. Động cơ hình thành đề tài · 0:40 → 1:10 (30 giây)
 
-Động cơ trực tiếp đến từ bài báo của em tại ICAETM 2026. Khi cho LLM xem thêm log và trace của các service lân cận trên đồ thị, hệ thống bắt được lỗi lan truyền như ca thanh toán vừa rồi — nhưng báo giả tăng từ 7 lên 137 ca. Bài báo chưa giải thích được vì sao. Đề tài này đi tìm nguyên nhân, và cách sửa.
+Động cơ trực tiếp đến từ bài báo của em tại ICAETM 2026. Khi mở rộng truy xuất bằng chứng theo đồ thị phụ thuộc, hệ thống bắt được lỗi lan truyền như ca thanh toán vừa rồi — nhưng báo giả tăng từ 7 lên 137 ca. Bài báo đoán là do nhiễu từ service lân cận, nhưng chưa kiểm chứng. Đề tài này đi tìm nguyên nhân thật, và cách sửa.
 
 ### 4. Mục tiêu, ý nghĩa, phạm vi · 1:10 → 1:45 (35 giây)
 
@@ -44,7 +44,7 @@ Từ đó em rút ra bốn khoảng trống. Một, thiếu cầu nối giữa p
 
 Bài toán phát biểu như sau. Đầu vào là các cửa sổ metric, log, trace cùng đồ thị phụ thuộc service. Với mỗi cửa sổ nghi vấn, hệ thống phải quyết định cảnh báo thật hay giả, kèm bằng chứng; rồi gom cảnh báo thật thành sự cố và chỉ ra service gốc. Ràng buộc: ít báo giả, giữ được recall, trong ngân sách lượt gọi hữu hạn.
 
-Từ đó em đặt năm câu hỏi, mỗi câu một giả thuyết, khóa trước khi mở tập test.
+Từ đó em đặt năm câu hỏi nghiên cứu với sáu giả thuyết, tất cả khóa trước khi mở tập test.
 
 ### 8. Giải pháp đề xuất · 3:40 → 4:05 (25 giây)
 
@@ -66,7 +66,7 @@ Thí nghiệm dùng bộ Nezha, chia dev, val, test theo từng đợt tiêm l�
 
 ### 12. Thí nghiệm: cơ chế báo giả · 5:30 → 6:00 (30 giây)
 
-Thí nghiệm đầu tiên tìm nguyên nhân báo giả. Giữ nguyên cửa sổ, chỉ đổi loại bằng chứng: trace của service lân cận gây nhầm khoảng 28%; còn trace của chính service báo lỗi, sát thời điểm cảnh báo, gây nhầm tới 61%. LLM cứ thấy hoạt động gần lúc cảnh báo là xác nhận — đó là lý do có bước neo bằng chứng.
+Thí nghiệm đầu tiên tìm nguyên nhân báo giả. Giữ nguyên cửa sổ, chỉ đổi loại bằng chứng: trace của service lân cận chỉ gây nhầm khoảng 28%; còn trace của chính service báo lỗi, sát thời điểm cảnh báo, gây nhầm tới 61% — ngược với dự đoán của bài báo. LLM cứ thấy hoạt động gần lúc cảnh báo là xác nhận — đó là lý do có bước neo bằng chứng.
 
 ### 13. Thí nghiệm: kết quả trên test · 6:00 → 6:45 (45 giây)
 
