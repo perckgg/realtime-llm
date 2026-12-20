@@ -14,13 +14,13 @@ Kính chào Quý Thầy Cô trong hội đồng. Em là Nguyễn Văn Hoàng Kha
 
 ### 2. Bối cảnh đề tài · 0:10 → 0:40 (30 giây)
 
-Hãy hình dung chín giờ tối đêm sale 11.11 trên một sàn thương mại điện tử. Service thanh toán chậm vì nghẽn mạng; vài phút sau, frontend và checkout đồng loạt báo đỏ. Giỏ hàng và quy đổi tiền tệ cũng báo — nhưng chỉ vì tải tăng vọt.
+Hãy hình dung chín giờ tối đêm sale 11.11 trên một sàn thương mại điện tử. Service thanh toán (payment chậm vì nghẽn mạng; vài phút sau, các service frontend và checkout đồng loạt báo động. Bên cạnh đó ở cart và currency service cũng có cảnh báo nhưng chỉ là do truy cập tăng lên.
 
-Kỹ sư trực cần trả lời hai câu: cảnh báo nào là thật, và lỗi bắt đầu từ đâu? Đó là bối cảnh của đề tài. Bộ dữ liệu em dùng có đúng kiến trúc cửa hàng này.
+Và điều này dẫn đến một dev ops khi trực cần trả lời hai câu: cảnh báo nào là thật, và lỗi bắt đầu từ đâu? Đó là bối cảnh của đề tài. Bộ dữ liệu em dùng có đúng kiến trúc cửa hàng này.
 
 ### 3. Động cơ hình thành đề tài · 0:40 → 1:10 (30 giây)
 
-Động cơ trực tiếp đến từ bài báo của em tại ICAETM 2026. Khi mở rộng truy xuất bằng chứng theo đồ thị phụ thuộc, hệ thống bắt được lỗi lan truyền như ca thanh toán vừa rồi — nhưng báo giả tăng từ 7 lên 137 ca. Bài báo đoán là do nhiễu từ service lân cận, nhưng chưa kiểm chứng. Đề tài này đi tìm nguyên nhân thật, và cách sửa.
+Động cơ đến từ Thực tập 1 của em. Ở đó, kiến trúc lai cho thấy LLM chỉ thẩm định đúng khi có log, trace làm ngữ cảnh. Từ kết quả này em có bài báo tại ICAETM 2026: mở rộng ngữ cảnh theo đồ thị phụ thuộc bắt được lỗi lan truyền như ca thanh toán vừa rồi, nhưng báo giả tăng từ 7 lên 137 ca, và nguyên nhân mới chỉ là phỏng đoán. Hệ thống cũng mới dừng ở phân loại, chưa chỉ ra service gốc. Đề tài này đi tiếp đúng hai chỗ đó.
 
 ### 4. Mục tiêu, ý nghĩa, phạm vi · 1:10 → 1:45 (35 giây)
 
