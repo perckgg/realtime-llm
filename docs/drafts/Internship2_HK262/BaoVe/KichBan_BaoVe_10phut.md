@@ -20,13 +20,13 @@ Và điều này dẫn đến một dev ops khi trực cần trả lời hai câ
 
 ### 3. Động cơ hình thành đề tài · 0:40 → 1:10 (30 giây)
 
-Động cơ đến từ Thực tập 1 của em. Ở đó, kiến trúc lai cho thấy LLM chỉ thẩm định đúng khi có log, trace làm ngữ cảnh. Từ kết quả này em có bài báo tại ICAETM 2026: mở rộng ngữ cảnh theo đồ thị phụ thuộc bắt được lỗi lan truyền như ca thanh toán vừa rồi, nhưng báo giả tăng từ 7 lên 137 ca, và nguyên nhân mới chỉ là phỏng đoán. Hệ thống cũng mới dừng ở phân loại, chưa chỉ ra service gốc. Đề tài này đi tiếp đúng hai chỗ đó.
+Ở thực tập 1, qua các thí nghiệm, kiến trúc lai cho thấy LLM chỉ thẩm định đúng khi có log, trace làm ngữ cảnh. Từ kết quả này em có bài báo tại ICAETM 2026: mở rộng ngữ cảnh theo đồ thị phụ thuộc bắt được lỗi lan truyền như service thanh toán ở slide trước, nhưng báo động giả tăng từ 7 lên 137 ca, và nguyên nhân gây ra mới chỉ là dựa trên phỏng đoán. Hệ thống cũng mới dừng ở phân loại, chưa chỉ ra service gốc. Đề tài này đi tiếp đúng hai chỗ đó.
 
 ### 4. Mục tiêu, ý nghĩa, phạm vi · 1:10 → 1:45 (35 giây)
 
 Mục tiêu của đề tài là đề xuất và kiểm chứng một giải pháp khép kín: thẩm định cảnh báo bằng LLM có hiệu chỉnh, rồi chẩn đoán nguyên nhân gốc, trên một nền tảng tái lập được.
 
-Về thực tiễn, nó giúp giảm báo giả, và ước lượng được chi phí gọi LLM trước khi triển khai. Về khoa học, nó làm rõ vì sao thêm ngữ cảnh lại khiến LLM nhầm.
+Về thực tiễn, nó giúp giảm báo động giả, và ước lượng được chi phí gọi LLM trước khi triển khai. Về khoa học, nó chỉ ra cơ chế khiến LLM xác nhận nhầm khi mở rộng ngữ cảnh, và cho thấy cách quyết định trên bằng chứng quan trọng hơn lượng ngữ cảnh đưa vào.
 
 Phạm vi: bộ dữ liệu công khai Nezha, chạy phát lại, một LLM cố định qua API.
 
@@ -62,7 +62,7 @@ Tác tử RCA gom cảnh báo gần nhau thành sự cố, lan truyền ngược
 
 ### 11. Thí nghiệm: giao thức · 5:05 → 5:30 (25 giây)
 
-Thí nghiệm dùng bộ Nezha, chia dev, val, test theo từng đợt tiêm lỗi, có vùng đệm để chống rò rỉ. Chỉ chấm trên cửa sổ có telemetry, để tránh thắng giả. Mọi lời gọi LLM được cache nên tái lập được.
+Thí nghiệm dùng bộ Nezha, chia dev, val, test theo từng đợt tiêm lỗi, có vùng đệm để chống rò rỉ. Chỉ chấm trên cửa sổ có log và trace, vì bộ dữ liệu chỉ lưu log, trace quanh lúc có lỗi — nếu chấm cả cửa sổ trống, hệ thống chỉ cần thấy có log là đoán đúng, điểm số sẽ đẹp giả. Mọi lời gọi LLM được cache nên tái lập được.
 
 ### 12. Thí nghiệm: cơ chế báo giả · 5:30 → 6:00 (30 giây)
 
@@ -124,6 +124,10 @@ Không dùng nhãn lỗi, chỉ dùng chính dữ liệu trace. Dù vậy em v�
 
 Chọn trên tập dev, không nhìn test. Mỗi cặp service–thao tác cần ít nhất 30 span sạch mới có ngưỡng — đây cũng là lý do nhiều service của test thiếu ngưỡng.
 
+**Vì sao chọn sáu bằng chứng mà không phải số khác?** (slide 9, 25)
+
+Số 6 em kế thừa từ Thực tập 1: ở đó tăng từ 6 lên 10 bằng chứng cho kết quả y hệt (F1 0,3429) mà tốn token hơn. Em giữ cố định 6 để tái lập được bài báo và để BM25 với truy xuất đồ thị so sánh công bằng; tham số khóa trước khi mở test, ngữ cảnh giới hạn khoảng 4.000 token mỗi lượt gọi. Phân tích lỗi cũng cho thấy vấn đề không nằm ở số lượng: 128 ca LLM bác dù đã có đủ 6 bằng chứng, vì bằng chứng bất thường không được xếp lên đầu. Em chưa quét k một cách hệ thống — Đồ án tốt nghiệp sẽ xếp hạng lại ngữ cảnh và khảo sát lại con số này.
+
 **Vì sao bỏ hai thành phần của thiết kế ban đầu?** (slide 27, 28)
 
 Ngưỡng theo nguồn bằng chứng không chặn thêm ca nào ngoài những gì neo bằng chứng đã chặn (McNemar p = 1,000). Định tuyến hai tầng làm chi phí tăng từ 8,16 lên 13,56 USD, thêm 4 báo giả, F1 không tăng.
@@ -135,6 +139,10 @@ Trace sát thời điểm cảnh báo làm tăng xác nhận trên cả cửa s�
 **Vì sao RCA không vượt baseline?** (slide 36)
 
 Nút thắt nằm ở đầu vào: 29/50 lần tiêm lỗi không có cảnh báo nào tới tác tử, service gốc hiếm khi tự phát cảnh báo. Cỡ mẫu cũng nhỏ, 17 sự cố có nhãn. Đồ án tốt nghiệp sẽ dùng cả trace bất thường của service chưa cảnh báo.
+
+**Lan truyền ngược 1 bước có xử lý được trường hợp service ở giữa im lặng không?** (slide 10, 36)
+
+Cấu hình hiện tại chưa xử lý trường hợp này. Em đã thử tính thêm cả service mà bộ phát hiện đánh dấu nghi vấn, nhưng trên val không cải thiện Hit@1 có ý nghĩa thống kê nên không giữ — và nó vẫn chỉ nhìn một bước. Trên tập test, trường hợp service ở giữa im lặng chiếm 2 trong 9 ca đoán sai; nguyên nhân lớn hơn là service gốc không phát cảnh báo, chiếm 7 trên 9. Đồ án tốt nghiệp sẽ lan truyền nhiều bước, hai chiều, và dùng trace bất thường của cả service chưa cảnh báo.
 
 **Chi phí thực nghiệm bao nhiêu?** (slide 38)
 
